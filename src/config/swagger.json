@@ -1,0 +1,174 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "version": "1.0.0",
+        "title": "Object migration",
+        "description": "Service for migrate a objects from a source enviroment to a target."
+    },
+    "host": "localhost:8080",
+    "basePath": "/object-migration",
+    "tags": [
+        {
+            "name": "Migration",
+            "description": "API for migrating objects."
+        },
+        {
+            "name": "Health-check",
+            "description": "API for checking application is alive"
+        }
+    ],
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/health-check": {
+            "get": {
+                "tags": ["Health-check"],
+                "summary": "Health check",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/migrate": {
+            "post": {
+                "parameters": [
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "required": true,
+                        "description": "Migration request",
+                        "schema": {
+                            "$ref": "#/definitions/MigrationRequest"
+                        }
+                    }
+                ],
+                "tags": ["Migrate object"],
+                "summary": "Migrate object(s) from a source enviroment to a target one",
+                "responses": {
+                    "200": {
+                        "description": "Every object migrated sucessfully.",
+                        "schema": {
+                            "$ref": "#/definitions/MigrationResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Part of the collection were migrated sucessfully, part of them are not.",
+                        "schema": {
+                            "$ref": "#/definitions/MigrationResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Every object migrated unsucessfully",
+                        "schema": {
+                            "$ref": "#/definitions/MigrationResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "MigrationRequest": {
+            "type": "object",
+            "required": ["objectType", "sourceEnvironment", "targetEnvironment", "tenant", "objects"],
+            "properties": {
+                "objectType": {
+                    "type": "string",
+                    "description": "Type of the object."
+                },
+                "sourceEnviroment": {
+                    "type": "string",
+                    "description": "The source environment from where we want to migrate."
+                },
+                "targetEnviroment": {
+                    "type": "string",
+                    "description": "The target environment to where we want to migrate."
+                },
+                "tenant": {
+                    "type": "string"
+                },
+                "objects": {
+                    "type": "array",
+                    "description": "The list of the objects we want to migrate.",
+                    "items": {
+                        "type": "object",
+                        "required": ["objectId"],
+                        "properties": {
+                            "objectId": {
+                                "type": "string",
+                                "description": "objectId property of the object"
+                            },
+                            "targetName": {
+                                "type": "string",
+                                "description": "Target name for the target environment if we want to ovveride the object's name."
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "MigrationResponse": {
+            "type": "object",
+            "required": ["objectType", "sourceEnvironment", "targetEnvironment", "tenant", "sucessfull"],
+            "properties": {
+                "objectType": {
+                    "type": "string",
+                    "description": "Type of the object."
+                },
+                "sourceEnviroment": {
+                    "type": "string",
+                    "description": "The source environment from where the object migrated."
+                },
+                "targetEnviroment": {
+                    "type": "string",
+                    "description": "The target environment to where the objects migrated."
+                },
+                "tenant": {
+                    "type": "string"
+                },
+                "sucessfull": {
+                    "type": "array",
+                    "description": "The list of the objects migrated sucessfully.",
+                    "items": {
+                        "type": "object",
+                        "required": ["objectId"],
+                        "properties": {
+                            "objectId": {
+                                "type": "string",
+                                "description": "ID of the migrated object."
+                            },
+                            "objectName": {
+                                "type": "string",
+                                "description": "Name of the migrated object."
+                            }
+                        }
+                    }
+                },
+                "unsucessfull": {
+                    "type": "array",
+                    "description": "The list of the objects migrated unsucessfully.",
+                    "items": {
+                        "type": "object",
+                        "required": ["objectId"],
+                        "properties": {
+                            "objectId": {
+                                "type": "string",
+                                "description": "ID of the migrated object."
+                            },
+                            "objectName": {
+                                "type": "string",
+                                "description": "Name of the migrated object."
+                            }
+                        }
+                    }
+                },
+                "resubmit": {
+                    "$ref": "#/definitions/MigrationRequest"
+                }
+            }
+        }
+    }
+}
