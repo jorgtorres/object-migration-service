@@ -1,0 +1,13 @@
+import { RequestHandler } from 'express';
+import npmlog from 'npmlog';
+
+const NAMESPACE = 'Health Check Controller';
+
+class HealthCheckController {
+    public check: RequestHandler = async (req, res, next) => {
+        npmlog.info(NAMESPACE, `Health check`);
+        res.status(200).json();
+    };
+}
+
+export default new HealthCheckController();

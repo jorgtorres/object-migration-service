@@ -1,0 +1,55 @@
+import axios from 'axios';
+import npmlog from 'npmlog';
+import AlreadyExistsError from '../../errors/already-exists.error';
+import { CollectionTypeEnum } from '../../types/collection.types';
+import { IProduct } from '../../types/object.types';
+import { ServiceTypeEnum } from '../../types/service.types';
+import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import ApiBaseService from './api.base.service';
+
+const NAMESPACE = 'PPM api service';
+
+class PPMApiService extends ApiBaseService {
+    public createProduct(product: IProduct): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
+            npmlog.info(NAMESPACE, url, product);
+            axios
+                .post(url, product, {
+                    validateStatus: (status) => status === 409 || status === 200
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    switch (response.status) {
+                        case 200:
+                            resolve(response.data as string);
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                    }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public patchProduct(objectId: string, product: IProduct): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId, product);
+            axios
+                .patch(url, product)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data as string);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+}
+
+export default PPMApiService;

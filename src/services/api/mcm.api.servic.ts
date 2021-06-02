@@ -1,0 +1,57 @@
+import axios from 'axios';
+import npmlog from 'npmlog';
+import AlreadyExistsError from '../../errors/already-exists.error';
+import { IPackage, IRxOption } from '../../types/object.types';
+import { ServiceTypeEnum } from '../../types/service.types';
+import apiCollectionProvider from '../../utils/api.collection.provider';
+import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import ApiBaseService from './api.base.service';
+
+const NAMESPACE = 'MCM api service';
+
+class MCMApiService extends ApiBaseService {
+    public createPackageRxOption(object: IPackage | IRxOption): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
+            npmlog.info(NAMESPACE, url, object);
+            axios
+                .post(url, object, {
+                    validateStatus: (status) => status === 409 || status === 201
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    switch (response.status) {
+                        case 201:
+                            resolve(response.data as string);
+                            break;
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                            break;
+                    }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public patchPackageRxOption(objectId: string, object: IPackage | IRxOption): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId, object);
+            axios
+                .patch(url, object)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve();
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+}
+
+export default MCMApiService;
