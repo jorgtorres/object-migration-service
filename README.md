@@ -1,29 +1,21 @@
-# README #
+# Self service object migration
 
-This README would normally document whatever steps are necessary to get your application up and running.
+### Environment variables for deployment
 
-### What is this repository for? ###
+```
+PORT=8080
+BASE_PATH=object-migration
+LOG_LEVEL=info
+```
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+### Health check URL
 
-### How do I get set up? ###
+```
+/BASE_PATH/health-check
+```
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+### Documentation
 
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+```
+/BASE_PATH/swagger
+```
