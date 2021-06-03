@@ -4,7 +4,7 @@ import AlreadyExistsError from '../../errors/already-exists.error';
 import { IPackage, IRxOption } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
-import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'MCM api service';
@@ -12,7 +12,7 @@ const NAMESPACE = 'MCM api service';
 class MCMApiService extends ApiBaseService {
     public createPackageRxOption(object: IPackage | IRxOption): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
             npmlog.info(NAMESPACE, url, object);
             axios
                 .post(url, object, {
@@ -38,7 +38,7 @@ class MCMApiService extends ApiBaseService {
 
     public patchPackageRxOption(objectId: string, object: IPackage | IRxOption): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, object);
             axios
                 .patch(url, object)

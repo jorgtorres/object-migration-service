@@ -4,7 +4,7 @@ import NotFoundError from '../../errors/not-found.error';
 import { IObjectLockedStatus, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
-import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'CM api service';
@@ -12,7 +12,7 @@ const NAMESPACE = 'CM api service';
 class CMApiService extends ApiBaseService {
     public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}${
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}${
                 expansionLevel ? '?lvl=' + expansionLevel : ''
             }`;
             npmlog.info(NAMESPACE, url);
@@ -62,7 +62,7 @@ class CMApiService extends ApiBaseService {
 
     public getLockedStatusByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<IObjectLockedStatus> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/status`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/status`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url)
@@ -79,7 +79,7 @@ class CMApiService extends ApiBaseService {
 
     public unlockObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/unlock`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/unlock`;
             npmlog.info(NAMESPACE, url);
             axios
                 .post(url)

@@ -4,7 +4,7 @@ import AlreadyExistsError from '../../errors/already-exists.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
 import { IProduct } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
-import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'PPM api service';
@@ -12,7 +12,7 @@ const NAMESPACE = 'PPM api service';
 class PPMApiService extends ApiBaseService {
     public createProduct(product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
             npmlog.info(NAMESPACE, url, product);
             axios
                 .post(url, product, {
@@ -36,7 +36,7 @@ class PPMApiService extends ApiBaseService {
 
     public patchProduct(objectId: string, product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, product);
             axios
                 .patch(url, product)
