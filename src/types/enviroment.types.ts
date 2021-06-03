@@ -2,9 +2,11 @@ export enum EnvironmentTypeEnum {
     BLDINT = 'bldint',
     DEVINT = 'devint',
     BLDSTB = 'bldstb',
+    BLDHOT = 'bldhot',
     DEMO = 'demo',
-    LOCAL = 'local',
+    PROD = 'prod',
     SANDBOX = 'sandbox',
     STAGE = 'stage',
-    TEST = 'test'
+    TEST = 'test',
+    QAINT = 'qaint'
 }
