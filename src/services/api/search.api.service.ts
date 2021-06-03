@@ -3,7 +3,7 @@ import npmlog from 'npmlog';
 import NotFoundError from '../../errors/not-found.error';
 import { ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
-import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'SEARCH api service';
@@ -11,7 +11,7 @@ const NAMESPACE = 'SEARCH api service';
 class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND name:"${name}"`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND name:"${name}"`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url)

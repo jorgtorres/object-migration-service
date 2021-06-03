@@ -1,4 +1,4 @@
-import { EnvironmentTypeEnum } from '../types/enviroment.types';
+import { EnvironmentTypeEnum } from '../types/environment.types';
 import { ObjectTypeEnum } from '../types/object.types';
 import { TenantTypeEnum } from '../types/tenant.types';
 

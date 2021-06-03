@@ -1,4 +1,4 @@
-import { EnvironmentTypeEnum } from '../../types/enviroment.types';
+import { EnvironmentTypeEnum } from '../../types/environment.types';
 
 abstract class ApiBaseService {
     protected enviroment!: EnvironmentTypeEnum;

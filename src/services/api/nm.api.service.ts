@@ -4,7 +4,7 @@ import AlreadyExistsError from '../../errors/already-exists.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
 import { INetworkDetail, IProduct, IRatingArea } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
-import apiProviderUtil from '../../utils/api.enviroment.provider.util';
+import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'NM api service';
@@ -12,7 +12,7 @@ const NAMESPACE = 'NM api service';
 class NMApiService extends ApiBaseService {
     public createNetworkDetail(networkDetail: INetworkDetail): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}`;
             npmlog.info(NAMESPACE, url, networkDetail);
             axios
                 .post(url, networkDetail, {
@@ -38,7 +38,7 @@ class NMApiService extends ApiBaseService {
 
     public patchNetworkDetail(objectId: string, networkDetail: INetworkDetail): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, networkDetail);
             axios
                 .patch(url, networkDetail)
@@ -55,7 +55,7 @@ class NMApiService extends ApiBaseService {
 
     public createRatingArea(ratingArea: IRatingArea): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}`;
             npmlog.info(NAMESPACE, url, ratingArea);
             axios
                 .post(url, ratingArea, {
@@ -81,7 +81,7 @@ class NMApiService extends ApiBaseService {
 
     public patchRatingArea(objectId: string, ratingArea: IRatingArea): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnviroment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, ratingArea);
             axios
                 .patch(url, ratingArea)
