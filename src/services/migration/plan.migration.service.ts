@@ -50,7 +50,7 @@ class PlanMigrationService implements IMigrationService {
 
                 for (let product of products) {
                     await targetSearchApiService
-                        .getByObjectTypeAndName<IProduct>(migrationRequest.objectType, product.name)
+                        .getByObjectTypeAndName<IProduct>(ObjectTypeEnum.PRODUCT, product.name)
                         .then(async (targetProduct) => {
                             product = targetProduct;
                         })
