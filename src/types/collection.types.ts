@@ -7,6 +7,7 @@ export enum CollectionTypeEnum {
     PLANS = 'plans',
     OFFERINGS = 'offerings',
     NETWORKS = 'networks',
+    TEMPLATES = 'templates',
     REGIONS = 'regions',
     SERVICE_AREAS = 'serviceAreas'
 }

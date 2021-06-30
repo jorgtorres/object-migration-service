@@ -1,7 +1,9 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
+import AlreadyExistsError from '../../errors/already-exists.error';
 import NotFoundError from '../../errors/not-found.error';
-import { IObjectLockedStatus, ObjectTypeEnum } from '../../types/object.types';
+import { CollectionTypeEnum } from '../../types/collection.types';
+import { IObjectLockedStatus, ObjectTypeEnum, ITemplate } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
@@ -86,6 +88,47 @@ class CMApiService extends ApiBaseService {
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve();
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public createTemplate(template: ITemplate): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${CollectionTypeEnum.TEMPLATES}`;
+            npmlog.info(NAMESPACE, url, template);
+            axios
+                .post(url, template, {
+                    validateStatus: (status) => status === 409 || status === 200
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    switch (response.status) {
+                        case 200:
+                            resolve(response.data as string);
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                    }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public patchTemplate(objectId: string, template: ITemplate): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${CollectionTypeEnum.TEMPLATES}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId, template);
+            axios
+                .patch(url, template)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data as string);
                 })
                 .catch((err) => {
                     npmlog.error(NAMESPACE, err?.message, err);

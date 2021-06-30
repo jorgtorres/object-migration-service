@@ -2,7 +2,7 @@ import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
-import { IProduct } from '../../types/object.types';
+import { IPlan, IProduct } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
@@ -10,6 +10,30 @@ import ApiBaseService from './api.base.service';
 const NAMESPACE = 'PPM api service';
 
 class PPMApiService extends ApiBaseService {
+    public createPlan(plan: IPlan): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}`;
+            npmlog.info(NAMESPACE, url, plan);
+            axios
+                .post(url, plan, {
+                    validateStatus: (status) => status === 409 || status === 200
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    switch (response.status) {
+                        case 200:
+                            resolve(response.data as string);
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                    }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
     public createProduct(product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
@@ -26,6 +50,23 @@ class PPMApiService extends ApiBaseService {
                         case 409:
                             reject(new AlreadyExistsError(response.data?.errorDetails));
                     }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public patchPlan(objectId: string, plan: IPlan): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId, plan);
+            axios
+                .patch(url, plan)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data as string);
                 })
                 .catch((err) => {
                     npmlog.error(NAMESPACE, err?.message, err);
