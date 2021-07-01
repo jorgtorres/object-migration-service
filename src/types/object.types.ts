@@ -19,7 +19,7 @@ interface IObjectBase {
 }
 
 interface IAssociations {
-    linkedProducts?: string[];
+    linkedProducts?: any[];
     workflowRequest?: [];
 }
 
