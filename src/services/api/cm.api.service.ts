@@ -12,11 +12,19 @@ import ApiBaseService from './api.base.service';
 const NAMESPACE = 'CM api service';
 
 class CMApiService extends ApiBaseService {
-    public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number): Promise<T> {
+    public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number, expands?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}${
-                expansionLevel ? '?lvl=' + expansionLevel : ''
-            }`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            let first = false;
+            if (expansionLevel) {
+                url += `${'?lvl=' + expansionLevel}`;
+                first = true;
+            }
+
+            if (expands && expands.length) {
+                url += `${first ? '&' : ''}expand=${expands.join(',')}`;
+            }
+
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {

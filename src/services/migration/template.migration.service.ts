@@ -38,54 +38,46 @@ class TemplateMigrationService implements IMigrationService {
 
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
-                await sourceCMApiService
-                    .getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId, 2)
-                    .then(async (sourceTemplate: ITemplate) => {
-                        sourceTemplate.name = targetName ? targetName : sourceTemplate.name;
-                        await targetSearchApiService
-                            .getByObjectTypeAndName<ITemplate>(migrationRequest.objectType, sourceTemplate.name)
-                            .then(async (targetTemplate) => {
-                                await targetCMApiService
-                                    .unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetTemplate.objectId!)
-                                    .then(async () => {
-                                        await targetCMApiService
-                                            .patchTemplate(targetTemplate.objectId!, sourceTemplate)
-                                            .then(() => {
-                                                migrationResponse.successfull.push({ objectId: targetTemplate.objectId!, objectName: sourceTemplate.name });
-                                            })
-                                            .catch((err) => {
-                                                npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceTemplate.name, cause: err.message } as MigrationResponseObject]];
-                                            });
-                                    })
-                                    .catch((err) => {
-                                        npmlog.error(NAMESPACE, err?.message, err);
-                                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceTemplate.name, cause: err.message } as MigrationResponseObject]];
-                                    });
-                            })
-                            .catch(async (err: Error) => {
-                                if (err instanceof NotFoundError) {
-                                    delete sourceTemplate.objectId;
+                try {
+                    const sourceTemplate = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId, 2, ['dataFields']);
+                    sourceTemplate.name = targetName ? targetName : sourceTemplate.name;
 
+                    await targetSearchApiService
+                        .getByObjectTypeAndName<ITemplate>(migrationRequest.objectType, sourceTemplate.name)
+                        .then(async (targetTemplate) => {
+                            await targetCMApiService
+                                .unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetTemplate.objectId!)
+                                .then(async () => {
                                     await targetCMApiService
-                                        .createTemplate(sourceTemplate)
-                                        .then((targetTemplateObjectId: string) => {
-                                            migrationResponse.successfull.push({ objectId: targetTemplateObjectId, objectName: sourceTemplate.name });
+                                        .patchTemplate(targetTemplate.objectId!, sourceTemplate)
+                                        .then(() => {
+                                            migrationResponse.successfull.push({ objectId: targetTemplate.objectId!, objectName: sourceTemplate.name });
                                         })
                                         .catch((err) => {
                                             npmlog.error(NAMESPACE, err?.message, err);
                                             migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceTemplate.name, cause: err.message } as MigrationResponseObject]];
                                         });
-                                } else {
+                                })
+                                .catch((err) => {
                                     npmlog.error(NAMESPACE, err?.message, err);
                                     migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceTemplate.name, cause: err.message } as MigrationResponseObject]];
-                                }
-                            });
-                    })
-                    .catch((err) => {
-                        npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
-                    });
+                                });
+                        })
+                        .catch(async (err: Error) => {
+                            if (err instanceof NotFoundError) {
+                                //delete sourceTemplate.objectId;
+                                const targetTemplateObjectId = await targetCMApiService.createTemplate(sourceTemplate);
+
+                                migrationResponse.successfull.push({ objectId: targetTemplateObjectId, objectName: sourceTemplate.name });
+                            } else {
+                                npmlog.error(NAMESPACE, err?.message, err);
+                                migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceTemplate.name, cause: err.message } as MigrationResponseObject]];
+                            }
+                        });
+                } catch (err) {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                }
             })
         );
 
