@@ -1,8 +1,7 @@
 import npmlog from 'npmlog';
 import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
 import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
-import NotFoundError from '../../errors/not-found.error';
-import { ITemplate } from '../../types/object.types';
+import { ITemplate, ITemplateContent } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
 import SearchApiService from '../api/search.api.service';
 import IMigrationService from './migration.service';
@@ -35,16 +34,63 @@ class TemplateMigrationService implements IMigrationService {
         const sourceCMApiService = new CMApiService().withEnviroment(migrationRequest.sourceEnviroment);
         const targetCMApiService = new CMApiService().withEnviroment(migrationRequest.targetEnviroment);
         const targetSearchApiService = new SearchApiService().withEnviroment(migrationRequest.targetEnviroment);
+        const fs = require('fs');
+
+        const targetTemplateUpload = async (template: ITemplate, templateContent: ITemplateContent) => {
+            try {
+                const FormData = require('form-data');
+                const formData = new FormData();
+                const fileStats = fs.statSync(template.name);
+                formData.append('file', fs.readFileSync(template.name), { filename: template.name, contentType: templateContent.type, knownLength: fileStats.size });
+                formData.append(
+                    'metadata',
+                    JSON.stringify({
+                        properties: {
+                            name: template.name
+                        }
+                    }),
+                    { filename: 'metadata', contentType: 'application/json' }
+                );
+                await targetCMApiService.updateBinaryByObjectTypeAndId(migrationRequest.objectType, template.objectId!, formData);
+            } catch (err) {
+                console.log(err);
+            }
+        };
 
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
                 try {
-                    const sourceTemplate = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId, 2, ['dataFields']);
-                    sourceTemplate.name = targetName ? targetName : sourceTemplate.name;
+                    //1
+                    const sourceTemplate: ITemplate = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId);
+                    const name = targetName ? targetName : sourceTemplate.name;
+                    const targetTemplate = await targetSearchApiService.getByObjectTypeAndName<ITemplate>(migrationRequest.objectType, name);
+                    const sourceTemplateContent = await sourceCMApiService.getTemplateContentByObjectTypeAndId(migrationRequest.objectType, objectId);
 
+                    fs.writeFileSync(name, sourceTemplateContent.data, 'utf-8');
+
+                    await targetTemplateUpload(targetTemplate, sourceTemplateContent);
+
+                    //const targetTemplateDataFields = await targetCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, targetTemplate.objectId!, 0, ['dataFields']);
+                    const sourceTemplateDataFields = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, sourceTemplate.objectId!, 0, ['dataFields']);
+
+                    sourceTemplateDataFields?.dataFields?.forEach((dataField) => {
+                        dataField?.associations?.contentRules?.forEach((contentRule: any) => {
+                            console.log(contentRule);
+                        });
+                    });
+                    /*sourceTemplate.name = targetName ? targetName : sourceTemplate.name;
+
+                    if (sourceTemplate.dataFields && sourceTemplate.dataFields.length) {
+                        for (const dataField of sourceTemplate.dataFields) {
+                            dataField.rulesList = [];
+                        }
+                    }
+
+                    //2
                     await targetSearchApiService
                         .getByObjectTypeAndName<ITemplate>(migrationRequest.objectType, sourceTemplate.name)
                         .then(async (targetTemplate) => {
+                            // Not Yet
                             await targetCMApiService
                                 .unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetTemplate.objectId!)
                                 .then(async () => {
@@ -66,6 +112,7 @@ class TemplateMigrationService implements IMigrationService {
                         .catch(async (err: Error) => {
                             if (err instanceof NotFoundError) {
                                 //delete sourceTemplate.objectId;
+                                //2
                                 const targetTemplateObjectId = await targetCMApiService.createTemplate(sourceTemplate);
 
                                 migrationResponse.successfull.push({ objectId: targetTemplateObjectId, objectName: sourceTemplate.name });
@@ -73,7 +120,7 @@ class TemplateMigrationService implements IMigrationService {
                                 npmlog.error(NAMESPACE, err?.message, err);
                                 migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceTemplate.name, cause: err.message } as MigrationResponseObject]];
                             }
-                        });
+                        });*/
                 } catch (err) {
                     npmlog.error(NAMESPACE, err?.message, err);
                     migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];

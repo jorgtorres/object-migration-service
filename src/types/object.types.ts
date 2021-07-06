@@ -12,7 +12,7 @@ export enum ObjectTypeEnum {
     REGION = 'region'
 }
 
-interface IObjectBase {
+export interface IObjectBase {
     objectId?: string;
     name: string;
     objectType: ObjectTypeEnum;
@@ -21,6 +21,11 @@ interface IObjectBase {
 interface IAssociations {
     linkedProducts?: any[];
     workflowRequest?: [];
+}
+
+export interface ITemplateContent {
+    type: string;
+    data: any;
 }
 
 export interface IProduct extends IObjectBase {}
@@ -39,7 +44,9 @@ export interface IPlan extends IObjectBase {
     sourceObjectId?: string;
 }
 
-export interface ITemplate extends IObjectBase {}
+export interface ITemplate extends IObjectBase {
+    dataFields: any[];
+}
 
 export interface IObjectLockedStatus {
     lockedAt: string;

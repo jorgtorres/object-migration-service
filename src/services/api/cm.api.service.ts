@@ -2,8 +2,7 @@ import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import NotFoundError from '../../errors/not-found.error';
-import { CollectionTypeEnum } from '../../types/collection.types';
-import { IObjectLockedStatus, ObjectTypeEnum, ITemplate } from '../../types/object.types';
+import { IObjectLockedStatus, ObjectTypeEnum, ITemplate, IObjectBase } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
@@ -22,7 +21,7 @@ class CMApiService extends ApiBaseService {
             }
 
             if (expands && expands.length) {
-                url += `${first ? '&' : ''}expand=${expands.join(',')}`;
+                url += `${first ? '&' : '?'}expand=${expands.join(',')}`;
             }
 
             npmlog.info(NAMESPACE, url);
@@ -104,12 +103,40 @@ class CMApiService extends ApiBaseService {
         });
     }
 
-    public createTemplate(template: ITemplate): Promise<string> {
+    public getTemplateContentByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<any> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${CollectionTypeEnum.TEMPLATES}`;
-            npmlog.info(NAMESPACE, url, template);
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
+            npmlog.info(NAMESPACE, url);
             axios
-                .post(url, template, {
+                .get(url)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    switch (response.status) {
+                        case 200:
+                            resolve({
+                                type: response.headers['content-type'],
+                                data: response.data
+                            });
+                            break;
+                        default:
+                            reject(new NotFoundError(response.statusText));
+                            break;
+                    }
+                    resolve(response);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public createObjectByObjectType(objectType: ObjectTypeEnum, object: IObjectBase): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
+            npmlog.info(NAMESPACE, url);
+            axios
+                .post(url, object, {
                     validateStatus: (status) => status === 409 || status === 200
                 })
                 .then((response) => {
@@ -128,12 +155,14 @@ class CMApiService extends ApiBaseService {
         });
     }
 
-    public patchTemplate(objectId: string, template: ITemplate): Promise<string> {
+    public updateBinaryByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${CollectionTypeEnum.TEMPLATES}/${objectId}`;
-            npmlog.info(NAMESPACE, url, objectId, template);
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId);
             axios
-                .patch(url, template)
+                .post(url, object.getBuffer(), {
+                    headers: object.getHeaders()
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve(response.data as string);
