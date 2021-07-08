@@ -11,7 +11,7 @@ import ApiBaseService from './api.base.service';
 const NAMESPACE = 'CM api service';
 
 class CMApiService extends ApiBaseService {
-    public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number, expands?: string[]): Promise<T> {
+    public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             let first = false;
@@ -20,8 +20,8 @@ class CMApiService extends ApiBaseService {
                 first = true;
             }
 
-            if (expands && expands.length) {
-                url += `${first ? '&' : '?'}expand=${expands.join(',')}`;
+            if (expand && expand.length) {
+                url += `${first ? '&' : '?'}expand=${expand.join(',')}`;
             }
 
             npmlog.info(NAMESPACE, url);
@@ -166,6 +166,23 @@ class CMApiService extends ApiBaseService {
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve(response.data as string);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public patchObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: IObjectBase): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId, object);
+            axios
+                .patch(url, object)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve();
                 })
                 .catch((err) => {
                     npmlog.error(NAMESPACE, err?.message, err);

@@ -9,7 +9,11 @@ export enum ObjectTypeEnum {
     TEMPLATE = 'template',
     NETWORK = 'network',
     SERVICE_AREA = 'serviceArea',
-    REGION = 'region'
+    REGION = 'region',
+    CONTENT_RULE = 'contentRule',
+    SHOW_RULE = 'showRule',
+    FINDREPLACE_RULE = 'findReplaceRule',
+    BOOLEAN_EXPRESSION = 'booleanExpression'
 }
 
 export interface IObjectBase {

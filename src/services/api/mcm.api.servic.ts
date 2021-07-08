@@ -1,7 +1,7 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
-import { IPackage, IRxOption } from '../../types/object.types';
+import { IPackage, IRxOption, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
@@ -42,6 +42,46 @@ class MCMApiService extends ApiBaseService {
             npmlog.info(NAMESPACE, url, objectId, object);
             axios
                 .patch(url, object)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve();
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public removeAssociation(objectType: ObjectTypeEnum, associationType: string, objectIdSource: string, objectIdDestination: string): Promise<void> {
+        return new Promise((resolve, reject) => {
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/`;
+            url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
+            url += `${associationType}/${objectIdDestination}`;
+            npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
+            axios
+                .delete(url)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve();
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public createAssociation(objectType: ObjectTypeEnum, associationType: string, objectIdSource: string, objectIdDestination: string): Promise<void> {
+        return new Promise((resolve, reject) => {
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/`;
+            url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
+            url += `${associationType}/${objectIdDestination}`;
+            npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
+            axios
+                .post(url, {
+                    targetIds: [objectIdDestination]
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve();

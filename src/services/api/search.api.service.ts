@@ -29,6 +29,46 @@ class SearchApiService extends ApiBaseService {
                 });
         });
     }
+
+    public async getObjectsByObjectTypeAndIdAdvanced<T>(objectType: ObjectTypeEnum, query: any, expand?: string[]): Promise<T> {
+        return new Promise((resolve, reject) => {
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/advanced?q=TYPE:"${objectType}"`;
+            if (expand && expand.length) {
+                url += `&expand=${expand.join(',')}`;
+            }
+            npmlog.info(NAMESPACE, url);
+            axios
+                .post(url, query)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data?.response?.docs as T);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expand?: string[]): Promise<T> {
+        return new Promise((resolve, reject) => {
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
+            if (expand && expand.length) {
+                url += `&expand=${expand.join(',')}`;
+            }
+            npmlog.info(NAMESPACE, url);
+            axios
+                .get(url)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data?.response?.docs as T);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
 }
 
 export default SearchApiService;

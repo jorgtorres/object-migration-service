@@ -34,6 +34,12 @@ class CollectionProvider {
             case ObjectTypeEnum.REGION:
                 return CollectionTypeEnum.REGIONS;
 
+            case ObjectTypeEnum.FINDREPLACE_RULE:
+                return CollectionTypeEnum.FINDREPLACE_RULES;
+
+            case ObjectTypeEnum.SHOW_RULE:
+                return CollectionTypeEnum.SHOW_RULES;
+
             default:
                 return `${objectType}s`;
         }
