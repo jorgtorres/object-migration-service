@@ -174,6 +174,25 @@ class CMApiService extends ApiBaseService {
         });
     }
 
+    public updateBinaryByObjectType(objectType: ObjectTypeEnum, object: any): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
+            npmlog.info(NAMESPACE, url);
+            axios
+                .post(url, object.getBuffer(), {
+                    headers: object.getHeaders()
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data as string);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
     public patchObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: IObjectBase): Promise<void> {
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;

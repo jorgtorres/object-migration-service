@@ -1,7 +1,7 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
-import { IPackage, IRxOption, ObjectTypeEnum } from '../../types/object.types';
+import { IObjectBase, IPackage, IRxOption, ITemplate, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
@@ -37,6 +37,23 @@ class MCMApiService extends ApiBaseService {
     }
 
     public patchPackageRxOption(objectId: string, object: IPackage | IRxOption): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
+            npmlog.info(NAMESPACE, url, objectId, object);
+            axios
+                .patch(url, object)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve();
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public patchObject(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, object);

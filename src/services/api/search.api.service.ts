@@ -11,7 +11,8 @@ const NAMESPACE = 'SEARCH api service';
 class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND name:"${name}"`;
+            const nameURIEncoded = encodeURIComponent(name);
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND name:"${nameURIEncoded}"`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url)
@@ -53,6 +54,26 @@ class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
+            if (expand && expand.length) {
+                url += `&expand=${expand.join(',')}`;
+            }
+            npmlog.info(NAMESPACE, url);
+            axios
+                .get(url)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    resolve(response.data?.response?.docs as T);
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
+    public async getInactiveRulesByObjectType<T>(objectType: ObjectTypeEnum, expand?: string[]): Promise<T> {
+        return new Promise((resolve, reject) => {
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND =ruleStatus:"Inactive"`;
             if (expand && expand.length) {
                 url += `&expand=${expand.join(',')}`;
             }

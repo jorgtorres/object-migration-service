@@ -3,5 +3,6 @@ export enum ServiceTypeEnum {
     PPM = 'ppm',
     SEARCH = 'search',
     NM = 'nm',
+    MM = 'mm',
     MCM = 'mcm'
 }

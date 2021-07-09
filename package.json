@@ -26,6 +26,7 @@
         "express": "^4.17.1",
         "form-data": "^4.0.0",
         "npmlog": "^4.1.2",
+        "p-limit": "^3.1.0",
         "swagger-ui-express": "^4.1.6"
     },
     "devDependencies": {

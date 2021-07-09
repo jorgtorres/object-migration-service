@@ -1,0 +1,38 @@
+import axios from 'axios';
+import npmlog from 'npmlog';
+import AlreadyExistsError from '../../errors/already-exists.error';
+import { IPackage, IRxOption, ObjectTypeEnum } from '../../types/object.types';
+import { ServiceTypeEnum } from '../../types/service.types';
+import apiCollectionProvider from '../../utils/api.collection.provider';
+import apiProviderUtil from '../../utils/api.environment.provider.util';
+import ApiBaseService from './api.base.service';
+
+const NAMESPACE = 'MCM api service';
+
+class MMApiService extends ApiBaseService {
+    public extractContentControls(templateId: string): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MM)}/api/v1/Template/ExtractContentControls/${templateId}?IsAsync=false`;
+            npmlog.info(NAMESPACE, url);
+            axios
+                .get(url)
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    switch (response.status) {
+                        case 201:
+                            resolve(response.data as string);
+                            break;
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                            break;
+                    }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+}
+
+export default MMApiService;

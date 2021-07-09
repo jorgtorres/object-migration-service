@@ -11,9 +11,12 @@ export enum ObjectTypeEnum {
     SERVICE_AREA = 'serviceArea',
     REGION = 'region',
     CONTENT_RULE = 'contentRule',
+    CONTENT_RULES = 'contentRules',
     SHOW_RULE = 'showRule',
     FINDREPLACE_RULE = 'findReplaceRule',
-    BOOLEAN_EXPRESSION = 'booleanExpression'
+    BOOLEAN_EXPRESSION = 'booleanExpression',
+    DATAFiELD = 'dataField',
+    RULE_DATA_FIELDS = 'ruleDataFields'
 }
 
 export interface IObjectBase {
