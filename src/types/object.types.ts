@@ -7,16 +7,17 @@ export enum ObjectTypeEnum {
     OFFERING = 'offering',
     PLAN = 'plan',
     TEMPLATE = 'template',
+    TEMPLATE_SOURCE = 'templateSource',
     NETWORK = 'network',
     SERVICE_AREA = 'serviceArea',
     REGION = 'region',
     CONTENT_RULE = 'contentRule',
-    CONTENT_RULES = 'contentRules',
+    RULE_DATA_FIELD = 'ruleDataField',
     SHOW_RULE = 'showRule',
+    SHOW_RULE_EXPRESSION = 'showRuleExpression',
     FINDREPLACE_RULE = 'findReplaceRule',
     BOOLEAN_EXPRESSION = 'booleanExpression',
-    DATAFiELD = 'dataField',
-    RULE_DATA_FIELDS = 'ruleDataFields'
+    DATAFIELD = 'dataField'
 }
 
 export interface IObjectBase {
@@ -53,6 +54,7 @@ export interface IPlan extends IObjectBase {
 
 export interface ITemplate extends IObjectBase {
     dataFields: any[];
+    templateSources: any[];
 }
 
 export interface IObjectLockedStatus {

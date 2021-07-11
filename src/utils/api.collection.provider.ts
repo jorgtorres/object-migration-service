@@ -40,6 +40,24 @@ class CollectionProvider {
             case ObjectTypeEnum.SHOW_RULE:
                 return CollectionTypeEnum.SHOW_RULES;
 
+            case ObjectTypeEnum.SHOW_RULE_EXPRESSION:
+                return CollectionTypeEnum.SHOW_RULE_EXPRESSION;
+
+            case ObjectTypeEnum.TEMPLATE:
+                return CollectionTypeEnum.TEMPLATES;
+
+            case ObjectTypeEnum.TEMPLATE_SOURCE:
+                return CollectionTypeEnum.TEMPLATE_SOURCES;
+
+            case ObjectTypeEnum.CONTENT_RULE:
+                return CollectionTypeEnum.CONTENT_RULES;
+
+            case ObjectTypeEnum.DATAFIELD:
+                return CollectionTypeEnum.DATAFIELDS;
+
+            case ObjectTypeEnum.RULE_DATA_FIELD:
+                return CollectionTypeEnum.RULE_DATA_FIELDS;
+
             default:
                 return `${objectType}s`;
         }

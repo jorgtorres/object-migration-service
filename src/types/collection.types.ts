@@ -8,8 +8,13 @@ export enum CollectionTypeEnum {
     OFFERINGS = 'offerings',
     NETWORKS = 'networks',
     TEMPLATES = 'templates',
+    TEMPLATE_SOURCES = 'templateSources',
     REGIONS = 'regions',
     SERVICE_AREAS = 'serviceAreas',
     FINDREPLACE_RULES = 'findReplaceRules',
-    SHOW_RULES = 'showRules'
+    SHOW_RULES = 'showRules',
+    SHOW_RULE_EXPRESSION = 'showRuleExpression',
+    CONTENT_RULES = 'contentRules',
+    RULE_DATA_FIELDS = 'ruleDataFields',
+    DATAFIELDS = 'dataFields'
 }

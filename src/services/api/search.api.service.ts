@@ -9,13 +9,15 @@ import ApiBaseService from './api.base.service';
 const NAMESPACE = 'SEARCH api service';
 
 class SearchApiService extends ApiBaseService {
-    public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string): Promise<T> {
+    public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const nameURIEncoded = encodeURIComponent(name);
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND name:"${nameURIEncoded}"`;
             npmlog.info(NAMESPACE, url);
             axios
-                .get(url)
+                .get(url, {
+                    params: queryParams
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     if (response.data?.response?.numFound === 0) {
