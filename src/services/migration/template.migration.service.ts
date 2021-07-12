@@ -1,9 +1,7 @@
-import e from 'express';
 import npmlog from 'npmlog';
 import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
 import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
 import NotFoundError from '../../errors/not-found.error';
-import { CollectionTypeEnum } from '../../types/collection.types';
 import { ITemplate, ITemplateContent, ObjectTypeEnum } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
 import MCMApiService from '../api/mcm.api.servic';
@@ -73,39 +71,40 @@ class TemplateMigrationService implements IMigrationService {
         const checkExpression = async (sourceExpression: any): Promise<string> => {
             try {
                 let targetExpressionObjectId: string = '';
-                await targetSearchApiService
-                    .getByObjectTypeAndName<any>(ObjectTypeEnum.BOOLEAN_EXPRESSION, sourceExpression.name)
-                    .then(async (targetExpression: any) => {
-                        if (sourceExpression.expression !== targetExpression.expression) {
-                            const create: any = {};
-                            create.expression = sourceExpression.expression;
-                            await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, targetExpression.objectId, create);
-                            patchedExpressions += 1;
-                            patExplist.push(sourceExpression.name);
-                        } else {
-                            matchingExpressions += 1;
-                        }
-                        targetExpressionObjectId = targetExpression.objectId;
-                    })
-                    .catch(async (err: Error) => {
-                        console.log(err);
-                        if (err instanceof NotFoundError) {
-                            const create: any = {};
-                            create.name = sourceExpression.name;
-                            create.expression = sourceExpression.expression;
-                            const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create);
-                            createdExpressions += 1;
-                            newExplist.push(sourceExpression.name);
-                            if (newObjId) {
-                                targetExpressionObjectId = newObjId;
+                sourceExpression &&
+                    (await targetSearchApiService
+                        .getByObjectTypeAndName<any>(ObjectTypeEnum.BOOLEAN_EXPRESSION, sourceExpression.name)
+                        .then(async (targetExpression: any) => {
+                            if (sourceExpression.expression !== targetExpression.expression) {
+                                const create: any = {};
+                                create.expression = sourceExpression.expression;
+                                await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, targetExpression.objectId, create);
+                                patchedExpressions += 1;
+                                patExplist.push(sourceExpression.name);
                             } else {
-                                targetExpressionObjectId = '';
+                                matchingExpressions += 1;
                             }
-                        }
-                    });
+                            targetExpressionObjectId = targetExpression.objectId;
+                        })
+                        .catch(async (err: Error) => {
+                            console.log(err, err.message);
+                            if (err instanceof NotFoundError) {
+                                const create: any = {};
+                                create.name = sourceExpression.name;
+                                create.expression = sourceExpression.expression;
+                                const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create);
+                                createdExpressions += 1;
+                                newExplist.push(sourceExpression.name);
+                                if (newObjId) {
+                                    targetExpressionObjectId = newObjId;
+                                } else {
+                                    targetExpressionObjectId = '';
+                                }
+                            }
+                        }));
                 return Promise.resolve(targetExpressionObjectId);
             } catch (err) {
-                console.log(err);
+                console.log(err, err.message);
                 return Promise.reject();
             }
         };
@@ -131,6 +130,7 @@ class TemplateMigrationService implements IMigrationService {
                                 for (const ruleName in sourceDf.ruleList) {
                                     const addRule = ruleCache[ruleName];
                                     if (!addRule?.targetObjId) {
+                                        console.log('Failed to Create rule');
                                         continue;
                                     }
                                     if (!targetDataField?.contentRules || !targetDataField?.contentRules?.includes(addRule?.targetObjId)) {
@@ -151,15 +151,15 @@ class TemplateMigrationService implements IMigrationService {
                                 }
                             }
                         } catch (err) {
-                            console.log('Error 7', err);
+                            console.log('Error 7', err, err.message);
                         }
                     })
                     .catch((err) => {
-                        console.log('Error 2', err);
+                        console.log('Error 2', err, err.message);
                     });
                 return Promise.resolve();
             } catch (err) {
-                console.log('Error 6', err);
+                console.log('Error 6', err, err.message);
                 return Promise.reject();
             }
         };
@@ -220,11 +220,11 @@ class TemplateMigrationService implements IMigrationService {
                                 }
                             }
                         } catch (err) {
-                            console.log('Error 7', err);
+                            console.log('Error 7', err, err.message);
                         }
                     })
                     .catch(async (err: Error) => {
-                        console.log('Error 1', err);
+                        console.log('Error 1', err, err.message);
                         if (err instanceof NotFoundError) {
                             const createRule = { ...sourceRule };
                             delete createRule.associations;
@@ -241,9 +241,35 @@ class TemplateMigrationService implements IMigrationService {
                     });
                 return Promise.resolve();
             } catch (err) {
-                console.log('Error 5', err);
+                console.log('Error 5', err, err.message);
                 return Promise.reject();
             }
+        };
+
+        const getExpressionsForRule = async (contentRule: any): Promise<any> => {
+            showRuleCount += 1;
+            if (contentRule?.associations?.showRuleExpression?.length) {
+                await sourceSearchApiService
+                    .getObjectsByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, contentRule?.associations?.showRuleExpression[0].objectId)
+                    .then(async (boolExps: any) => {
+                        if (boolExps?.length) {
+                            const boolExp = boolExps[0];
+                            if (!expCache.hasOwnProperty(boolExp.name)) {
+                                expressionCount += 1;
+                                expCache[boolExp.name] = boolExp;
+                            } else {
+                                expressionCacheHit += 1;
+                            }
+                            return Promise.resolve(boolExp);
+                        } else {
+                            showRuleNoExp += 1;
+                        }
+                    })
+                    .catch(async (err: Error) => {
+                        console.log(err, err.message);
+                    });
+            }
+            return Promise.resolve();
         };
 
         const getRulesForDatafield = async (dataField: any): Promise<any> => {
@@ -260,46 +286,42 @@ class TemplateMigrationService implements IMigrationService {
                     }
                 };*/
                 //const contentRules = await sourceSearchApiService.getObjectsByObjectTypeAndIdAdvanced<any[]>(ObjectTypeEnum.SHOW_RULE, query, ['showRuleExpression']);
-                const contentRules = await sourceSearchApiService.getByObjectTypeAndId<any[]>(ObjectTypeEnum.CONTENT_RULE, dataField.objectId, ['showRuleExpression']);
-                contentRules?.forEach((contentRule) => {
-                    if (contentRule.objectType === ObjectTypeEnum.SHOW_RULE) {
-                        contentRule?.showRuleExpression?.forEach((showRuleExpression: any) => {
-                            showRuleCount += 1;
-                            if (!expCache.hasOwnProperty(showRuleExpression.name)) {
-                                expressionCount += 1;
-                                expCache[showRuleExpression.name] = showRuleExpression;
-                                contentRule.expName = showRuleExpression.name;
-                            } else {
-                                expressionCacheHit += 1;
-                            }
-                        });
-                    }
-                    if (!ruleCache.hasOwnProperty(contentRule.name)) {
-                        ruleCache[contentRule.name] = contentRule;
-                        ruleCount += 1;
-                        dataField.ruleList[contentRule.name] = 1;
-                    } else {
-                        ruleCacheHit += 1;
-                    }
-                });
+                const contentRules = await sourceSearchApiService.getObjectsByObjectTypeAndId<any[]>(ObjectTypeEnum.CONTENT_RULE, dataField.objectId);
+                if (contentRules?.length) {
+                    contentRules?.forEach(async (contentRule) => {
+                        if (contentRule.objectType === ObjectTypeEnum.SHOW_RULE) {
+                            contentRule.expName = await getExpressionsForRule(contentRule);
+                        }
+                        if (!ruleCache.hasOwnProperty(contentRule.name)) {
+                            ruleCache[contentRule.name] = contentRule;
+                            ruleCount += 1;
+                            dataField.ruleList[contentRule.name] = 1;
+                        } else {
+                            ruleCacheHit += 1;
+                        }
+                    });
+                } else {
+                    ruleDFNoRules += 1;
+                }
                 dfCache[dataField.name] = dataField;
+                //dataFields += 1
                 return Promise.resolve();
             } catch (err) {
-                console.log('Error 3', err);
+                console.log('Error 3', err, err.message);
                 return Promise.reject(err);
             }
         };
 
         const finalize_template = async (targetObjectId: string): Promise<void> => {
             try {
-                //const response = await targetMMAPIService.extractContentControls(targetTemplateDataFields.objectId!);
+                //await targetMMAPIService.extractContentControls(targetObjectId);
                 const templateData = { templateStatus: 'Final' };
                 const responsePatch = await targetMCMApiService.patchObject(ObjectTypeEnum.TEMPLATE, targetObjectId, templateData);
                 //console.log(response);
-                console.log(responsePatch);
+                console.log('Template Finalized');
                 return Promise.resolve();
             } catch (err) {
-                console.log(err);
+                console.log(err, err.message);
                 return Promise.reject();
             }
         };
@@ -336,14 +358,14 @@ class TemplateMigrationService implements IMigrationService {
                 );
                 let targetObjectId = '';
                 await targetSearchApiService
-                    .getByObjectTypeAndName<ITemplate>(migrationRequest.objectType, targetName)
+                    .getByObjectTypeAndName<ITemplate>(migrationRequest.objectType, targetName, { associationExpansionLevel: 0 })
                     .then(async (targetTemplate: ITemplate) => {
                         await targetCMApiService.updateBinaryByObjectTypeAndId(migrationRequest.objectType, targetTemplate.objectId!, formData);
                         targetObjectId = targetTemplate.objectId!;
                         return Promise.resolve(targetTemplate.objectId!);
                     })
                     .catch(async (err) => {
-                        console.log('Error 2', err);
+                        console.log('Error 2', err, err.message);
                         if (err instanceof NotFoundError) {
                             targetObjectId = await targetCMApiService.updateBinaryByObjectType(migrationRequest.objectType, formData);
                             return Promise.resolve(targetObjectId);
@@ -353,7 +375,7 @@ class TemplateMigrationService implements IMigrationService {
                     });
                 return Promise.resolve(targetObjectId);
             } catch (err) {
-                console.log('Error 4', err);
+                console.log('Error 4', err, err.message);
                 return Promise.reject(err);
             }
         };
@@ -361,7 +383,7 @@ class TemplateMigrationService implements IMigrationService {
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
                 try {
-                    const sourceTemplate: ITemplate = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId);
+                    const sourceTemplate: ITemplate = await sourceSearchApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId);
                     const name = targetName ? targetName : sourceTemplate.name;
                     const sourceTemplateContent = await sourceCMApiService.getTemplateContentByObjectTypeAndId(migrationRequest.objectType, objectId);
 
@@ -377,21 +399,24 @@ class TemplateMigrationService implements IMigrationService {
                     const IR = diff[2];
                     if (foundInactiveRules && foundInactiveRules.length) {
                         for (const foundInactiveRule of foundInactiveRules) {
-                            const dataField = await targetSearchApiService.getByObjectTypeAndId<any>(ObjectTypeEnum.DATAFIELD, foundInactiveRule.objectId);
+                            const dataFields = await targetSearchApiService.getObjectsByObjectTypeAndId<any>(ObjectTypeEnum.DATAFIELD, foundInactiveRule.objectId);
+                            const dataField = dataFields.length ? dataFields[0] : null;
                             let ruleId = '';
-                            if (!dataField?.contentRule?.length) {
-                                for (const r of IR) {
-                                    const rI = await targetSearchApiService.getByObjectTypeAndName<any>(ObjectTypeEnum.SHOW_RULE, r, { associationExpansionLevel: 1 });
-                                    if (rI?.ruleDataFields?.length) {
-                                        const dfName = rI.ruleDataFields[0].name;
-                                        if (foundInactiveRule?.name.includes(dfName)) {
-                                            ruleId = rI.objectId;
+                            if (dataField) {
+                                if (!dataField?.contentRule?.length) {
+                                    for (const r of IR) {
+                                        const rI = await targetSearchApiService.getByObjectTypeAndName<any>(ObjectTypeEnum.SHOW_RULE, r, { associationExpansionLevel: 1 });
+                                        if (rI?.ruleDataFields?.length) {
+                                            const dfName = rI.ruleDataFields[0].name;
+                                            if (foundInactiveRule?.name.includes(dfName)) {
+                                                ruleId = rI.objectId;
+                                            }
                                         }
                                     }
-                                }
-                            } else {
-                                for (const j of dataField?.contentRule) {
-                                    ruleId = j;
+                                } else {
+                                    for (const j of dataField?.contentRule) {
+                                        ruleId = j;
+                                    }
                                 }
                             }
                             await targetCMApiService.removeAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, dataField.objectId, ruleId);
@@ -409,28 +434,25 @@ class TemplateMigrationService implements IMigrationService {
                     if (targetTemplateSources?.templateSources) {
                         tsD = targetTemplateSources.templateSources;
                     } else {
-                        for (const templateSource of sourceTemplateSources?.templateSources) {
-                            const payload = {
-                                effectiveDate: templateSource.effectiveDate,
-                                isBaseSource: templateSource.isBaseSource,
-                                isRequiredSource: templateSource.isRequiredSource,
-                                sourceType: templateSource.sourceType,
-                                sourceIndicator: templateSource.sourceIndicator
-                            };
-                            const createdTemplateSourceObjectId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.TEMPLATE_SOURCE, payload);
-                            const response = await targetCMApiService.createAssociation(
-                                ObjectTypeEnum.TEMPLATE,
-                                ObjectTypeEnum.TEMPLATE_SOURCE,
-                                targetTemplateSources.objectId!,
-                                createdTemplateSourceObjectId
-                            );
-                            console.log(response);
+                        if (tsS && tsS.length) {
+                            for (const templateSource of tsS) {
+                                const payload = {
+                                    effectiveDate: templateSource.effectiveDate,
+                                    isBaseSource: templateSource.isBaseSource,
+                                    isRequiredSource: templateSource.isRequiredSource,
+                                    sourceType: templateSource.sourceType,
+                                    sourceIndicator: templateSource.sourceIndicator
+                                };
+                                const createdTemplateSourceObjectId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.TEMPLATE_SOURCE, payload);
+                                await targetCMApiService.createAssociation(ObjectTypeEnum.TEMPLATE, ObjectTypeEnum.TEMPLATE_SOURCE, targetTemplateSources.objectId!, createdTemplateSourceObjectId);
+                            }
                         }
                         targetTemplateSources = await targetCMApiService.getByObjectTypeAndId<ITemplate>(ObjectTypeEnum.TEMPLATE, targetTemplateDataFields.objectId!, 0, ['templateSources']);
                         tsD = targetTemplateSources?.templateSources;
                     }
 
                     if (tsD?.length) {
+                        console.log('Template Source already exists');
                         for (const ts of tsD) {
                             try {
                                 if (!ts.hasOwnProperty('productClasses')) {
@@ -440,7 +462,7 @@ class TemplateMigrationService implements IMigrationService {
                                         newLen = tsLen;
                                         npmlog.error(NAMESPACE, 'the templateSources in src template is less than that in target environment.');
                                     }
-                                    for (let index = 0; index < newLen; index++) {
+                                    for (let index = 0; index <= newLen; index++) {
                                         const tsId = tsD[index].objectId;
                                         let patchData: any = {
                                             sourceIndicator: tsS[index].sourceIndicator,
@@ -454,13 +476,15 @@ class TemplateMigrationService implements IMigrationService {
                                             productTypes: tsS[index].productTypes,
                                             fundingArrangements: tsS[index].fundingArrangements
                                         };
-                                        if (tsS[index].hasOwnProperty('riderTypes')) {
+                                        if (tsS[0].hasOwnProperty('riderTypes')) {
                                             patchData.riderTypes = tsS[index].riderTypes;
                                         }
-                                        const patch = await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE_SOURCE, tsId, patchData);
+                                        await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE_SOURCE, tsId, patchData);
                                     }
                                 }
-                            } catch (err) {}
+                            } catch (err) {
+                                console.log('Error 10', err, err.message);
+                            }
                         }
                     }
 
@@ -492,8 +516,10 @@ class TemplateMigrationService implements IMigrationService {
                         for (const item of items) {
                             delete srcData[item];
                         }
-                        const response = await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE, targetObjectId, srcData);
-                    } catch (err) {}
+                        await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE, targetObjectId, srcData);
+                    } catch (err) {
+                        console.log('Error 9', err, err.message);
+                    }
 
                     await finish_template(descData);
 
@@ -505,7 +531,7 @@ class TemplateMigrationService implements IMigrationService {
                     let rulesFordataFieldPromises = srcDataWithDatafields?.dataFields?.map((dataField: any) => {
                         return limit(() => getRulesForDatafield(dataField));
                     });
-                    await Promise.all<any>(rulesFordataFieldPromises);
+                    rulesFordataFieldPromises && rulesFordataFieldPromises.length && (await Promise.all<any>(rulesFordataFieldPromises));
                     /*for (const datafield of srcDataWithDatafields?.dataFields) {
                         await getRulesForDatafield(datafield);
                     }*/
@@ -513,7 +539,7 @@ class TemplateMigrationService implements IMigrationService {
                     let ruleCachePromises = Object.keys(ruleCache)?.map((ruleName: string) => {
                         return limit(() => findOrCreateRules(ruleName));
                     });
-                    await Promise.all<any>(ruleCachePromises);
+                    ruleCachePromises && ruleCachePromises.length && (await Promise.all<any>(ruleCachePromises));
                     /*for (const ruleName of Object.keys(ruleCache)) {
                         await findOrCreateRules(ruleName);
                     }*/
@@ -521,7 +547,7 @@ class TemplateMigrationService implements IMigrationService {
                     let dfCachePromises = Object.keys(dfCache)?.map((dfName: string) => {
                         return limit(() => connectDFandRules(dfName));
                     });
-                    await Promise.all<any>(dfCachePromises);
+                    dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));
                     /*for (const dfName of Object.keys(dfCache)) {
                         await connectDFandRules(dfName);
                     }*/

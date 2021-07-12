@@ -33,6 +33,29 @@ class SearchApiService extends ApiBaseService {
         });
     }
 
+    public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${name}"`;
+            npmlog.info(NAMESPACE, url);
+            axios
+                .get(url, {
+                    params: queryParams
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    if (response.data?.response?.numFound === 0) {
+                        reject(new NotFoundError());
+                    } else {
+                        resolve(response.data?.response?.docs[0] as T);
+                    }
+                })
+                .catch((err) => {
+                    npmlog.error(NAMESPACE, err?.message, err);
+                    reject(new Error(err?.message));
+                });
+        });
+    }
+
     public async getObjectsByObjectTypeAndIdAdvanced<T>(objectType: ObjectTypeEnum, query: any, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/advanced?q=TYPE:"${objectType}"`;
@@ -53,7 +76,7 @@ class SearchApiService extends ApiBaseService {
         });
     }
 
-    public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expand?: string[]): Promise<T> {
+    public async getObjectsByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
             if (expand && expand.length) {
