@@ -551,29 +551,29 @@ class TemplateMigrationService implements IMigrationService {
 
                     const srcDataWithDatafields: any = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId, 0, ['dataFields']);
 
-                    /*let rulesFordataFieldPromises = srcDataWithDatafields?.dataFields?.map((dataField: any) => {
+                    let rulesFordataFieldPromises = srcDataWithDatafields?.dataFields?.map((dataField: any) => {
                         return limit(() => getRulesForDatafield(dataField));
                     });
-                    rulesFordataFieldPromises && rulesFordataFieldPromises.length && (await Promise.all<any>(rulesFordataFieldPromises));*/
-                    for (const datafield of srcDataWithDatafields?.dataFields) {
+                    rulesFordataFieldPromises && rulesFordataFieldPromises.length && (await Promise.all<any>(rulesFordataFieldPromises));
+                    /*for (const datafield of srcDataWithDatafields?.dataFields) {
                         await getRulesForDatafield(datafield);
-                    }
+                    }*/
 
-                    /*let ruleCachePromises = Object.keys(ruleCache)?.map((ruleName: string) => {
+                    let ruleCachePromises = Object.keys(ruleCache)?.map((ruleName: string) => {
                         return limit(() => findOrCreateRules(ruleName));
                     });
-                    ruleCachePromises && ruleCachePromises.length && (await Promise.all<any>(ruleCachePromises));*/
-                    for (const ruleName of Object.keys(ruleCache)) {
+                    ruleCachePromises && ruleCachePromises.length && (await Promise.all<any>(ruleCachePromises));
+                    /*for (const ruleName of Object.keys(ruleCache)) {
                         await findOrCreateRules(ruleName);
-                    }
+                    }*/
 
-                    /*let dfCachePromises = Object.keys(dfCache)?.map((dfName: string) => {
+                    let dfCachePromises = Object.keys(dfCache)?.map((dfName: string) => {
                         return limit(() => connectDFandRules(dfName));
                     });
-                    dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));*/
-                    for (const dfName of Object.keys(dfCache)) {
+                    dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));
+                    /*for (const dfName of Object.keys(dfCache)) {
                         await connectDFandRules(dfName);
-                    }
+                    }*/
                     migrationResponse.successfull.push({ objectId: descData.objectId!, objectName: descData.name });
                 } catch (err) {
                     npmlog.error(NAMESPACE, err?.message, err);
