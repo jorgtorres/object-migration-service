@@ -31,9 +31,10 @@ interface IAssociations {
     workflowRequest?: [];
 }
 
-export interface ITemplateContent {
-    type: string;
-    data: any;
+export interface IObjectContent {
+    'content-type': string;
+    'content-length': string;
+    name: string;
 }
 
 export interface IProduct extends IObjectBase {}

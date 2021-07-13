@@ -33,9 +33,9 @@ class SearchApiService extends ApiBaseService {
         });
     }
 
-    public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
+    public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${name}"`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=objectId:"${objectId}")`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
@@ -76,15 +76,14 @@ class SearchApiService extends ApiBaseService {
         });
     }
 
-    public async getObjectsByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expand?: string[]): Promise<T> {
+    public async getObjectsByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
-            if (expand && expand.length) {
-                url += `&expand=${expand.join(',')}`;
-            }
             npmlog.info(NAMESPACE, url);
             axios
-                .get(url)
+                .get(url, {
+                    params: queryParams ? queryParams : { associationExpansionLevel: 0 }
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve(response.data?.response?.docs as T);
@@ -96,15 +95,14 @@ class SearchApiService extends ApiBaseService {
         });
     }
 
-    public async getInactiveRulesByObjectType<T>(objectType: ObjectTypeEnum, expand?: string[]): Promise<T> {
+    public async getInactiveRulesByObjectType<T>(objectType: ObjectTypeEnum, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND =ruleStatus:"Inactive"`;
-            if (expand && expand.length) {
-                url += `&expand=${expand.join(',')}`;
-            }
+            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=ruleStatus:"Inactive")`;
             npmlog.info(NAMESPACE, url);
             axios
-                .get(url)
+                .get(url, {
+                    params: queryParams
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve(response.data?.response?.docs as T);

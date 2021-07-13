@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { createWriteStream, write } from 'fs';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import NotFoundError from '../../errors/not-found.error';
@@ -103,26 +104,40 @@ class CMApiService extends ApiBaseService {
         });
     }
 
-    public getTemplateContentByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<any> {
+    public getObjectContentByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, outputPath: string): Promise<any> {
+        const writer = createWriteStream(outputPath);
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
             npmlog.info(NAMESPACE, url);
             axios
-                .get(url)
+                .get(url, {
+                    responseType: 'stream'
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     switch (response.status) {
                         case 200:
-                            resolve({
-                                type: response.headers['content-type'],
-                                data: response.data
+                            response.data.pipe(writer);
+                            let error: any = null;
+                            writer.on('error', (err) => {
+                                error = err;
+                                writer.close();
+                                reject(err);
+                            });
+                            writer.on('close', () => {
+                                if (!error) {
+                                    resolve({
+                                        'content-type': response.headers['content-type'],
+                                        'content-length': response.headers['content-length'],
+                                        name: outputPath
+                                    });
+                                }
                             });
                             break;
                         default:
                             reject(new NotFoundError(response.statusText));
                             break;
                     }
-                    resolve(response);
                 })
                 .catch((err) => {
                     npmlog.error(NAMESPACE, err?.message, err);

@@ -18,12 +18,15 @@ class MMApiService extends ApiBaseService {
                 .get(url)
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    console.log('Extract Content', `Http ${response.status}`);
                     switch (response.status) {
+                        case 200:
                         case 201:
                             resolve(response.data as string);
                             break;
-                        case 409:
-                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                        default:
+                            console.log(`Error Finalizing Template ${response.status}`);
+                            reject(new Error());
                             break;
                     }
                 })
