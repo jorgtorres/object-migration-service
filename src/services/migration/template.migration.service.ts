@@ -41,8 +41,11 @@ class TemplateMigrationService implements IMigrationService {
         const targetMCMApiService = new MCMApiService().withEnviroment(migrationRequest.targetEnviroment);
         const targetMMAPIService = new MMApiService().withEnviroment(migrationRequest.targetEnviroment);
 
+        let errors = 0;
         let ruleCount = 0;
         let ruleCacheHit = 0;
+        let ruleDFNoRules = 0;
+        let dataFields = 0;
         let showRuleCount = 0;
         let expressionCount = 0;
         let expressionCacheHit = 0;
@@ -65,46 +68,52 @@ class TemplateMigrationService implements IMigrationService {
         const dffrRulelist: any = [];
         const newExplist: any = [];
         const patExplist: any = [];
-        let ruleDFNoRules = 0;
         const fs = require('fs');
 
         const checkExpression = async (sourceExpression: any): Promise<string> => {
             try {
                 let targetExpressionObjectId: string = '';
-                sourceExpression &&
-                    (await targetSearchApiService
-                        .getByObjectTypeAndName<any>(ObjectTypeEnum.BOOLEAN_EXPRESSION, sourceExpression.name)
-                        .then(async (targetExpression: any) => {
-                            if (sourceExpression.expression !== targetExpression.expression) {
-                                const create: any = {};
-                                create.expression = sourceExpression.expression;
-                                await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, targetExpression.objectId, create);
-                                patchedExpressions += 1;
-                                patExplist.push(sourceExpression.name);
-                            } else {
-                                matchingExpressions += 1;
+                await targetSearchApiService
+                    .getByObjectTypeAndName<any>(ObjectTypeEnum.BOOLEAN_EXPRESSION, sourceExpression.name /*{ sort: 'name asc' }*/)
+                    .then(async (targetExpression: any) => {
+                        if (sourceExpression.expression !== targetExpression.expression) {
+                            let logtext = `Need to patch expression ['${sourceExpression.name}']`;
+                            logtext += `['${sourceExpression.expression}']['${targetExpression.expression}]`;
+                            console.log(logtext);
+                            const create: any = {};
+                            create.expression = sourceExpression.expression;
+                            await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, targetExpression.objectId, create).catch((err) => {
+                                console.log('Error-16', err);
+                            });
+                            patchedExpressions += 1;
+                            patExplist.push(sourceExpression.name);
+                        } else {
+                            matchingExpressions += 1;
+                        }
+                        return Promise.resolve(targetExpression.objectId);
+                    })
+                    .catch(async (err: Error) => {
+                        if (err instanceof NotFoundError) {
+                            console.log(`Need to create expression ['${sourceExpression.name}']`);
+                            const create: any = {};
+                            create.name = sourceExpression.name;
+                            create.expression = sourceExpression.expression;
+                            const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create).catch((err) => {
+                                console.log('Error-17', err);
+                            });
+                            createdExpressions += 1;
+                            newExplist.push(sourceExpression.name);
+                            if (newObjId) {
+                                console.log(`Created expression ['${newObjId}']`);
+                                return Promise.resolve(newObjId);
                             }
-                            targetExpressionObjectId = targetExpression.objectId;
-                        })
-                        .catch(async (err: Error) => {
-                            console.log(err, err.message);
-                            if (err instanceof NotFoundError) {
-                                const create: any = {};
-                                create.name = sourceExpression.name;
-                                create.expression = sourceExpression.expression;
-                                const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create);
-                                createdExpressions += 1;
-                                newExplist.push(sourceExpression.name);
-                                if (newObjId) {
-                                    targetExpressionObjectId = newObjId;
-                                } else {
-                                    targetExpressionObjectId = '';
-                                }
-                            }
-                        }));
+                        } else {
+                            console.log('Error-14', err, err?.stack);
+                        }
+                    });
                 return Promise.resolve(targetExpressionObjectId);
             } catch (err) {
-                console.log(err, err.message);
+                console.log('Error-15', err, err.message);
                 return Promise.reject();
             }
         };
@@ -120,129 +129,181 @@ class TemplateMigrationService implements IMigrationService {
             }
         };
 
-        const connectDFandRules = async (dfName: string): Promise<any> => {
+        const connectDFandRules = async (): Promise<any> => {
             try {
-                const sourceDf = dfCache[dfName];
-                await targetSearchApiService
-                    .getByObjectTypeAndName(ObjectTypeEnum.DATAFIELD, dfName)
-                    .then(async (targetDataField: any) => {
-                        try {
-                            if (Object.keys(sourceDf?.ruleList)?.length) {
-                                for (const ruleName in sourceDf.ruleList) {
-                                    const addRule = ruleCache[ruleName];
-                                    if (!addRule?.targetObjId) {
-                                        console.log('Failed to Create rule');
-                                        continue;
-                                    }
-                                    if (!targetDataField?.contentRules || !targetDataField?.contentRules?.includes(addRule?.targetObjId)) {
-                                        if (addRule.objectType === ObjectTypeEnum.SHOW_RULE) {
-                                            await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                            await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
-                                            addedDFRule += 1;
-                                            dfsrRulelist.push(ruleName);
-                                        } else {
-                                            await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                            await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
-                                            addedDFRule += 1;
-                                            dffrRulelist.push(ruleName);
+                for (const dfName in dfCache) {
+                    const sourceDf = dfCache[dfName];
+                    await targetSearchApiService
+                        .getByObjectTypeAndName(ObjectTypeEnum.DATAFIELD, dfName /*{ sort: 'name asc' }*/)
+                        .then(async (targetDataField: any) => {
+                            try {
+                                if (sourceDf.hasOwnProperty('ruleList') && Object.keys(sourceDf.ruleList).length) {
+                                    for (const ruleName in sourceDf.ruleList) {
+                                        const addRule = ruleCache[ruleName];
+                                        if (!addRule.hasOwnProperty('targetObjId')) {
+                                            console.log('Failed to Create rule');
+                                            continue;
                                         }
-                                    } else {
-                                        matchedDFRule += 1;
+                                        if (!targetDataField.hasOwnProperty('contentRules') || !targetDataField.contentRules.includes(addRule.targetObjId)) {
+                                            if (addRule.objectType === ObjectTypeEnum.SHOW_RULE) {
+                                                console.log(`Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
+                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
+                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                addedDFRule += 1;
+                                                dfsrRulelist.push(ruleName);
+                                            } else {
+                                                console.log(`Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
+                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
+                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                addedDFRule += 1;
+                                                dffrRulelist.push(ruleName);
+                                            }
+                                        } else {
+                                            matchedDFRule += 1;
+                                        }
                                     }
                                 }
+                            } catch (err) {
+                                console.log('Error-7', err, err.message);
                             }
-                        } catch (err) {
-                            console.log('Error 7', err, err.message);
-                        }
-                    })
-                    .catch((err) => {
-                        console.log('Error 2', err, err.message);
-                    });
+                        })
+                        .catch((err) => {
+                            if (err instanceof NotFoundError) {
+                                console.log(`Datafield ['${dfName}'] not found. Missing Template?`);
+                                if (sourceDf.hasOwnProperty('ruleList') && Object.keys(sourceDf.ruleList).length) {
+                                    console.log(`       Used by ${Object.keys(sourceDf.ruleList).length} rules`);
+                                }
+                            } else {
+                                errors += 1;
+                                console.log('Error-2', err, err.message);
+                            }
+                        });
+                }
                 return Promise.resolve();
             } catch (err) {
-                console.log('Error 6', err, err.message);
+                console.log('Error-6', err, err.message);
                 return Promise.reject();
             }
         };
 
-        const findOrCreateRules = async (ruleName: string): Promise<any> => {
+        const showRuleMatchingExpression = async (targetRule: any, sourceRule: any, ruleName: string): Promise<void> => {
             try {
-                const sourceRule = ruleCache[ruleName];
-                await targetSearchApiService
-                    .getByObjectTypeAndName(ObjectTypeEnum.CONTENT_RULE, ruleName)
-                    .then(async (targetRule: any) => {
-                        try {
-                            sourceRule.targetObjId = targetRule.objectId;
-                            if (targetRule.objectType === ObjectTypeEnum.FINDREPLACE_RULE) {
-                                if (
-                                    (targetRule.hasOwnProperty('find') && targetRule.find !== sourceRule.find) ||
-                                    (targetRule.hasOwnProperty('replace') && targetRule.replace !== sourceRule.replace) ||
-                                    (targetRule.hasOwnProperty('ignoreCase') && targetRule.ignoreCase !== sourceRule.ignoreCase) ||
-                                    (targetRule.hasOwnProperty('ignoreSpaces') && targetRule.ignoreSpaces !== sourceRule.ignoreSpaces) ||
-                                    (targetRule.hasOwnProperty('findType') && targetRule.findType !== sourceRule.findType) ||
-                                    (targetRule.hasOwnProperty('regexInFind') && targetRule.regexInFind !== sourceRule.regexInFind) ||
-                                    (targetRule.hasOwnProperty('ruleStatus') && targetRule.ruleStatus !== sourceRule.ruleStatus)
-                                ) {
-                                    const patchRule: any = {};
-                                    patchRule.find = sourceRule.find;
-                                    patchRule.replace = sourceRule.replace;
-                                    patchRule.ignoreCase = sourceRule.ignoreCase;
-                                    patchRule.ignoreSpaces = sourceRule.ignoreSpaces;
-                                    patchRule.findType = sourceRule.findType;
-                                    patchRule.regexInFind = sourceRule.regexInFind;
-                                    patchRule.ruleStatus = sourceRule.ruleStatus;
-                                    await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.FINDREPLACE_RULE, targetRule.objectId, patchRule);
-                                    patchedRules += 1;
+                if (targetRule.objectType === ObjectTypeEnum.SHOW_RULE) {
+                    if (sourceRule.hasOwnProperty('expName')) {
+                        let expressionObjectId: string = await checkExpression(expCache[sourceRule.expName]);
 
-                                    frpatRulelist.push(targetRule.name);
-                                } else {
-                                    matchingRules += 1;
-                                }
+                        if (targetRule?.showRuleExpression?.length > 1) {
+                            console.log(`Multiple expressions on rule ['${ruleName}']`);
+                            for (const expression of targetRule.showRuleExpression) {
+                                await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression);
                             }
-                            if (targetRule.objectType === ObjectTypeEnum.SHOW_RULE) {
-                                let expressionObjectId: string = '';
-                                if (sourceRule.hasOwnProperty('expName')) {
-                                    expressionObjectId = await checkExpression(expCache[sourceRule.expName]);
-                                }
-
-                                if (targetRule?.showRuleExpression?.length > 1) {
-                                    for (const expression of targetRule.showRuleExpression) {
-                                        await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression);
-                                    }
-                                    delete targetRule.showRuleExpression;
-                                }
-
-                                if (!targetRule?.showRuleExpression || expressionObjectId !== targetRule.showRuleExpression[0]) {
-                                    await targetCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
-                                    patchedRules += 1;
-                                    patsrRuleList.push(targetRule.name);
-                                } else {
-                                    matchingRules += 1;
-                                }
-                            }
-                        } catch (err) {
-                            console.log('Error 7', err, err.message);
+                            delete targetRule.showRuleExpression;
                         }
-                    })
-                    .catch(async (err: Error) => {
-                        console.log('Error 1', err, err.message);
-                        if (err instanceof NotFoundError) {
-                            const createRule = { ...sourceRule };
-                            delete createRule.associations;
-                            delete createRule.showRuleExpression;
-                            delete createRule.ruleDataFields;
-                            delete createRule.expName;
-                            delete createRule.objectId;
-                            const targetRuleId = await targetCMApiService.createObjectByObjectType(createRule.objectType, createRule);
-                            createdRules += 1;
+
+                        if (!targetRule.hasOwnProperty('showRuleExpression') || expressionObjectId !== targetRule.showRuleExpression[0]) {
+                            console.log(`Need to associate showRule ['${ruleName}'] to expression ID ['${expressionObjectId}']`);
+                            await targetCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
+                            patchedRules += 1;
+                            patsrRuleList.push(ruleName);
                         } else {
-                            npmlog.error(NAMESPACE, err?.message, err);
-                            migrationResponse.unsuccessfull = [...[{ objectId: sourceRule.objectId, objectName: sourceRule.name, cause: err.message } as MigrationResponseObject]];
+                            matchingRules += 1;
                         }
-                    });
+                    } else {
+                        console.log(`No expName in rule ['${sourceRule.name}']`);
+                    }
+                }
                 return Promise.resolve();
             } catch (err) {
-                console.log('Error 5', err, err.message);
+                console.log('Error-5', err, err?.stack);
+                return Promise.reject();
+            }
+        };
+
+        const findOrCreateRules = async (): Promise<any> => {
+            try {
+                console.log(`Rule count: ${Object.keys(ruleCache).length}`);
+                for (const ruleName in ruleCache) {
+                    const sourceRule = ruleCache[ruleName];
+                    await targetSearchApiService
+                        .getByObjectTypeAndName(ObjectTypeEnum.CONTENT_RULE, ruleName /*{ sort: 'name asc' }*/)
+                        .then(async (targetRule: any) => {
+                            try {
+                                ruleCache[ruleName].targetObjId = targetRule.objectId;
+                                if (targetRule.objectType === ObjectTypeEnum.FINDREPLACE_RULE) {
+                                    if (
+                                        (targetRule.hasOwnProperty('find') && targetRule.find !== sourceRule.find) ||
+                                        (targetRule.hasOwnProperty('replace') && targetRule.replace !== sourceRule.replace) ||
+                                        (targetRule.hasOwnProperty('ignoreCase') && targetRule.ignoreCase !== sourceRule.ignoreCase) ||
+                                        (targetRule.hasOwnProperty('ignoreSpaces') && targetRule.ignoreSpaces !== sourceRule.ignoreSpaces) ||
+                                        (targetRule.hasOwnProperty('findType') && targetRule.findType !== sourceRule.findType) ||
+                                        (targetRule.hasOwnProperty('regexInFind') && targetRule.regexInFind !== sourceRule.regexInFind) ||
+                                        (targetRule.hasOwnProperty('ruleStatus') && targetRule.ruleStatus !== sourceRule.ruleStatus)
+                                    ) {
+                                        console.log(`Need to patch f/r rule ['${ruleName}']`);
+                                        const patchRule: any = {};
+                                        patchRule.find = sourceRule.find;
+                                        patchRule.replace = sourceRule.replace;
+                                        patchRule.ignoreCase = sourceRule.ignoreCase;
+                                        patchRule.ignoreSpaces = sourceRule.ignoreSpaces;
+                                        patchRule.findType = sourceRule.findType;
+                                        patchRule.regexInFind = sourceRule.regexInFind;
+                                        patchRule.ruleStatus = sourceRule.ruleStatus;
+                                        await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.FINDREPLACE_RULE, targetRule.objectId, patchRule);
+                                        patchedRules += 1;
+
+                                        frpatRulelist.push(ruleName);
+                                    } else {
+                                        matchingRules += 1;
+                                    }
+                                }
+                                await showRuleMatchingExpression(targetRule, sourceRule, ruleName);
+                            } catch (err) {
+                                errors += 1;
+                                console.log('Error-11', err, err.message);
+                            }
+                        })
+                        .catch(async (err: Error) => {
+                            if (err instanceof NotFoundError) {
+                                console.log(`Need to create rule ['${ruleName}]`);
+                                const createRule = { ...sourceRule };
+                                delete createRule.associations;
+                                delete createRule.showRuleExpression;
+                                delete createRule.ruleDataFields;
+                                delete createRule.expName;
+                                delete createRule.objectId;
+                                await targetCMApiService
+                                    .createObjectByObjectType(sourceRule.objectType, createRule)
+                                    .then(async (targetRuleId: any) => {
+                                        await targetSearchApiService
+                                            .getByObjectTypeAndId(sourceRule.objectType, targetRuleId)
+                                            .then(async (targetRule: any) => {
+                                                console.log(`Created Rule ['${ruleName}']`);
+                                                ruleCache[ruleName].targetObjId = targetRule.objectId;
+                                                await showRuleMatchingExpression(targetRule, sourceRule, ruleName);
+                                            })
+                                            .catch((err) => {
+                                                errors += 1;
+                                                console.log('Error-13', err, err?.stack);
+                                            });
+                                    })
+                                    .catch((err) => {
+                                        errors += 1;
+                                        console.log(`Rule creation failed for ['${ruleName}']`);
+                                        console.log('Error-12', err, err?.stack);
+                                    });
+
+                                createdRules += 1;
+                            } else {
+                                console.log('Error-1', err, err.message);
+                                errors += 1;
+                                npmlog.error(NAMESPACE, err?.message, err);
+                                migrationResponse.unsuccessfull = [...[{ objectId: sourceRule.objectId, objectName: sourceRule.name, cause: err.message } as MigrationResponseObject]];
+                            }
+                        });
+                }
+                return Promise.resolve();
+            } catch (err) {
+                console.log('Error-5', err, err.stack);
                 return Promise.reject();
             }
         };
@@ -251,22 +312,20 @@ class TemplateMigrationService implements IMigrationService {
             showRuleCount += 1;
             if (contentRule?.associations?.showRuleExpression?.length) {
                 await sourceSearchApiService
-                    .getObjectsByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, contentRule?.associations?.showRuleExpression[0].objectId)
-                    .then(async (boolExps: any) => {
-                        if (boolExps?.length) {
-                            const boolExp = boolExps[0];
-                            if (!expCache.hasOwnProperty(boolExp.name)) {
-                                expressionCount += 1;
-                                expCache[boolExp.name] = boolExp;
-                            } else {
-                                expressionCacheHit += 1;
-                            }
-                            return Promise.resolve(boolExp);
+                    .getByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, contentRule?.associations?.showRuleExpression[0].objectId)
+                    .then(async (boolExp: any) => {
+                        if (!expCache.hasOwnProperty(boolExp.name)) {
+                            expressionCount += 1;
+                            expCache[boolExp.name] = boolExp;
                         } else {
-                            showRuleNoExp += 1;
+                            expressionCacheHit += 1;
                         }
+                        return Promise.resolve(boolExp.name);
                     })
                     .catch(async (err: Error) => {
+                        if (err instanceof NotFoundError) {
+                            showRuleNoExp += 1;
+                        }
                         console.log(err, err.message);
                     });
             }
@@ -275,6 +334,10 @@ class TemplateMigrationService implements IMigrationService {
 
         const getRulesForDatafield = async (dataField: any): Promise<any> => {
             try {
+                if (!dataField.name) {
+                    return Promise.resolve();
+                }
+
                 dataField.ruleList = {};
                 /*
                 const query = {
@@ -305,10 +368,11 @@ class TemplateMigrationService implements IMigrationService {
                     ruleDFNoRules += 1;
                 }
                 dfCache[dataField.name] = dataField;
-                //dataFields += 1
+                dataFields += 1;
                 return Promise.resolve();
             } catch (err) {
-                console.log('Error 3', err, err.message);
+                errors += 1;
+                console.log('Error-3', err, err.message);
                 return Promise.reject(err);
             }
         };
@@ -348,7 +412,7 @@ class TemplateMigrationService implements IMigrationService {
                 const FormData = require('form-data');
                 const formData = new FormData();
                 const fileStats = fs.statSync(templateContent.name);
-                formData.append('file', fs.readFileSync(templateContent.name), { filename: templateContent.name, contentType: templateContent['content-type'], size: fileStats.size });
+                formData.append('file', fs.readFileSync(templateContent.name), { filename: templateContent.name, contentType: templateContent['content-type'], knownLength: fileStats.size });
                 formData.append(
                     'metadata',
                     JSON.stringify({
@@ -371,13 +435,13 @@ class TemplateMigrationService implements IMigrationService {
                             targetObjectId = await targetCMApiService.updateBinaryByObjectType(migrationRequest.objectType, formData);
                             return Promise.resolve(targetObjectId);
                         } else {
-                            console.log('Error 2', err, err.message);
+                            console.log('Error-2', err);
                             return Promise.reject(err);
                         }
                     });
                 return Promise.resolve(targetObjectId);
             } catch (err) {
-                console.log('Error 4', err, err.message);
+                console.log('Error-4', err);
                 return Promise.reject(err);
             }
         };
@@ -503,7 +567,7 @@ class TemplateMigrationService implements IMigrationService {
                                     console.log(`Template Source with sourceIndicator [${d.sourceIndicator}] + "] and sourceType [${d.sourceType}] has latest updates`);
                                 }
                             } catch (err) {
-                                console.log('Error 10', err, err.message);
+                                console.log('Error-10', err);
                             }
                         }
                     }
@@ -541,41 +605,46 @@ class TemplateMigrationService implements IMigrationService {
                         await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE, targetObjectId, srcData);
                         console.log('Template successfully patched with latest metadata');
                     } catch (err) {
-                        console.log('Error 9', err, err.message);
+                        console.log('Error-9', err);
                     }
 
                     await publish_template(name, targetObjectId);
 
-                    const pLimit = require('p-limit');
-                    const limit = pLimit(20);
+                    if (migrationRequest.doYouWantToMigrateRules) {
+                        const pLimit = require('p-limit');
+                        const limit = pLimit(20);
 
-                    const srcDataWithDatafields: any = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId, 0, ['dataFields']);
+                        const srcDataWithDatafields: any = await sourceSearchApiService.getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, objectId, {
+                            sort: 'name asc',
+                            expand: 'dataFields'
+                        });
 
-                    let rulesFordataFieldPromises = srcDataWithDatafields?.dataFields?.map((dataField: any) => {
-                        return limit(() => getRulesForDatafield(dataField));
-                    });
-                    rulesFordataFieldPromises && rulesFordataFieldPromises.length && (await Promise.all<any>(rulesFordataFieldPromises));
-                    /*for (const datafield of srcDataWithDatafields?.dataFields) {
-                        await getRulesForDatafield(datafield);
-                    }*/
+                        console.log(`Num template dataFields: ${srcDataWithDatafields?.dataFields?.length}`);
 
-                    let ruleCachePromises = Object.keys(ruleCache)?.map((ruleName: string) => {
-                        return limit(() => findOrCreateRules(ruleName));
-                    });
-                    ruleCachePromises && ruleCachePromises.length && (await Promise.all<any>(ruleCachePromises));
-                    /*for (const ruleName of Object.keys(ruleCache)) {
-                        await findOrCreateRules(ruleName);
-                    }*/
+                        let rulesFordataFieldPromises = srcDataWithDatafields?.dataFields?.map((dataField: any) => {
+                            return limit(() => getRulesForDatafield(dataField));
+                        });
+                        rulesFordataFieldPromises && rulesFordataFieldPromises.length && (await Promise.all<any>(rulesFordataFieldPromises));
+                        /*for (const datafield of srcDataWithDatafields?.dataFields) {
+                            await getRulesForDatafield(datafield);
+                        }*/
 
-                    let dfCachePromises = Object.keys(dfCache)?.map((dfName: string) => {
-                        return limit(() => connectDFandRules(dfName));
-                    });
-                    dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));
-                    /*for (const dfName of Object.keys(dfCache)) {
-                        await connectDFandRules(dfName);
-                    }*/
+                        /*let ruleCachePromises = Object.keys(ruleCache)?.map((ruleName: string) => {
+                            return limit(() => findOrCreateRules(ruleName));
+                        });
+                        ruleCachePromises && ruleCachePromises.length && (await Promise.all<any>(ruleCachePromises));*/
+                        await findOrCreateRules();
+
+                        /*let dfCachePromises = Object.keys(dfCache)?.map((dfName: string) => {
+                            return limit(() => connectDFandRules(dfName));
+                        });
+                        dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));*/
+                        await connectDFandRules();
+                    }
+
                     migrationResponse.successfull.push({ objectId: descData.objectId!, objectName: descData.name });
                 } catch (err) {
+                    errors += 1;
                     npmlog.error(NAMESPACE, err?.message, err);
                     migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                 }

@@ -13,4 +13,5 @@ export default interface MigrationRequest {
     tenant: TenantTypeEnum;
     targetEnviroment: EnvironmentTypeEnum;
     objects: MigrationRequestObject[];
+    doYouWantToMigrateRules?: boolean;
 }

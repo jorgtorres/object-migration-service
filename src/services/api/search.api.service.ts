@@ -23,6 +23,9 @@ class SearchApiService extends ApiBaseService {
                     if (response.data?.response?.numFound === 0) {
                         reject(new NotFoundError());
                     } else {
+                        for (const obj of response.data?.response?.docs) {
+                            if (obj.name.replace(' ', '') === name.replace(' ', '')) resolve(obj as T);
+                        }
                         resolve(response.data?.response?.docs[0] as T);
                     }
                 })
@@ -82,7 +85,7 @@ class SearchApiService extends ApiBaseService {
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
-                    params: queryParams ? queryParams : { associationExpansionLevel: 0 }
+                    params: queryParams
                 })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
