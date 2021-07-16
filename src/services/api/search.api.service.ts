@@ -12,7 +12,7 @@ class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const nameURIEncoded = encodeURIComponent(name);
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND name:"${nameURIEncoded}"`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=name:"${nameURIEncoded}")`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
@@ -30,8 +30,13 @@ class SearchApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -53,8 +58,13 @@ class SearchApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err?.response?.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -73,8 +83,13 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -92,8 +107,13 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -111,8 +131,13 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }

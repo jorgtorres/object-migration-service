@@ -7,7 +7,7 @@ import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
-const NAMESPACE = 'MCM api service';
+const NAMESPACE = 'MM api service';
 
 class MMApiService extends ApiBaseService {
     public extractContentControls(templateId: string): Promise<string> {
@@ -31,8 +31,13 @@ class MMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }

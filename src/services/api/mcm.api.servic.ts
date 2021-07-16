@@ -64,8 +64,13 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -83,8 +88,13 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -104,8 +114,13 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    reject(new Error(err?.message));
+                    const errorObject = err.response.data;
+                    if (errorObject) {
+                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
