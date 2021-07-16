@@ -7,12 +7,20 @@ export enum ObjectTypeEnum {
     OFFERING = 'offering',
     PLAN = 'plan',
     TEMPLATE = 'template',
+    TEMPLATE_SOURCE = 'templateSource',
     NETWORK = 'network',
     SERVICE_AREA = 'serviceArea',
-    REGION = 'region'
+    REGION = 'region',
+    CONTENT_RULE = 'contentRule',
+    RULE_DATA_FIELD = 'ruleDataField',
+    SHOW_RULE = 'showRule',
+    SHOW_RULE_EXPRESSION = 'showRuleExpression',
+    FINDREPLACE_RULE = 'findReplaceRule',
+    BOOLEAN_EXPRESSION = 'booleanExpression',
+    DATAFIELD = 'dataField'
 }
 
-interface IObjectBase {
+export interface IObjectBase {
     objectId?: string;
     name: string;
     objectType: ObjectTypeEnum;
@@ -21,6 +29,12 @@ interface IObjectBase {
 interface IAssociations {
     linkedProducts?: any[];
     workflowRequest?: [];
+}
+
+export interface IObjectContent {
+    'content-type': string;
+    'content-length': string;
+    name: string;
 }
 
 export interface IProduct extends IObjectBase {}
@@ -39,7 +53,10 @@ export interface IPlan extends IObjectBase {
     sourceObjectId?: string;
 }
 
-export interface ITemplate extends IObjectBase {}
+export interface ITemplate extends IObjectBase {
+    dataFields: any[];
+    templateSources: any[];
+}
 
 export interface IObjectLockedStatus {
     lockedAt: string;
