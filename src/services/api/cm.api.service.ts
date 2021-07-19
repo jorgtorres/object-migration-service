@@ -125,7 +125,6 @@ class CMApiService extends ApiBaseService {
     }
 
     public getObjectContentByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, outputPath: string): Promise<any> {
-        const writer = createWriteStream(outputPath);
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
             npmlog.info(NAMESPACE, url);
@@ -137,6 +136,10 @@ class CMApiService extends ApiBaseService {
                     npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     switch (response.status) {
                         case 200:
+                            if (response.headers['content-type'].includes('.docx')) {
+                                outputPath += '.docx';
+                            }
+                            const writer = createWriteStream(outputPath);
                             response.data.pipe(writer);
                             let error: any = null;
                             writer.on('error', (err) => {

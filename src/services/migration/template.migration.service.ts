@@ -384,7 +384,7 @@ class TemplateMigrationService implements IMigrationService {
             const iDFtitle: any[] = [];
             const iDFobjectId = [];
             const ruleName = [];
-            if (inactiveRules?.length) {
+            if (inactiveRules.length) {
                 for (const inactiveRule of inactiveRules) {
                     if (inactiveRule?.ruleDataFields?.length) {
                         iDFtitle.push(inactiveRule.ruleDataFields[0].title);
@@ -393,7 +393,7 @@ class TemplateMigrationService implements IMigrationService {
                     }
                 }
             }
-            const diff = dataFields?.filter((dataField: any) => iDFtitle.includes(dataField.title));
+            const diff = dataFields.filter((dataField: any) => iDFtitle.includes(dataField.title));
             console.log(`DataFields which have Inactive rules ${diff?.map((d: any) => d.title).join(' , ')}`);
             return [iDFtitle, iDFobjectId, ruleName, diff];
         };
@@ -449,60 +449,65 @@ class TemplateMigrationService implements IMigrationService {
                     await targetCMApiService
                         .getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, targetObjectId, 0, ['dataFields'])
                         .then(async (targetEdf: ITemplate) => {
-                            const inactiveRules: any = await sourceSearchApiService.getInactiveRulesByObjectType(ObjectTypeEnum.SHOW_RULE, { expand: 'ruleDataFields' });
-                            const diffD = inactiveDFs(targetEdf?.dataFields, inactiveRules);
-                            const IR = diffD[2];
-                            const diff = diffD[3];
-                            if (diff?.length) {
-                                for (const i of diff) {
-                                    const IDs = await targetSearchApiService.getObjectsByObjectTypeAndId<any>(ObjectTypeEnum.DATAFIELD, i.objectId, { associationExpansionLevel: 0 });
-                                    const DFF = IDs.length ? IDs[0] : null;
-                                    if (DFF) {
-                                        let ruleId = '';
-                                        if (DFF.contentRules && !DFF.contentRules.length) {
-                                            for (const r of IR) {
-                                                await targetSearchApiService
-                                                    .getByObjectTypeAndName<any>(ObjectTypeEnum.SHOW_RULE, r, { associationExpansionLevel: 1 })
-                                                    .then(async (rI: any) => {
-                                                        if (rI?.ruleDataFields?.length) {
-                                                            const dfName = rI.ruleDataFields[0].name;
-                                                            if (i?.title?.includes(dfName)) {
-                                                                ruleId = rI.objectId;
-                                                            }
+                            if (targetEdf.dataFields) {
+                                const inactiveRules: any = await sourceSearchApiService.getInactiveRulesByObjectType(ObjectTypeEnum.SHOW_RULE, { expand: 'ruleDataFields' });
+                                const diffD = inactiveDFs(targetEdf.dataFields, inactiveRules);
+                                const IR = diffD[2];
+                                const diff = diffD[3];
+                                if (diff?.length) {
+                                    for (const i of diff) {
+                                        await targetSearchApiService
+                                            .getByObjectTypeAndName<any>(ObjectTypeEnum.DATAFIELD, i.objectId, { associationExpansionLevel: 0 })
+                                            .then(async (DFF: any) => {
+                                                let ruleId = '';
+                                                if (DFF.contentRules && !DFF.contentRules.length) {
+                                                    for (const r of IR) {
+                                                        await targetSearchApiService
+                                                            .getByObjectTypeAndName<any>(ObjectTypeEnum.SHOW_RULE, r, { associationExpansionLevel: 1 })
+                                                            .then(async (rI: any) => {
+                                                                if (rI?.ruleDataFields?.length) {
+                                                                    const dfName = rI.ruleDataFields[0].name;
+                                                                    if (i?.title?.includes(dfName)) {
+                                                                        ruleId = rI.objectId;
+                                                                    }
+                                                                }
+                                                            })
+                                                            .catch(async (err) => {
+                                                                if (!(err instanceof NotFoundError)) {
+                                                                    errors += 1;
+                                                                    console.log('Error-18', err);
+                                                                }
+                                                            });
+                                                    }
+                                                } else {
+                                                    if (DFF?.contentRules?.length) {
+                                                        for (const j of DFF.contentRules) {
+                                                            ruleId = j;
                                                         }
-                                                    })
-                                                    .catch(async (err) => {
-                                                        if (!(err instanceof NotFoundError)) {
-                                                            errors += 1;
-                                                            console.log('Error-18', err);
-                                                        }
-                                                    });
-                                            }
-                                        } else {
-                                            if (DFF?.contentRules) {
-                                                for (const j of DFF?.contentRules) {
-                                                    ruleId = j;
+                                                    }
                                                 }
-                                            }
-                                        }
-                                        if (ruleId) {
-                                            console.log('Remove two way associations for dataField ', i, '  with objectId ', DFF);
-                                            await targetCMApiService.removeAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, DFF.objectId, ruleId).catch((err) => {
-                                                errors += 1;
-                                                console.log('Error-19', err);
+                                                if (ruleId) {
+                                                    console.log(`Remove two way associations for dataField ${i} with objectId ${DFF.objectId}`);
+                                                    await targetCMApiService.removeAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, DFF.objectId, ruleId).catch((err) => {
+                                                        errors += 1;
+                                                        console.log('Error-19', err);
+                                                    });
+                                                    await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.RULE_DATA_FIELD, ruleId, DFF.objectId).catch((err) => {
+                                                        errors += 1;
+                                                        console.log('Error-20', err);
+                                                    });
+                                                } else {
+                                                    console.log(`dataField ${DFF.objectId} without contentRules`);
+                                                }
+                                            })
+                                            .catch((err: Error) => {
+                                                console.log('Error-21', err);
                                             });
-                                            await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.RULE_DATA_FIELD, ruleId, DFF.objectId).catch((err) => {
-                                                errors += 1;
-                                                console.log('Error-20', err);
-                                            });
-                                        } else {
-                                            console.log(`dataField ${DFF.objectId} without contentRules`);
-                                        }
                                     }
                                 }
                             }
                         })
-                        .catch(async (err) => {
+                        .catch((err: Error) => {
                             console.log('Error buscar template with datafields', err);
                         });
 
@@ -511,7 +516,6 @@ class TemplateMigrationService implements IMigrationService {
 
                     let targetTemplateSources = await targetCMApiService.getByObjectTypeAndId<ITemplate>(ObjectTypeEnum.TEMPLATE, targetObjectId, 0, ['templateSources']);
                     const sourceTemplateSources = await sourceCMApiService.getByObjectTypeAndId<ITemplate>(ObjectTypeEnum.TEMPLATE, objectId, 0, ['templateSources']);
-
                     const tsS = sourceTemplateSources.templateSources;
                     let tsD = [];
                     if (targetTemplateSources?.templateSources) {
