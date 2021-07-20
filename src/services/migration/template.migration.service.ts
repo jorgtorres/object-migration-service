@@ -1,6 +1,6 @@
 import npmlog from 'npmlog';
 import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
-import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
+import { MigrationResponseObject, TemplateMigrationResponse } from '../../dtos/migration.response.dto';
 import NotFoundError from '../../errors/not-found.error';
 import { IObjectContent, ITemplate, ObjectTypeEnum } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
@@ -23,15 +23,39 @@ Get the templates by objectId from the source environment with association expan
 const NAMESPACE = 'Template migration service';
 
 class TemplateMigrationService implements IMigrationService {
-    public migrate = async (migrationRequest: MigrationRequest): Promise<MigrationResponse> => {
+    public migrate = async (migrationRequest: MigrationRequest): Promise<TemplateMigrationResponse> => {
         npmlog.info(NAMESPACE, `Called with ${JSON.stringify(migrationRequest)}`);
 
-        let migrationResponse: MigrationResponse = {
+        let migrationResponse: TemplateMigrationResponse = {
             objectType: migrationRequest.objectType,
             sourceEnviroment: migrationRequest.sourceEnviroment,
             targetEnviroment: migrationRequest.targetEnviroment,
             tenant: migrationRequest.tenant,
-            successfull: []
+            successfull: [],
+            errors: 0,
+            ruleCount: 0,
+            ruleCacheHit: 0,
+            ruleDFNoRules: 0,
+            dataFields: 0,
+            showRuleCount: 0,
+            expressionCount: 0,
+            expressionCacheHit: 0,
+            showRuleNoExp: 0,
+            matchingRules: 0,
+            createdRules: 0,
+            patchedRules: 0,
+            matchingExpressions: 0,
+            createdExpressions: 0,
+            patchedExpressions: 0,
+            matchedDFRule: 0,
+            addedDFRule: 0,
+            newrlList: [],
+            frpatRulelist: [],
+            patsrRuleList: [],
+            dfsrRulelist: [],
+            dffrRulelist: [],
+            newExplist: [],
+            patExplist: []
         };
 
         const sourceCMApiService = new CMApiService().withEnviroment(migrationRequest.sourceEnviroment);
@@ -56,18 +80,20 @@ class TemplateMigrationService implements IMigrationService {
         let matchingExpressions = 0;
         let createdExpressions = 0;
         let patchedExpressions = 0;
-        let addedDFRule = 0;
         let matchedDFRule = 0;
+        let addedDFRule = 0;
         const newrlList: any = [];
-        const dfCache: any = {};
-        const ruleCache: any = {};
-        const expCache: any = {};
         const frpatRulelist: any = [];
         const patsrRuleList: any = [];
         const dfsrRulelist: any = [];
         const dffrRulelist: any = [];
         const newExplist: any = [];
         const patExplist: any = [];
+
+        const expCache: any = {};
+        const ruleCache: any = {};
+        const dfCache: any = {};
+
         const fs = require('fs');
 
         const checkExpression = async (sourceExpression: any): Promise<string> => {
@@ -80,6 +106,7 @@ class TemplateMigrationService implements IMigrationService {
                     const create: any = {};
                     create.expression = sourceExpression.expression;
                     await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, targetExpression.objectId, create).catch((err) => {
+                        migrationResponse.errors! += 1;
                         console.log('Error-16', err);
                     });
                     patchedExpressions += 1;
@@ -90,18 +117,22 @@ class TemplateMigrationService implements IMigrationService {
                 return Promise.resolve(targetExpression.objectId);
             } catch (err) {
                 if (err instanceof NotFoundError) {
-                    console.log(`Need to create expression ['${sourceExpression.name}']`);
-                    const create: any = {};
-                    create.name = sourceExpression.name;
-                    create.expression = sourceExpression.expression;
-                    const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create);
-                    createdExpressions += 1;
-                    newExplist.push(sourceExpression.name);
-                    if (newObjId) {
+                    try {
+                        console.log(`Need to create expression ['${sourceExpression.name}']`);
+                        const create: any = {};
+                        create.name = sourceExpression.name;
+                        create.expression = sourceExpression.expression;
+                        const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create);
+                        createdExpressions += 1;
+                        newExplist.push(sourceExpression.name);
                         console.log(`Created expression ['${newObjId}']`);
                         return Promise.resolve(newObjId);
+                    } catch (err) {
+                        errors += 1;
+                        console.log('Creation of expression failed');
                     }
                 } else {
+                    errors += 1;
                     console.log('Error-14', err, err?.stack);
                 }
                 return Promise.reject();
@@ -154,6 +185,7 @@ class TemplateMigrationService implements IMigrationService {
                                     }
                                 }
                             } catch (err) {
+                                errors += 1;
                                 console.log('Error-7', err, err.message);
                             }
                         })
@@ -171,6 +203,7 @@ class TemplateMigrationService implements IMigrationService {
                 }
                 return Promise.resolve();
             } catch (err) {
+                errors += 1;
                 console.log('Error-6', err, err.message);
                 return Promise.reject();
             }
@@ -204,6 +237,7 @@ class TemplateMigrationService implements IMigrationService {
                 }
                 return Promise.resolve();
             } catch (err) {
+                errors += 1;
                 console.log('Error-5', err, err?.stack);
                 return Promise.reject(err);
             }
@@ -267,8 +301,10 @@ class TemplateMigrationService implements IMigrationService {
                                         await targetSearchApiService
                                             .getByObjectTypeAndId(sourceRule.objectType, targetRuleId)
                                             .then(async (targetRule: any) => {
-                                                console.log(`Created Rule ['${ruleName}']`);
+                                                console.log(`Created Rule ['${targetRule.objectId}']`);
                                                 ruleCache[ruleName].targetObjId = targetRule.objectId;
+                                                createdRules += 1;
+                                                newrlList.push(ruleName);
                                                 await showRuleMatchingExpression(targetRule, sourceRule, ruleName);
                                             })
                                             .catch((err) => {
@@ -281,11 +317,9 @@ class TemplateMigrationService implements IMigrationService {
                                         console.log(`Rule creation failed for ['${ruleName}']`);
                                         console.log('Error-12', err, err?.stack);
                                     });
-
-                                createdRules += 1;
                             } else {
-                                console.log('Error-1', err, err.message);
                                 errors += 1;
+                                console.log('Error-1', err, err.message);
                                 npmlog.error(NAMESPACE, err?.message, err);
                                 migrationResponse.unsuccessfull = [...[{ objectId: sourceRule.objectId, objectName: sourceRule.name, cause: err.message } as MigrationResponseObject]];
                             }
@@ -293,6 +327,7 @@ class TemplateMigrationService implements IMigrationService {
                 }
                 return Promise.resolve();
             } catch (err) {
+                errors += 1;
                 console.log('Error-5', err, err.stack);
                 return Promise.reject(err);
             }
@@ -424,11 +459,13 @@ class TemplateMigrationService implements IMigrationService {
                         if (err instanceof NotFoundError) {
                             targetObjectId = await targetCMApiService.updateBinaryByObjectType(migrationRequest.objectType, formData);
                         } else {
+                            errors += 1;
                             console.log('Error-2', err);
                         }
                     });
                 return Promise.resolve(targetObjectId);
             } catch (err) {
+                errors += 1;
                 console.log('Error-4', err);
                 return Promise.reject(err);
             }
@@ -501,6 +538,7 @@ class TemplateMigrationService implements IMigrationService {
                                                 }
                                             })
                                             .catch((err: Error) => {
+                                                errors += 1;
                                                 console.log('Error-21', err);
                                             });
                                     }
@@ -574,6 +612,7 @@ class TemplateMigrationService implements IMigrationService {
                                     console.log(`Template Source with sourceIndicator [${d.sourceIndicator}] + "] and sourceType [${d.sourceType}] has latest updates`);
                                 }
                             } catch (err) {
+                                errors += 1;
                                 console.log('Error-10', err);
                             }
                         }
@@ -612,6 +651,7 @@ class TemplateMigrationService implements IMigrationService {
                         await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE, targetObjectId, srcData);
                         console.log('Template successfully patched with latest metadata');
                     } catch (err) {
+                        errors += 1;
                         console.log('Error-9', err);
                     }
 
@@ -648,9 +688,68 @@ class TemplateMigrationService implements IMigrationService {
                         });
                         dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));*/
                         await connectDFandRules();
+
+                        console.log(`Template Name:         ${name}`);
+                        console.log(`DataField Count:       ${dataFields}`);
+                        console.log(`Rule Count:            ${ruleCount}`);
+                        console.log(`Rule Cache Hit:        ${ruleCacheHit}`);
+                        console.log(`DataField w/o Rules:   ${ruleDFNoRules}`);
+                        console.log(`ShowRule count:        ${showRuleCount}`);
+                        console.log(`Expression count:      ${expressionCount}`);
+                        console.log(`Exp cache hit:         ${expressionCacheHit}`);
+                        console.log(`ShowRule w/o Exp:      ${showRuleNoExp}`);
+                        console.log(`Matching Rules:        ${matchingRules}`);
+                        console.log(`Created Rules:         ${createdRules}`);
+                        console.log(`Patched Rules:         ${patchedRules}`);
+                        console.log(`Matching Exp:          ${matchingExpressions}`);
+                        console.log(`Created Exp:           ${createdExpressions}`);
+                        console.log(`Patched Exp:           ${patchedExpressions}`);
+                        console.log(`Matching DF/Rule:      ${matchedDFRule}`);
+                        console.log(`Added DF/Rule:         ${addedDFRule}`);
+                        console.log('\n');
+                        console.log('############ Rule Names ##############');
+                        console.log('\n');
+                        console.log(`Created Rules (SR/FR)  : ${newrlList.join(',')}`);
+                        console.log('\n');
+                        console.log(`Patched FR Rules       : ${frpatRulelist.join(',')}`);
+                        console.log('\n');
+                        console.log(`Patched SR Rules       : ${patsrRuleList.join(',')}`);
+                        console.log('\n');
+                        console.log(`Added DF for SR        : ${dfsrRulelist.join(',')}`);
+                        console.log('\n');
+                        console.log(`Added DF for FR        : ${dffrRulelist.join(',')}`);
+                        console.log('\n');
+                        console.log(`Created Expressions    : ${newExplist.join(',')}`);
+                        console.log('\n');
+                        console.log(`Patched Expressions    : ${patExplist.join(',')}`);
+                        console.log('\n');
                     }
 
                     migrationResponse.successfull.push({ objectId: descData.objectId!, objectName: descData.name });
+                    migrationResponse.errors += errors;
+                    migrationResponse.ruleCount += ruleCount;
+                    migrationResponse.ruleCacheHit += ruleCacheHit;
+                    migrationResponse.ruleDFNoRules += ruleDFNoRules;
+                    migrationResponse.dataFields += dataFields;
+                    migrationResponse.showRuleCount += showRuleCount;
+                    migrationResponse.expressionCount += expressionCount;
+                    migrationResponse.expressionCacheHit += expressionCacheHit;
+                    migrationResponse.showRuleNoExp += showRuleNoExp;
+                    migrationResponse.matchingRules += matchingRules;
+                    migrationResponse.createdRules += createdRules;
+                    migrationResponse.patchedRules += patchedRules;
+                    migrationResponse.matchingExpressions += matchingExpressions;
+                    migrationResponse.createdExpressions += createdExpressions;
+                    migrationResponse.patchedExpressions += patchedExpressions;
+                    migrationResponse.matchedDFRule += matchedDFRule;
+                    migrationResponse.addedDFRule += addedDFRule;
+                    migrationResponse.newrlList.push(...newrlList);
+                    migrationResponse.frpatRulelist.push(...frpatRulelist);
+                    migrationResponse.patsrRuleList.push(...patsrRuleList);
+                    migrationResponse.dfsrRulelist.push(...dfsrRulelist);
+                    migrationResponse.dffrRulelist.push(...dffrRulelist);
+                    migrationResponse.newExplist.push(...newExplist);
+                    migrationResponse.patExplist.push(...patExplist);
                 } catch (err) {
                     errors += 1;
                     let cause = '';

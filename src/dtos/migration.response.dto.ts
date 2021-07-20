@@ -20,3 +20,31 @@ export default interface MigrationResponse {
     resubmit?: MigrationRequest;
     error?: string;
 }
+
+export interface TemplateMigrationResponse extends MigrationResponse {
+    errors: number;
+    ruleCount: number;
+    ruleCacheHit: number;
+    ruleDFNoRules: number;
+    dataFields: number;
+    showRuleCount: number;
+    expressionCount: number;
+    expressionCacheHit: number;
+    showRuleNoExp: number;
+    matchingRules: number;
+    createdRules: number;
+    patchedRules: number;
+    matchingExpressions: number;
+    createdExpressions: number;
+    patchedExpressions: number;
+    matchedDFRule: number;
+    addedDFRule: number;
+
+    newrlList: any[];
+    frpatRulelist: any[];
+    patsrRuleList: any[];
+    dfsrRulelist: any[];
+    dffrRulelist: any[];
+    newExplist: any[];
+    patExplist: any[];
+}
