@@ -27,6 +27,8 @@ class TemplateMigrationService implements IMigrationService {
         npmlog.info(NAMESPACE, `Called with ${JSON.stringify(migrationRequest)}`);
 
         let migrationResponse: TemplateMigrationResponse = {
+            startTime: '',
+            stopTime: '',
             objectType: migrationRequest.objectType,
             sourceEnviroment: migrationRequest.sourceEnviroment,
             targetEnviroment: migrationRequest.targetEnviroment,
@@ -168,14 +170,16 @@ class TemplateMigrationService implements IMigrationService {
                                         if (!targetDataField.hasOwnProperty('contentRules') || !targetDataField.contentRules.includes(addRule.targetObjId)) {
                                             if (addRule.objectType === ObjectTypeEnum.SHOW_RULE) {
                                                 console.log(`Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
-                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                // MCM
+                                                await targetMCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
+                                                await targetMCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
                                                 addedDFRule += 1;
                                                 dfsrRulelist.push(ruleName);
                                             } else {
                                                 console.log(`Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
-                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                // MCM
+                                                await targetMCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
+                                                await targetMCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
                                                 addedDFRule += 1;
                                                 dffrRulelist.push(ruleName);
                                             }
@@ -218,14 +222,16 @@ class TemplateMigrationService implements IMigrationService {
                         if (targetRule?.showRuleExpression?.length > 1) {
                             console.log(`Multiple expressions on rule ['${ruleName}']`);
                             for (const expression of targetRule.showRuleExpression) {
-                                expression && (await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression));
+                                // MCM
+                                expression && (await targetMCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression));
                             }
                             delete targetRule.showRuleExpression;
                         }
 
                         if (!targetRule.hasOwnProperty('showRuleExpression') || expressionObjectId !== targetRule.showRuleExpression[0]) {
                             console.log(`Need to associate showRule ['${ruleName}'] to expression ID ['${expressionObjectId}']`);
-                            await targetCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
+                            // MCM
+                            await targetMCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
                             patchedRules += 1;
                             patsrRuleList.push(ruleName);
                         } else {
@@ -471,6 +477,8 @@ class TemplateMigrationService implements IMigrationService {
             }
         };
 
+        migrationResponse.startTime = new Date().toLocaleString('en-US', { timeZone: 'Europe/London' });
+
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
                 let name = '';
@@ -689,6 +697,7 @@ class TemplateMigrationService implements IMigrationService {
                         dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));*/
                         await connectDFandRules();
 
+                        console.log('############ Template ##############');
                         console.log(`Template Name:         ${name}`);
                         console.log(`DataField Count:       ${dataFields}`);
                         console.log(`Rule Count:            ${ruleCount}`);
@@ -761,10 +770,17 @@ class TemplateMigrationService implements IMigrationService {
                     npmlog.error(NAMESPACE, cause, err);
                     migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: cause } as MigrationResponseObject]];
                 } finally {
-                    fs.unlinkSync(name);
+                    if (fs.existsSync(name)) {
+                        fs.unlinkSync(name);
+                    }
                 }
             })
         );
+
+        migrationResponse.stopTime = new Date().toLocaleString('en-US', { timeZone: 'Europe/London' });
+
+        console.log(`Start: ${migrationResponse.startTime}`);
+        console.log(`Stop: ${migrationResponse.stopTime}`);
 
         if (migrationResponse.unsuccessfull) {
             migrationResponse.resubmit = {
