@@ -42,7 +42,7 @@ class CMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err: any) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -69,7 +69,7 @@ class CMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -91,7 +91,7 @@ class CMApiService extends ApiBaseService {
                     resolve(response.data as IObjectLockedStatus);
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -113,7 +113,7 @@ class CMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -163,7 +163,7 @@ class CMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -193,7 +193,7 @@ class CMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -217,7 +217,7 @@ class CMApiService extends ApiBaseService {
                     resolve(response.data as string);
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -241,7 +241,7 @@ class CMApiService extends ApiBaseService {
                     resolve(response.data as string);
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -263,7 +263,7 @@ class CMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -289,17 +289,12 @@ class CMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
-                        const errorObject = err.response.data;
-                        if (errorObject) {
-                            reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
-                        } else {
-                            npmlog.error(NAMESPACE, err?.message, err);
-                            reject(new Error(err?.message));
-                        }
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        reject(new Error(err?.message));
                     }
                 });
         });
@@ -318,7 +313,7 @@ class CMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
