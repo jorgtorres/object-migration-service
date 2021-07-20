@@ -171,15 +171,15 @@ class TemplateMigrationService implements IMigrationService {
                                             if (addRule.objectType === ObjectTypeEnum.SHOW_RULE) {
                                                 console.log(`Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
                                                 // MCM
-                                                await targetMCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                                await targetMCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
+                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
                                                 addedDFRule += 1;
                                                 dfsrRulelist.push(ruleName);
                                             } else {
                                                 console.log(`Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
                                                 // MCM
-                                                await targetMCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                                await targetMCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
+                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
                                                 addedDFRule += 1;
                                                 dffrRulelist.push(ruleName);
                                             }
@@ -223,7 +223,7 @@ class TemplateMigrationService implements IMigrationService {
                             console.log(`Multiple expressions on rule ['${ruleName}']`);
                             for (const expression of targetRule.showRuleExpression) {
                                 // MCM
-                                expression && (await targetMCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression));
+                                expression && (await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression));
                             }
                             delete targetRule.showRuleExpression;
                         }
@@ -231,7 +231,7 @@ class TemplateMigrationService implements IMigrationService {
                         if (!targetRule.hasOwnProperty('showRuleExpression') || expressionObjectId !== targetRule.showRuleExpression[0]) {
                             console.log(`Need to associate showRule ['${ruleName}'] to expression ID ['${expressionObjectId}']`);
                             // MCM
-                            await targetMCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
+                            await targetCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
                             patchedRules += 1;
                             patsrRuleList.push(ruleName);
                         } else {
