@@ -22,6 +22,8 @@ export default interface MigrationResponse {
 }
 
 export interface TemplateMigrationResponse extends MigrationResponse {
+    startTime: string;
+    stopTime: string;
     errors: number;
     ruleCount: number;
     ruleCacheHit: number;

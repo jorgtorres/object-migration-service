@@ -75,11 +75,11 @@ class MCMApiService extends ApiBaseService {
         });
     }
 
-    public removeAssociation(objectType: ObjectTypeEnum, associationType: string, objectIdSource: string, objectIdDestination: string): Promise<void> {
+    public removeAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
-            url += `${associationType}/${objectIdDestination}`;
+            url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
             axios
                 .delete(url)
@@ -88,7 +88,7 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -99,11 +99,11 @@ class MCMApiService extends ApiBaseService {
         });
     }
 
-    public createAssociation(objectType: ObjectTypeEnum, associationType: string, objectIdSource: string, objectIdDestination: string): Promise<void> {
+    public createAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
-            url += `${associationType}/${objectIdDestination}`;
+            url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
             axios
                 .post(url, {
@@ -114,7 +114,7 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
