@@ -1,6 +1,7 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
+import { MethodTypeEnum } from '../../types/method.types';
 import { IObjectBase, IPackage, IRxOption, ITemplate, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
@@ -19,7 +20,6 @@ class MCMApiService extends ApiBaseService {
                     validateStatus: (status) => status === 409 || status === 201
                 })
                 .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     switch (response.status) {
                         case 201:
                             resolve(response.data as string);
@@ -43,7 +43,6 @@ class MCMApiService extends ApiBaseService {
             axios
                 .patch(url, object)
                 .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve();
                 })
                 .catch((err) => {
@@ -54,17 +53,18 @@ class MCMApiService extends ApiBaseService {
     }
 
     public patchObject(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
+        npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
-            npmlog.info(NAMESPACE, url, objectId, object);
+            npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, object)
                 .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
+                    npmlog.info(NAMESPACE, `Successfully patched ${objectType} with object ID ${objectId}`);
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
                         reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
                     } else {
@@ -84,7 +84,6 @@ class MCMApiService extends ApiBaseService {
             axios
                 .delete(url)
                 .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve();
                 })
                 .catch((err) => {
@@ -110,7 +109,6 @@ class MCMApiService extends ApiBaseService {
                     targetIds: [objectIdDestination]
                 })
                 .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
                     resolve();
                 })
                 .catch((err) => {

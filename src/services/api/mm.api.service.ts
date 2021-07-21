@@ -17,15 +17,12 @@ class MMApiService extends ApiBaseService {
             axios
                 .get(url)
                 .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
-                    console.log('Extract Content', `Http ${response.status}`);
                     switch (response.status) {
                         case 200:
                         case 201:
                             resolve(response.data as string);
                             break;
                         default:
-                            console.log(`Error Finalizing Template ${response.status}`);
                             reject(new Error());
                             break;
                     }
