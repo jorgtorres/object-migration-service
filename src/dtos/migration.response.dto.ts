@@ -41,11 +41,13 @@ export interface TemplateMigrationResponse extends MigrationResponse {
     patchedExpressions: number;
     matchedDFRule: number;
     addedDFRule: number;
+    remAssoDF: number;
 
     newrlList: any[];
     frpatRulelist: any[];
     patsrRuleList: any[];
     dfsrRulelist: any[];
+    remAssoDFlist: any[];
     dffrRulelist: any[];
     newExplist: any[];
     patExplist: any[];
