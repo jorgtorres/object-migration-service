@@ -14,7 +14,7 @@ class SearchApiService extends ApiBaseService {
         return new Promise((resolve, reject) => {
             const nameURIEncoded = encodeURIComponent(name);
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=name:"${nameURIEncoded}")`;
-            npmlog.info(NAMESPACE, `${url} ${JSON.stringify(queryParams)}`);
+            npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
                     params: queryParams
@@ -30,9 +30,9 @@ class SearchApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                        reject(new Error(`${JSON.stringify(errorObject)}`));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -44,7 +44,7 @@ class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=objectId:"${objectId}")`;
-            npmlog.info(NAMESPACE, `${url} ${JSON.stringify(queryParams)}`);
+            npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
                     params: queryParams
@@ -59,7 +59,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                        reject(new Error(`${JSON.stringify(errorObject)}`));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -81,9 +81,9 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                        reject(new Error(`${JSON.stringify(errorObject)}`));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -95,7 +95,7 @@ class SearchApiService extends ApiBaseService {
     public async getObjectsByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
-            npmlog.info(NAMESPACE, `${url} ${JSON.stringify(queryParams)}`);
+            npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
                     params: queryParams
@@ -104,9 +104,9 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                        reject(new Error(`${JSON.stringify(errorObject)}`));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -118,7 +118,7 @@ class SearchApiService extends ApiBaseService {
     public async getInactiveRulesByObjectType<T>(objectType: ObjectTypeEnum, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=ruleStatus:"Inactive")`;
-            npmlog.info(NAMESPACE, `${url} ${JSON.stringify(queryParams)}`);
+            npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
                     params: queryParams
@@ -127,9 +127,9 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    const errorObject = err.response.data;
+                    const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${errorObject.httpStatusCode} ${errorObject.errorCode} id:${errorObject.errorId} ${errorObject.errorMessage} ${errorObject.errorDetails.join(' ')}`));
+                        reject(new Error(`${JSON.stringify(errorObject)}`));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));

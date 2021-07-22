@@ -51,10 +51,12 @@ class TemplateMigrationService implements IMigrationService {
             patchedExpressions: 0,
             matchedDFRule: 0,
             addedDFRule: 0,
+            remAssoDF: 0,
             newrlList: [],
             frpatRulelist: [],
             patsrRuleList: [],
             dfsrRulelist: [],
+            remAssoDFlist: [],
             dffrRulelist: [],
             newExplist: [],
             patExplist: []
@@ -84,10 +86,12 @@ class TemplateMigrationService implements IMigrationService {
         let patchedExpressions = 0;
         let matchedDFRule = 0;
         let addedDFRule = 0;
+        let remAssoDF = 0;
         const newrlList: any = [];
         const frpatRulelist: any = [];
         const patsrRuleList: any = [];
         const dfsrRulelist: any = [];
+        const remAssoDFlist: any = [];
         const dffrRulelist: any = [];
         const newExplist: any = [];
         const patExplist: any = [];
@@ -102,8 +106,8 @@ class TemplateMigrationService implements IMigrationService {
             try {
                 const targetExpression = await targetSearchApiService.getByObjectTypeAndName<any>(ObjectTypeEnum.BOOLEAN_EXPRESSION, sourceExpression.name, { sort: 'name asc' });
                 if (sourceExpression.expression !== targetExpression.expression) {
-                    let logtext = `Need to patch expression ['${sourceExpression.name}']`;
-                    logtext += `['${sourceExpression.expression}']['${targetExpression.expression}]`;
+                    let logtext = `Need to patch expression [${sourceExpression.name}]`;
+                    logtext += `[${sourceExpression.expression}][${targetExpression.expression}]`;
                     npmlog.info(NAMESPACE, logtext);
                     const create: any = {};
                     create.expression = sourceExpression.expression;
@@ -119,14 +123,14 @@ class TemplateMigrationService implements IMigrationService {
             } catch (err) {
                 if (err instanceof NotFoundError) {
                     try {
-                        npmlog.info(NAMESPACE, `Need to create expression ['${sourceExpression.name}']`);
+                        npmlog.info(NAMESPACE, `Need to create expression [${sourceExpression.name}]`);
                         const create: any = {};
                         create.name = sourceExpression.name;
                         create.expression = sourceExpression.expression;
                         const newObjId = await targetCMApiService.createObjectByObjectType(ObjectTypeEnum.BOOLEAN_EXPRESSION, create);
                         createdExpressions += 1;
                         newExplist.push(sourceExpression.name);
-                        npmlog.info(NAMESPACE, `Created expression ['${newObjId}']`);
+                        npmlog.info(NAMESPACE, `Created expression [${newObjId}]`);
                         return Promise.resolve(newObjId);
                     } catch (err) {
                         errors += 1;
@@ -168,17 +172,87 @@ class TemplateMigrationService implements IMigrationService {
                                         }
                                         if (!targetDataField.hasOwnProperty('contentRules') || !targetDataField.contentRules.includes(addRule.targetObjId)) {
                                             if (addRule.objectType === ObjectTypeEnum.SHOW_RULE) {
-                                                npmlog.info(NAMESPACE, `Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
                                                 // MCM
-                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
-                                                addedDFRule += 1;
-                                                dfsrRulelist.push(ruleName);
+                                                await targetSearchApiService
+                                                    .getByObjectTypeAndName(ObjectTypeEnum.DATAFIELD, dfName, { sort: 'name asc' })
+                                                    .then(async (targetDataField: any) => {
+                                                        if (targetDataField.hasOwnProperty('contentRules') && targetDataField.contentRules.length) {
+                                                            npmlog.info(NAMESPACE, `Already a rule associated for this datafield`, dfName);
+                                                            const s = targetDataField.contentRules;
+                                                            for (const ruleId of s) {
+                                                                await targetCMApiService
+                                                                    .getByObjectTypeAndId(ObjectTypeEnum.CONTENT_RULE, ruleId)
+                                                                    .then(async (ruleType: any) => {
+                                                                        if (ruleType.objectType === ObjectTypeEnum.SHOW_RULE) {
+                                                                            await targetCMApiService
+                                                                                .removeAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, ruleType.objectId, targetDataField.objectId)
+                                                                                .catch((err) => {
+                                                                                    errors += 1;
+                                                                                    npmlog.error(NAMESPACE, err);
+                                                                                });
+                                                                            await targetCMApiService
+                                                                                .removeAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, ruleType.objectId)
+                                                                                .catch((err) => {
+                                                                                    errors += 1;
+                                                                                    npmlog.error(NAMESPACE, err);
+                                                                                });
+                                                                            remAssoDF += 1;
+                                                                            remAssoDFlist.append(targetDataField.name);
+                                                                        }
+                                                                    })
+                                                                    .catch(async (err) => {
+                                                                        if (err instanceof NotFoundError) {
+                                                                            npmlog.info(NAMESPACE, 'Associated Content rule not found in DB, so removing association');
+                                                                            await targetCMApiService.removeAssociation(
+                                                                                ObjectTypeEnum.DATAFIELD,
+                                                                                ObjectTypeEnum.CONTENT_RULE,
+                                                                                targetDataField.objectId,
+                                                                                ruleId
+                                                                            );
+                                                                        } else {
+                                                                            errors += 1;
+                                                                            npmlog.error(NAMESPACE, err);
+                                                                        }
+                                                                    });
+                                                            }
+                                                        } else {
+                                                            npmlog.info(NAMESPACE, `No Content Rules found for Datafield`, dfName);
+                                                        }
+                                                        npmlog.info(NAMESPACE, `Need to associate datafield [${targetDataField.name}] to rule [${ruleName}][${addRule.targetObjId}]`);
+                                                        await targetCMApiService
+                                                            .createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId)
+                                                            .catch((err) => {
+                                                                errors += 1;
+                                                                npmlog.error(NAMESPACE, err);
+                                                            });
+                                                        await targetCMApiService
+                                                            .createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId)
+                                                            .catch((err) => {
+                                                                errors += 1;
+                                                                npmlog.error(NAMESPACE, err);
+                                                            });
+                                                        addedDFRule += 1;
+                                                        dfsrRulelist.push(ruleName);
+                                                    })
+                                                    .catch((err) => {
+                                                        errors += 1;
+                                                        npmlog.error(NAMESPACE, err);
+                                                    });
                                             } else {
-                                                npmlog.info(NAMESPACE, `Need to associate datafield ['${targetDataField.name}'] to rule ['${ruleName}']['${addRule.targetObjId}']`);
+                                                npmlog.info(NAMESPACE, `Need to associate datafield [${targetDataField.name}] to rule [${ruleName}][${addRule.targetObjId}]`);
                                                 // MCM
-                                                await targetCMApiService.createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId);
-                                                await targetCMApiService.createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId);
+                                                await targetCMApiService
+                                                    .createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId)
+                                                    .catch((err) => {
+                                                        errors += 1;
+                                                        npmlog.error(NAMESPACE, err);
+                                                    });
+                                                await targetCMApiService
+                                                    .createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId)
+                                                    .catch((err) => {
+                                                        errors += 1;
+                                                        npmlog.error(NAMESPACE, err);
+                                                    });
                                                 addedDFRule += 1;
                                                 dffrRulelist.push(ruleName);
                                             }
@@ -194,7 +268,7 @@ class TemplateMigrationService implements IMigrationService {
                         })
                         .catch((err) => {
                             if (err instanceof NotFoundError) {
-                                npmlog.info(NAMESPACE, `Datafield ['${dfName}'] not found. Missing Template?`);
+                                npmlog.info(NAMESPACE, `Datafield [${dfName}'] not found. Missing Template?`);
                                 if (sourceDf.hasOwnProperty('ruleList') && Object.keys(sourceDf.ruleList).length) {
                                     npmlog.info(NAMESPACE, `       Used by ${Object.keys(sourceDf.ruleList).length} rules`);
                                 }
@@ -219,7 +293,7 @@ class TemplateMigrationService implements IMigrationService {
                         let expressionObjectId: string = await checkExpression(expCache[sourceRule.expName]);
 
                         if (targetRule?.showRuleExpression?.length > 1) {
-                            npmlog.info(NAMESPACE, `Multiple expressions on rule ['${ruleName}']`);
+                            npmlog.info(NAMESPACE, `Multiple expressions on rule [${ruleName}]`);
                             for (const expression of targetRule.showRuleExpression) {
                                 // MCM
                                 expression && (await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expression));
@@ -228,7 +302,7 @@ class TemplateMigrationService implements IMigrationService {
                         }
 
                         if (!targetRule.hasOwnProperty('showRuleExpression') || expressionObjectId !== targetRule.showRuleExpression[0]) {
-                            npmlog.info(NAMESPACE, `Need to associate showRule ['${ruleName}'] to expression ID ['${expressionObjectId}']`);
+                            npmlog.info(NAMESPACE, `Need to associate showRule [${ruleName}] to expression ID [${expressionObjectId}]`);
                             // MCM
                             await targetCMApiService.createAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.SHOW_RULE_EXPRESSION, targetRule.objectId, expressionObjectId);
                             patchedRules += 1;
@@ -237,12 +311,13 @@ class TemplateMigrationService implements IMigrationService {
                             matchingRules += 1;
                         }
                     } else {
-                        npmlog.info(NAMESPACE, `No expName in rule ['${sourceRule.name}']`);
+                        npmlog.info(NAMESPACE, `No expName in rule [${sourceRule.name}]`);
                     }
                 }
                 return Promise.resolve();
             } catch (err) {
                 errors += 1;
+                npmlog.error(NAMESPACE, `Bad Rule data for rule [${ruleName}]`);
                 npmlog.error(NAMESPACE, err);
                 return Promise.reject(err);
             }
@@ -268,7 +343,7 @@ class TemplateMigrationService implements IMigrationService {
                                         (targetRule.hasOwnProperty('regexInFind') && targetRule.regexInFind !== sourceRule.regexInFind) ||
                                         (targetRule.hasOwnProperty('ruleStatus') && targetRule.ruleStatus !== sourceRule.ruleStatus)
                                     ) {
-                                        npmlog.info(NAMESPACE, `Need to patch f/r rule ['${ruleName}']`);
+                                        npmlog.info(NAMESPACE, `Need to patch f/r rule [${ruleName}]`);
                                         const patchRule: any = {};
                                         patchRule.find = sourceRule.find;
                                         patchRule.replace = sourceRule.replace;
@@ -284,6 +359,15 @@ class TemplateMigrationService implements IMigrationService {
                                     } else {
                                         matchingRules += 1;
                                     }
+                                } else if (targetRule.objectType === ObjectTypeEnum.SHOW_RULE) {
+                                    if (targetRule.hasOwnProperty('ruleStatus') && targetRule.ruleStatus !== sourceRule.ruleStatus) {
+                                        npmlog.info(NAMESPACE, `Need to change status of showRule [${ruleName}] from ${targetRule.ruleStatus} to ${sourceRule.ruleStatus}`);
+                                        const patchRule: any = {};
+                                        patchRule.ruleStatus = sourceRule.ruleStatus;
+                                        await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.SHOW_RULE, targetRule.objectId, patchRule);
+                                        patchedRules += 1;
+                                        patsrRuleList.push(ruleName);
+                                    }
                                 }
                                 await showRuleMatchingExpression(targetRule, sourceRule, ruleName);
                             } catch (err) {
@@ -293,7 +377,7 @@ class TemplateMigrationService implements IMigrationService {
                         })
                         .catch(async (err: Error) => {
                             if (err instanceof NotFoundError) {
-                                npmlog.info(NAMESPACE, `Need to create rule ['${ruleName}]`);
+                                npmlog.info(NAMESPACE, `Need to create rule [${ruleName}]`);
                                 const createRule = { ...sourceRule };
                                 delete createRule.associations;
                                 delete createRule.showRuleExpression;
@@ -306,7 +390,7 @@ class TemplateMigrationService implements IMigrationService {
                                         await targetSearchApiService
                                             .getByObjectTypeAndId(sourceRule.objectType, targetRuleId)
                                             .then(async (targetRule: any) => {
-                                                npmlog.info(NAMESPACE, `Created Rule ['${targetRule.objectId}']`);
+                                                npmlog.info(NAMESPACE, `Created Rule [${targetRule.objectId}]`);
                                                 ruleCache[ruleName].targetObjId = targetRule.objectId;
                                                 createdRules += 1;
                                                 newrlList.push(ruleName);
@@ -319,7 +403,7 @@ class TemplateMigrationService implements IMigrationService {
                                     })
                                     .catch((err) => {
                                         errors += 1;
-                                        npmlog.error(NAMESPACE, `Rule creation failed for ['${ruleName}']`);
+                                        npmlog.error(NAMESPACE, `Rule creation failed for [${ruleName}]`);
                                     });
                             } else {
                                 errors += 1;
@@ -387,10 +471,10 @@ class TemplateMigrationService implements IMigrationService {
                         if (!ruleCache.hasOwnProperty(contentRule.name)) {
                             ruleCache[contentRule.name] = contentRule;
                             ruleCount += 1;
-                            dataField.ruleList[contentRule.name] = 1;
                         } else {
                             ruleCacheHit += 1;
                         }
+                        dataField.ruleList[contentRule.name] = 1;
                     }
                 } else {
                     ruleDFNoRules += 1;
@@ -433,7 +517,7 @@ class TemplateMigrationService implements IMigrationService {
                 }
             }
             const diff = dataFields.filter((dataField: any) => iDFtitle.includes(dataField.title));
-            npmlog.info(NAMESPACE, `DataFields which have Inactive rules`, diff?.length ? `[${diff?.map((d: any) => d.title).join(' , ')}]` : '[]');
+            npmlog.info(NAMESPACE, `DataFields which have Inactive rules`, diff?.length ? `[${diff?.map((d: any) => d.title).join(', ')}]` : '[]');
             return [iDFtitle, iDFobjectId, ruleName, diff];
         };
 
@@ -697,39 +781,42 @@ class TemplateMigrationService implements IMigrationService {
                         await connectDFandRules();
 
                         npmlog.info(NAMESPACE, '############ Template ##############');
-                        npmlog.info(NAMESPACE, `Template Name:         ${name}`);
-                        npmlog.info(NAMESPACE, `DataField Count:       ${dataFields}`);
-                        npmlog.info(NAMESPACE, `Rule Count:            ${ruleCount}`);
-                        npmlog.info(NAMESPACE, `Rule Cache Hit:        ${ruleCacheHit}`);
-                        npmlog.info(NAMESPACE, `DataField w/o Rules:   ${ruleDFNoRules}`);
-                        npmlog.info(NAMESPACE, `ShowRule count:        ${showRuleCount}`);
-                        npmlog.info(NAMESPACE, `Expression count:      ${expressionCount}`);
-                        npmlog.info(NAMESPACE, `Exp cache hit:         ${expressionCacheHit}`);
-                        npmlog.info(NAMESPACE, `ShowRule w/o Exp:      ${showRuleNoExp}`);
-                        npmlog.info(NAMESPACE, `Matching Rules:        ${matchingRules}`);
-                        npmlog.info(NAMESPACE, `Created Rules:         ${createdRules}`);
-                        npmlog.info(NAMESPACE, `Patched Rules:         ${patchedRules}`);
-                        npmlog.info(NAMESPACE, `Matching Exp:          ${matchingExpressions}`);
-                        npmlog.info(NAMESPACE, `Created Exp:           ${createdExpressions}`);
-                        npmlog.info(NAMESPACE, `Patched Exp:           ${patchedExpressions}`);
-                        npmlog.info(NAMESPACE, `Matching DF/Rule:      ${matchedDFRule}`);
-                        npmlog.info(NAMESPACE, `Added DF/Rule:         ${addedDFRule}`);
+                        npmlog.info(NAMESPACE, `Template Name:              ${name}`);
+                        npmlog.info(NAMESPACE, `DataField Count:            ${dataFields}`);
+                        npmlog.info(NAMESPACE, `Rule Count:                 ${ruleCount}`);
+                        npmlog.info(NAMESPACE, `Rule Cache Hit:             ${ruleCacheHit}`);
+                        npmlog.info(NAMESPACE, `DataField w/o Rules:        ${ruleDFNoRules}`);
+                        npmlog.info(NAMESPACE, `ShowRule count:             ${showRuleCount}`);
+                        npmlog.info(NAMESPACE, `Expression count:           ${expressionCount}`);
+                        npmlog.info(NAMESPACE, `Exp cache hit:              ${expressionCacheHit}`);
+                        npmlog.info(NAMESPACE, `ShowRule w/o Exp:           ${showRuleNoExp}`);
+                        npmlog.info(NAMESPACE, `Matching Rules:             ${matchingRules}`);
+                        npmlog.info(NAMESPACE, `Created Rules:              ${createdRules}`);
+                        npmlog.info(NAMESPACE, `Patched Rules:              ${patchedRules}`);
+                        npmlog.info(NAMESPACE, `Matching Exp:               ${matchingExpressions}`);
+                        npmlog.info(NAMESPACE, `Created Exp:                ${createdExpressions}`);
+                        npmlog.info(NAMESPACE, `Patched Exp:                ${patchedExpressions}`);
+                        npmlog.info(NAMESPACE, `Matching DF/Rule:           ${matchedDFRule}`);
+                        npmlog.info(NAMESPACE, `Added DF/Rule:              ${addedDFRule}`);
+                        npmlog.info(NAMESPACE, `Removed associations for DF :   ${remAssoDF}`);
                         npmlog.info(NAMESPACE, '\n');
                         npmlog.info(NAMESPACE, '############ Rule Names ##############');
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Created Rules (SR/FR)  : ${newrlList.join(',')}`);
+                        npmlog.info(NAMESPACE, `Created Rules (SR/FR)       : [${newrlList.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Patched FR Rules       : ${frpatRulelist.join(',')}`);
+                        npmlog.info(NAMESPACE, `Patched FR Rules            : [${frpatRulelist.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Patched SR Rules       : ${patsrRuleList.join(',')}`);
+                        npmlog.info(NAMESPACE, `Patched SR Rules            : [${patsrRuleList.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Added DF for SR        : ${dfsrRulelist.join(',')}`);
+                        npmlog.info(NAMESPACE, `Added DF for SR             : [${dfsrRulelist.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Added DF for FR        : ${dffrRulelist.join(',')}`);
+                        npmlog.info(NAMESPACE, `Added DF for FR             : [${dffrRulelist.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Created Expressions    : ${newExplist.join(',')}`);
+                        npmlog.info(NAMESPACE, `Created Expressions         : [${newExplist.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
-                        npmlog.info(NAMESPACE, `Patched Expressions    : ${patExplist.join(',')}`);
+                        npmlog.info(NAMESPACE, `Patched Expressions         : [${patExplist.join(', ')}]`);
+                        npmlog.info(NAMESPACE, '\n');
+                        npmlog.info(NAMESPACE, `Removed Associations for DF : [${remAssoDFlist.join(', ')}]`);
                         npmlog.info(NAMESPACE, '\n');
                     }
 
@@ -751,6 +838,7 @@ class TemplateMigrationService implements IMigrationService {
                     migrationResponse.patchedExpressions += patchedExpressions;
                     migrationResponse.matchedDFRule += matchedDFRule;
                     migrationResponse.addedDFRule += addedDFRule;
+                    migrationResponse.remAssoDF += remAssoDF;
                     migrationResponse.newrlList.push(...newrlList);
                     migrationResponse.frpatRulelist.push(...frpatRulelist);
                     migrationResponse.patsrRuleList.push(...patsrRuleList);
@@ -758,6 +846,7 @@ class TemplateMigrationService implements IMigrationService {
                     migrationResponse.dffrRulelist.push(...dffrRulelist);
                     migrationResponse.newExplist.push(...newExplist);
                     migrationResponse.patExplist.push(...patExplist);
+                    migrationResponse.remAssoDFlist.push(...remAssoDFlist);
                 } catch (err) {
                     errors += 1;
                     let cause = '';

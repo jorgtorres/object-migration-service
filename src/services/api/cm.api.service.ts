@@ -174,7 +174,7 @@ class CMApiService extends ApiBaseService {
     public createObjectByObjectType(objectType: ObjectTypeEnum, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
-            npmlog.info(NAMESPACE, url);
+            npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object, {
                     validateStatus: (status) => status === 409 || status === 200 || status === 201
@@ -274,7 +274,7 @@ class CMApiService extends ApiBaseService {
             let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
-            npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
+            npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, {
                     targetIds: [objectIdDestination]
