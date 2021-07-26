@@ -1,9 +1,6 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
-import AlreadyExistsError from '../../errors/already-exists.error';
-import { IPackage, IRxOption, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
-import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 
@@ -30,7 +27,7 @@ class MMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));

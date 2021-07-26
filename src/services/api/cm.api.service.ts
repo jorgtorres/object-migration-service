@@ -1,10 +1,10 @@
 import axios from 'axios';
-import { createWriteStream, write } from 'fs';
+import { createWriteStream } from 'fs';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import NotFoundError from '../../errors/not-found.error';
 import { MethodTypeEnum } from '../../types/method.types';
-import { IObjectLockedStatus, ObjectTypeEnum, ITemplate, IObjectBase } from '../../types/object.types';
+import { IObjectLockedStatus, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
@@ -29,22 +29,19 @@ class CMApiService extends ApiBaseService {
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
-                    validateStatus: (status) => status === 404 || status === 200
+                    validateStatus: (status) => status <= 404
                 })
                 .then((response) => {
-                    switch (response.status) {
-                        case 200:
-                            resolve(response.data as T);
-                            break;
-                        case 404:
-                            reject(new NotFoundError(response.data?.errorDetails));
-                            break;
+                    if (response.status > 400) {
+                        reject(new NotFoundError(response.data?.errorDetails));
+                    } else {
+                        resolve(response.data as T);
                     }
                 })
                 .catch((err: any) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -71,7 +68,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -92,7 +89,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -113,7 +110,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -162,7 +159,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -191,7 +188,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err);
                         reject(new Error(err?.message));
@@ -214,7 +211,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -237,7 +234,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -246,7 +243,7 @@ class CMApiService extends ApiBaseService {
         });
     }
 
-    public patchObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: IObjectBase): Promise<void> {
+    public patchObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
         npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
@@ -254,13 +251,20 @@ class CMApiService extends ApiBaseService {
             axios
                 .patch(url, object)
                 .then((response) => {
-                    npmlog.info(NAMESPACE, `Successfully patched ${objectType} with object ID ${objectId}`);
-                    resolve();
+                    switch (response.status) {
+                        case 200:
+                        case 201:
+                        case 204:
+                            npmlog.info(NAMESPACE, `Successfully patched ${objectType} with object ID ${objectId}`);
+                            resolve();
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                    }
                 })
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -285,7 +289,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -308,7 +312,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));

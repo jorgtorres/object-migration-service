@@ -2,7 +2,7 @@ import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import { MethodTypeEnum } from '../../types/method.types';
-import { IObjectBase, IPackage, IRxOption, ITemplate, ObjectTypeEnum } from '../../types/object.types';
+import { IPackage, IRxOption, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
@@ -60,13 +60,22 @@ class MCMApiService extends ApiBaseService {
             axios
                 .patch(url, object)
                 .then((response) => {
-                    npmlog.info(NAMESPACE, `Successfully patched ${objectType} with object ID ${objectId}`);
-                    resolve();
+                    switch (response.status) {
+                        case 200:
+                        case 201:
+                        case 204:
+                            npmlog.info(NAMESPACE, `Successfully patched ${objectType} with object ID ${objectId}`);
+                            resolve(response.data);
+                            break;
+                        default:
+                            reject(new Error(`Patching failed for object ${objectType} with object ID ${objectId}`));
+                            break;
+                    }
                 })
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -89,7 +98,7 @@ class MCMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -114,7 +123,7 @@ class MCMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
