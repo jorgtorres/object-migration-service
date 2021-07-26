@@ -12,12 +12,8 @@ import productMigrationService from './product.migration.service';
 /**
 Plan migration
 The package plans migration receives the source package plans objectId and returns the migrated package plans objectId or throws an Exception
-Get the Plans by objectId from the source environment with association expansion level 2 using CM Service.
-    If the Plans exists in the target environment
-        Patch the Plans in the target environment using PPM Service.
-    If the Plans not exists in the target environment
-        create the Plans in the target environment using PPM Service.
-        return the target plan’s objectId
+For further Technical Design refer to the following link: 
+https://highroads.atlassian.net/wiki/spaces/ENGINEERIN/pages/1959100533/Technical+Design+-+Node+Migration+Part+1
 */
 
 const NAMESPACE = 'Plan migration service';
@@ -42,7 +38,7 @@ class PlanMigrationService implements IMigrationService {
         const fix_product_id_association = (plan: IPlan) => {
             const productName = plan.linkedProducts[0].name;
             delete plan?.associations;
-            plan.linkedProducts[0] = { name: productName, objectType: ObjectTypeEnum.PRODUCT };
+            plan.linkedProducts = [{ name: productName, objectType: ObjectTypeEnum.PRODUCT }];
         };
 
         const migrateSourcePlan = async (sourceObjectId: string, sourcePlan: IPlan) => {
@@ -91,16 +87,23 @@ class PlanMigrationService implements IMigrationService {
                 //delete sourcePlan?.objectId;
                 const targetPlan = await targetSearchApiService.getByObjectTypeAndName<IPlan>(ObjectTypeEnum.PLAN, sourcePlan.name);
                 await targetCMApiService.unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetPlan.objectId!);
-                if (sourcePlan?.sourceObjectId) {
+                if (sourcePlan?.sourceObjectId && sourcePlan.sourceObjectId !== sourcePlan.objectId) {
+                    npmlog.info(NAMESPACE, 'Key found for Source Plan');
                     await migrateSourcePlan(sourcePlan?.sourceObjectId, sourcePlan);
+                } else {
+                    npmlog.info(NAMESPACE, 'Source Object ID missing');
                 }
+                npmlog.info(NAMESPACE, `Need to Patch Plan [${targetPlan.name}] with latest updates`);
                 await targetPPMApiService.patchPlan(targetPlan.objectId!, sourcePlan);
                 migrationResponse.successfull.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
             } catch (err) {
                 if (err instanceof NotFoundError) {
                     try {
-                        if (sourcePlan?.sourceObjectId) {
+                        if (sourcePlan?.sourceObjectId && sourcePlan.sourceObjectId !== sourcePlan.objectId) {
+                            npmlog.info(NAMESPACE, 'Key found for Source Plan');
                             await migrateSourcePlan(sourcePlan?.sourceObjectId, sourcePlan);
+                        } else {
+                            npmlog.info(NAMESPACE, 'Source Object ID missing');
                         }
                         let targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
                         migrationResponse.successfull.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
@@ -123,17 +126,16 @@ class PlanMigrationService implements IMigrationService {
                     sourcePlan.name = targetName ? targetName : sourcePlan.name;
 
                     if (sourcePlan?.associations?.linkedProducts?.length) {
-                        let products: IProduct[];
+                        let product: IProduct;
                         if (sourcePlan?.linkedProducts.length) {
-                            products = [...sourcePlan?.linkedProducts];
+                            product = { ...sourcePlan?.linkedProducts[0] };
                         } else {
-                            const product = await sourceCMApiService.getByObjectTypeAndId<IProduct>(ObjectTypeEnum.PRODUCT, sourcePlan.associations.linkedProducts[0].objectId);
-                            products = [product];
+                            product = await sourceCMApiService.getByObjectTypeAndId<IProduct>(ObjectTypeEnum.PRODUCT, sourcePlan.associations.linkedProducts[0].objectId);
                         }
 
                         fix_product_id_association(sourcePlan);
                         await targetSearchApiService
-                            .getByObjectTypeAndName<IProduct>(ObjectTypeEnum.PRODUCT, products[0].name)
+                            .getByObjectTypeAndName<IProduct>(ObjectTypeEnum.PRODUCT, product.name)
                             .then(async (targetProduct: IProduct) => {
                                 //await migrateExistingPlan(products, sourcePlan, targetPlan);
                                 sourcePlan.associations = {
@@ -148,7 +150,7 @@ class PlanMigrationService implements IMigrationService {
                                     const productMigrationRequest: MigrationRequest = {
                                         ...migrationRequest,
                                         objectType: ObjectTypeEnum.PRODUCT,
-                                        objects: [{ objectId: products[0].objectId!, targetName: products[0].name }]
+                                        objects: [{ objectId: product.objectId!, targetName: product.name }]
                                     };
                                     await productMigrationService
                                         .migrate(productMigrationRequest)
