@@ -32,7 +32,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -59,7 +59,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -83,7 +83,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -101,12 +101,19 @@ class SearchApiService extends ApiBaseService {
                     params: queryParams
                 })
                 .then((response) => {
-                    resolve(response.data?.response?.docs as T);
+                    switch (response.status) {
+                        case 200:
+                            resolve(response.data?.response?.docs as T);
+                            break;
+                        default:
+                            reject(new Error(`Error in getObjectsByObjectTypeAndId ${response.status}`));
+                            break;
+                    }
                 })
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
@@ -129,7 +136,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(new Error(`${JSON.stringify(errorObject)}`));
+                        reject(new Error(errorObject));
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
