@@ -67,6 +67,11 @@ export interface IObjectLockedStatus {
     lockedBy: string;
 }
 
-export interface IJob extends IObjectBase {
+export interface IJob {
+    objectId?: string;
     values: MigrationRequest;
+    masterJobId: string;
+    parentId: string;
+    jobType: string;
+    jobState: string;
 }
