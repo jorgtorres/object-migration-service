@@ -19,6 +19,8 @@ export default interface MigrationResponse {
 
     resubmit?: MigrationRequest;
     error?: string;
+
+    jobObjectId?: string;
 }
 
 export interface TemplateMigrationResponse extends MigrationResponse {
