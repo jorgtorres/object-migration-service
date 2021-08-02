@@ -1,3 +1,5 @@
+import MigrationRequest from '../dtos/migration.request.dto';
+
 export enum ObjectTypeEnum {
     PRODUCT = 'product',
     NETWORK_DETAIL = 'networkDetail',
@@ -17,10 +19,11 @@ export enum ObjectTypeEnum {
     SHOW_RULE_EXPRESSION = 'showRuleExpression',
     FINDREPLACE_RULE = 'findReplaceRule',
     BOOLEAN_EXPRESSION = 'booleanExpression',
-    DATAFIELD = 'dataField'
+    DATAFIELD = 'dataField',
+    JOB = 'job'
 }
 
-export interface IObjectBase {
+interface IObjectBase {
     objectId?: string;
     name: string;
     objectType: ObjectTypeEnum;
@@ -62,4 +65,13 @@ export interface IObjectLockedStatus {
     lockedAt: string;
     isLocked: boolean;
     lockedBy: string;
+}
+
+export interface IJob {
+    objectId?: string;
+    values: MigrationRequest;
+    masterJobId: string;
+    parentId: string;
+    jobType: string;
+    jobState: string;
 }

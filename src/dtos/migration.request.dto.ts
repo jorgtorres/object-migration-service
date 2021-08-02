@@ -15,3 +15,7 @@ export default interface MigrationRequest {
     objects: MigrationRequestObject[];
     doYouWantToMigrateRules?: boolean;
 }
+
+export interface JobRunRequest {
+    jobId: string;
+}
