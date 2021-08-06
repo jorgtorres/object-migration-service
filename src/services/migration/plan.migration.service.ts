@@ -201,8 +201,8 @@ class PlanMigrationService implements IMigrationService {
                 tenant: migrationRequest.tenant,
                 sourceEnvironment: migrationRequest.sourceEnvironment,
                 targetEnvironment: migrationRequest.targetEnvironment,
-                objects: migrationResponse.unsuccessfull.map((unsucessfull) => {
-                    return { objectId: unsucessfull.objectId, targetName: unsucessfull.objectName } as MigrationRequestObject;
+                objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
+                    return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
                 })
             };
         }

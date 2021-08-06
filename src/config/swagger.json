@@ -3,7 +3,7 @@
     "info": {
         "version": "1.0.0",
         "title": "Object migration",
-        "description": "Service for migrate a objects from a source environment to a target."
+        "description": "Service for migrate objects from a source environment to a target."
     },
     "host": "localhost:8080",
     "basePath": "/object-migration",
@@ -49,19 +49,19 @@
                 "summary": "Migrate object(s) from a source environment to a target one",
                 "responses": {
                     "200": {
-                        "description": "Every object migrated sucessfully.",
+                        "description": "Every object migrated successfully.",
                         "schema": {
                             "$ref": "#/definitions/MigrationResponse"
                         }
                     },
                     "409": {
-                        "description": "Part of the collection were migrated sucessfully, part of them are not.",
+                        "description": "Part of the collection were migrated successfully, part of them are not.",
                         "schema": {
                             "$ref": "#/definitions/MigrationResponse"
                         }
                     },
                     "500": {
-                        "description": "Every object migrated unsucessfully",
+                        "description": "Every object migrated unsuccessfully",
                         "schema": {
                             "$ref": "#/definitions/MigrationResponse"
                         }
@@ -79,13 +79,18 @@
                     "type": "string",
                     "description": "Type of the object."
                 },
-                "sourceenvironment": {
+                "sourceEnvironment": {
                     "type": "string",
                     "description": "The source environment from where we want to migrate."
                 },
-                "targetenvironment": {
+                "targetEnvironment": {
                     "type": "string",
                     "description": "The target environment to where we want to migrate."
+                },
+                "migrateRules": {
+                    "type": "boolean",
+                    "description": "In template migration if we want to migrate rules along with the template.",
+                    "required": false
                 },
                 "tenant": {
                     "type": "string"
@@ -103,7 +108,7 @@
                             },
                             "targetName": {
                                 "type": "string",
-                                "description": "Target name for the target environment if we want to ovveride the object's name."
+                                "description": "Target name for the target environment if we want to override the object's name."
                             }
                         }
                     }
@@ -112,26 +117,26 @@
         },
         "MigrationResponse": {
             "type": "object",
-            "required": ["objectType", "sourceEnvironment", "targetEnvironment", "tenant", "sucessfull"],
+            "required": ["objectType", "sourceEnvironment", "targetEnvironment", "tenant", "successfull"],
             "properties": {
                 "objectType": {
                     "type": "string",
                     "description": "Type of the object."
                 },
-                "sourceenvironment": {
+                "sourceEnvironment": {
                     "type": "string",
                     "description": "The source environment from where the object migrated."
                 },
-                "targetenvironment": {
+                "targetEnvironment": {
                     "type": "string",
                     "description": "The target environment to where the objects migrated."
                 },
                 "tenant": {
                     "type": "string"
                 },
-                "sucessfull": {
+                "successfull": {
                     "type": "array",
-                    "description": "The list of the objects migrated sucessfully.",
+                    "description": "The list of the objects migrated successfully.",
                     "items": {
                         "type": "object",
                         "required": ["objectId"],
@@ -147,9 +152,9 @@
                         }
                     }
                 },
-                "unsucessfull": {
+                "unsuccessfull": {
                     "type": "array",
-                    "description": "The list of the objects migrated unsucessfully.",
+                    "description": "The list of the objects migrated unsuccessfully.",
                     "items": {
                         "type": "object",
                         "required": ["objectId"],
