@@ -13,7 +13,7 @@ class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const nameURIEncoded = encodeURIComponent(name);
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=name:"${nameURIEncoded}")`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=name:"${nameURIEncoded}")`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -34,7 +34,6 @@ class SearchApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -43,7 +42,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=objectId:"${objectId}")`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=objectId:"${objectId}")`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -61,7 +60,6 @@ class SearchApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -70,7 +68,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getObjectsByObjectTypeAndIdAdvanced<T>(objectType: ObjectTypeEnum, query: any, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/advanced?q=TYPE:"${objectType}"`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH)}/advanced?q=TYPE:"${objectType}"`;
             if (expand && expand.length) {
                 url += `&expand=${expand.join(',')}`;
             }
@@ -85,7 +83,6 @@ class SearchApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -94,7 +91,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getObjectsByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -115,7 +112,6 @@ class SearchApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -124,7 +120,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getInactiveRulesByObjectType<T>(objectType: ObjectTypeEnum, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=ruleStatus:"Inactive")`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH)}/content?q=TYPE:"${objectType}" AND (=ruleStatus:"Inactive")`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -138,7 +134,6 @@ class SearchApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });

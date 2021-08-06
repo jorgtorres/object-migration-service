@@ -10,9 +10,9 @@ export interface MigrationResponseObject {
 export default interface MigrationResponse {
     objectType: ObjectTypeEnum;
 
-    sourceEnviroment: string;
+    sourceEnvironment: string;
     tenant: string;
-    targetEnviroment: string;
+    targetEnvironment: string;
 
     successfull: MigrationResponseObject[];
     unsuccessfull?: MigrationResponseObject[];

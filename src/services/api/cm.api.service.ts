@@ -15,7 +15,7 @@ const NAMESPACE = 'CM api service';
 class CMApiService extends ApiBaseService {
     public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             let first = false;
             if (expansionLevel !== null && expansionLevel !== undefined) {
                 url += `${'?lvl=' + expansionLevel}`;
@@ -43,7 +43,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -60,7 +59,6 @@ class CMApiService extends ApiBaseService {
                         this.unlockObjectByObjectTypeAndId(objectType, objectId)
                             .then(() => resolve())
                             .catch((err) => {
-                                npmlog.error(NAMESPACE, err?.message, err);
                                 reject(err.message);
                             });
                     }
@@ -70,7 +68,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -79,7 +76,7 @@ class CMApiService extends ApiBaseService {
 
     public getLockedStatusByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<IObjectLockedStatus> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/status`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/status`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url)
@@ -91,7 +88,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -100,7 +96,7 @@ class CMApiService extends ApiBaseService {
 
     public unlockObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/unlock`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/unlock`;
             npmlog.info(NAMESPACE, url);
             axios
                 .post(url)
@@ -112,7 +108,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -121,7 +116,7 @@ class CMApiService extends ApiBaseService {
 
     public getObjectContentByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, outputPath: string): Promise<any> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
@@ -157,20 +152,15 @@ class CMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(errorObject);
-                    } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
-                        reject(new Error(err?.message));
-                    }
+                    const errorMessage = `${err?.message} ${url}`;
+                    reject(new Error(errorMessage));
                 });
         });
     }
 
     public createObjectByObjectType(objectType: ObjectTypeEnum, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object, {
@@ -190,7 +180,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -199,7 +188,7 @@ class CMApiService extends ApiBaseService {
 
     public updateBinaryByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object.getBuffer(), {
@@ -213,7 +202,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -222,7 +210,7 @@ class CMApiService extends ApiBaseService {
 
     public updateBinaryByObjectType(objectType: ObjectTypeEnum, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object.getBuffer(), {
@@ -236,7 +224,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -246,7 +233,7 @@ class CMApiService extends ApiBaseService {
     public patchObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
         npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, object)
@@ -266,7 +253,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -275,7 +261,7 @@ class CMApiService extends ApiBaseService {
 
     public createAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
@@ -291,7 +277,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -300,7 +285,7 @@ class CMApiService extends ApiBaseService {
 
     public removeAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.CM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.DELETE}: ${url}`);
@@ -314,7 +299,6 @@ class CMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });

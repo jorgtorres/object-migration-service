@@ -19,7 +19,7 @@ class MigrationController {
 
         axios.defaults.headers.common['Authorization'] = authorization;
 
-        const CM = new CMApiService().withEnviroment();
+        const CM = new CMApiService().withEnvironment();
         const { v4: uuidv4 } = require('uuid');
 
         const job: IJob = {
@@ -32,9 +32,9 @@ class MigrationController {
 
         const migrationResponse: MigrationResponse = {
             objectType: migrationRequest.objectType,
-            sourceEnviroment: migrationRequest.sourceEnviroment,
+            sourceEnvironment: migrationRequest.sourceEnvironment,
             tenant: migrationRequest.tenant,
-            targetEnviroment: migrationRequest.targetEnviroment,
+            targetEnvironment: migrationRequest.targetEnvironment,
             successfull: [],
             unsuccessfull: [],
             resubmit: migrationRequest

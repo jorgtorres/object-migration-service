@@ -13,7 +13,7 @@ const NAMESPACE = 'PPM api service';
 class PPMApiService extends ApiBaseService {
     public createPlan(plan: IPlan): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, plan, {
@@ -33,7 +33,6 @@ class PPMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -42,7 +41,7 @@ class PPMApiService extends ApiBaseService {
 
     public createProduct(product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, product, {
@@ -62,7 +61,6 @@ class PPMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -71,7 +69,7 @@ class PPMApiService extends ApiBaseService {
 
     public patchPlan(objectId: string, plan: IPlan): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, plan)
@@ -84,7 +82,6 @@ class PPMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -93,7 +90,7 @@ class PPMApiService extends ApiBaseService {
 
     public patchProduct(objectId: string, product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, product)
@@ -106,7 +103,6 @@ class PPMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });

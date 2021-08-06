@@ -20,8 +20,8 @@ class JobRunController {
 
         axios.defaults.headers.common['Authorization'] = authorization;
 
-        const SEARCH = new SearchApiService().withEnviroment();
-        const CM = new CMApiService().withEnviroment();
+        const SEARCH = new SearchApiService().withEnvironment();
+        const CM = new CMApiService().withEnvironment();
 
         try {
             const query = {
@@ -60,9 +60,9 @@ class JobRunController {
 
             const migrationResponse: MigrationResponse = {
                 objectType: migrationRequest.objectType,
-                sourceEnviroment: migrationRequest.sourceEnviroment,
+                sourceEnvironment: migrationRequest.sourceEnvironment,
                 tenant: migrationRequest.tenant,
-                targetEnviroment: migrationRequest.targetEnviroment,
+                targetEnvironment: migrationRequest.targetEnvironment,
                 successfull: [],
                 unsuccessfull: [],
                 resubmit: migrationRequest,
