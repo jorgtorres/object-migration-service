@@ -2,15 +2,15 @@ import { EnvironmentTypeEnum } from '../../types/environment.types';
 import { apis } from '../../config/env.config';
 
 abstract class ApiBaseService {
-    protected enviroment!: EnvironmentTypeEnum;
+    protected environment!: EnvironmentTypeEnum;
 
-    public withEnviroment(enviroment?: EnvironmentTypeEnum) {
-        if (enviroment) {
-            this.enviroment = enviroment;
+    public withEnvironment(environment?: EnvironmentTypeEnum) {
+        if (environment) {
+            this.environment = environment;
         } else {
             const env = process.env.ENVIRONMENT?.toLowerCase();
             const apienv = apis.find((api) => env === api.name) || EnvironmentTypeEnum.BLDINT;
-            this.enviroment = apienv as EnvironmentTypeEnum;
+            this.environment = apienv as EnvironmentTypeEnum;
         }
 
         return this;

@@ -4,7 +4,7 @@ export interface IServer {
 }
 
 export interface IConfig {
-    enviroment: string;
+    environment: string;
     server: IServer;
     loglevel?: String;
 }

@@ -12,7 +12,7 @@ const NAMESPACE = 'NM api service';
 class NMApiService extends ApiBaseService {
     public createNetworkDetail(networkDetail: INetworkDetail): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}`;
             npmlog.info(NAMESPACE, url, networkDetail);
             axios
                 .post(url, networkDetail, {
@@ -30,7 +30,6 @@ class NMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
                     reject(new Error(err?.message));
                 });
         });
@@ -38,7 +37,7 @@ class NMApiService extends ApiBaseService {
 
     public patchNetworkDetail(objectId: string, networkDetail: INetworkDetail): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.NETWORK_DETAILS}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, networkDetail);
             axios
                 .patch(url, networkDetail)
@@ -47,7 +46,6 @@ class NMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
                     reject(new Error(err?.message));
                 });
         });
@@ -55,7 +53,7 @@ class NMApiService extends ApiBaseService {
 
     public createRatingArea(ratingArea: IRatingArea): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}`;
             npmlog.info(NAMESPACE, url, ratingArea);
             axios
                 .post(url, ratingArea, {
@@ -73,7 +71,6 @@ class NMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
                     reject(new Error(err?.message));
                 });
         });
@@ -81,7 +78,7 @@ class NMApiService extends ApiBaseService {
 
     public patchRatingArea(objectId: string, ratingArea: IRatingArea): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.NM)}/${CollectionTypeEnum.RATING_AREAS}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, ratingArea);
             axios
                 .patch(url, ratingArea)
@@ -90,7 +87,6 @@ class NMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
                     reject(new Error(err?.message));
                 });
         });

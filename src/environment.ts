@@ -1,6 +1,6 @@
-enum Enviroment {
+enum Environment {
     DEVELOPEMENT = 'developement',
     PRODUCTION = 'production'
 }
 
-export default Enviroment;
+export default Environment;

@@ -13,7 +13,7 @@ const NAMESPACE = 'MCM api service';
 class MCMApiService extends ApiBaseService {
     public createPackageRxOption(object: IPackage | IRxOption): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
             npmlog.info(NAMESPACE, url, object);
             axios
                 .post(url, object, {
@@ -30,7 +30,6 @@ class MCMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
                     reject(new Error(err?.message));
                 });
         });
@@ -38,7 +37,7 @@ class MCMApiService extends ApiBaseService {
 
     public patchPackageRxOption(objectId: string, object: IPackage | IRxOption): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, object);
             axios
                 .patch(url, object)
@@ -46,7 +45,6 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    npmlog.error(NAMESPACE, err?.message, err);
                     reject(new Error(err?.message));
                 });
         });
@@ -55,7 +53,7 @@ class MCMApiService extends ApiBaseService {
     public patchObject(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
         npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, object)
@@ -77,7 +75,6 @@ class MCMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -86,7 +83,7 @@ class MCMApiService extends ApiBaseService {
 
     public removeAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
@@ -100,7 +97,6 @@ class MCMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
@@ -109,7 +105,7 @@ class MCMApiService extends ApiBaseService {
 
     public createAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MCM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
@@ -125,7 +121,6 @@ class MCMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });

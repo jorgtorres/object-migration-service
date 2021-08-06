@@ -29,16 +29,16 @@ class NetworkDetailMigrationService implements IMigrationService {
 
         let migrationResponse: MigrationResponse = {
             objectType: migrationRequest.objectType,
-            sourceEnviroment: migrationRequest.sourceEnviroment,
-            targetEnviroment: migrationRequest.targetEnviroment,
+            sourceEnvironment: migrationRequest.sourceEnvironment,
+            targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
             successfull: []
         };
 
-        const sourceCMApiService = new CMApiService().withEnviroment(migrationRequest.sourceEnviroment);
-        const targetCMApiService = new CMApiService().withEnviroment(migrationRequest.targetEnviroment);
-        const targetSearchApiService = new SearchApiService().withEnviroment(migrationRequest.targetEnviroment);
-        const targetNMApiService = new NMApiService().withEnviroment(migrationRequest.targetEnviroment);
+        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment);
+        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const targetNMApiService = new NMApiService().withEnvironment(migrationRequest.targetEnvironment);
 
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
@@ -97,8 +97,8 @@ class NetworkDetailMigrationService implements IMigrationService {
             migrationResponse.resubmit = {
                 objectType: migrationRequest.objectType,
                 tenant: migrationRequest.tenant,
-                sourceEnviroment: migrationRequest.sourceEnviroment,
-                targetEnviroment: migrationRequest.targetEnviroment,
+                sourceEnvironment: migrationRequest.sourceEnvironment,
+                targetEnvironment: migrationRequest.targetEnvironment,
                 objects: migrationResponse.unsuccessfull.map((unsucessfull) => {
                     return { objectId: unsucessfull.objectId, targetName: unsucessfull.objectName } as MigrationRequestObject;
                 })

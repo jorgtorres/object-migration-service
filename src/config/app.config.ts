@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import Enviroment from '../enviroment';
+import Environment from '../environment';
 import { IServer, IConfig } from './config.types';
 
 dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
@@ -10,7 +10,7 @@ const server: IServer = {
 };
 
 const config: IConfig = {
-    enviroment: process.env.NODE_ENV || Enviroment.DEVELOPEMENT,
+    environment: process.env.NODE_ENV || Environment.DEVELOPEMENT,
     server,
     loglevel: process.env.LOG_LEVEL || 'info'
 };

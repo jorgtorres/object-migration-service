@@ -26,11 +26,12 @@ class TemplateMigrationService implements IMigrationService {
             startTime: '',
             stopTime: '',
             objectType: migrationRequest.objectType,
-            sourceEnviroment: migrationRequest.sourceEnviroment,
-            targetEnviroment: migrationRequest.targetEnviroment,
+            sourceEnvironment: migrationRequest.sourceEnvironment,
+            targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
             successfull: [],
             errors: 0,
+            error: '',
             ruleCount: 0,
             ruleCacheHit: 0,
             ruleDFNoRules: 0,
@@ -58,12 +59,12 @@ class TemplateMigrationService implements IMigrationService {
             patExplist: []
         };
 
-        const sourceCMApiService = new CMApiService().withEnviroment(migrationRequest.sourceEnviroment);
-        const targetCMApiService = new CMApiService().withEnviroment(migrationRequest.targetEnviroment);
-        const sourceSearchApiService = new SearchApiService().withEnviroment(migrationRequest.sourceEnviroment);
-        const targetSearchApiService = new SearchApiService().withEnviroment(migrationRequest.targetEnviroment);
-        const targetMCMApiService = new MCMApiService().withEnviroment(migrationRequest.targetEnviroment);
-        const targetMMAPIService = new MMApiService().withEnviroment(migrationRequest.targetEnviroment);
+        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment);
+        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const sourceSearchApiService = new SearchApiService().withEnvironment(migrationRequest.sourceEnvironment);
+        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const targetMCMApiService = new MCMApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const targetMMAPIService = new MMApiService().withEnvironment(migrationRequest.targetEnvironment);
 
         let errors = 0;
         let ruleCount = 0;
@@ -130,10 +131,12 @@ class TemplateMigrationService implements IMigrationService {
                         return Promise.resolve(newObjId);
                     } catch (err) {
                         errors += 1;
-                        npmlog.error(NAMESPACE, 'Creation of expression failed');
+                        migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
+                        npmlog.error(NAMESPACE, 'Creation of expression failed', err);
                     }
                 } else {
                     errors += 1;
+                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                     npmlog.error(NAMESPACE, err);
                 }
                 return Promise.reject();
@@ -185,6 +188,7 @@ class TemplateMigrationService implements IMigrationService {
                                                                                     .removeAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, ruleType.objectId, targetDataField.objectId)
                                                                                     .catch((err) => {
                                                                                         errors += 1;
+                                                                                        migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                                                         npmlog.error(NAMESPACE, err);
                                                                                     });
                                                                                 await targetCMApiService
@@ -196,6 +200,7 @@ class TemplateMigrationService implements IMigrationService {
                                                                                     )
                                                                                     .catch((err) => {
                                                                                         errors += 1;
+                                                                                        migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                                                         npmlog.error(NAMESPACE, err);
                                                                                     });
                                                                                 remAssoDF += 1;
@@ -213,6 +218,7 @@ class TemplateMigrationService implements IMigrationService {
                                                                                 );
                                                                             } else {
                                                                                 errors += 1;
+                                                                                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                                                 npmlog.error(NAMESPACE, err);
                                                                             }
                                                                         });
@@ -225,12 +231,14 @@ class TemplateMigrationService implements IMigrationService {
                                                                 .createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId)
                                                                 .catch((err) => {
                                                                     errors += 1;
+                                                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                                     npmlog.error(NAMESPACE, err);
                                                                 });
                                                             await targetCMApiService
                                                                 .createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId)
                                                                 .catch((err) => {
                                                                     errors += 1;
+                                                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                                     npmlog.error(NAMESPACE, err);
                                                                 });
                                                             addedDFRule += 1;
@@ -238,6 +246,7 @@ class TemplateMigrationService implements IMigrationService {
                                                         })
                                                         .catch((err) => {
                                                             errors += 1;
+                                                            migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                             npmlog.error(NAMESPACE, err);
                                                         });
                                                 } else {
@@ -247,12 +256,14 @@ class TemplateMigrationService implements IMigrationService {
                                                         .createAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, targetDataField.objectId, addRule.targetObjId)
                                                         .catch((err) => {
                                                             errors += 1;
+                                                            migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                             npmlog.error(NAMESPACE, err);
                                                         });
                                                     await targetCMApiService
                                                         .createAssociation(addRule.objectType, ObjectTypeEnum.RULE_DATA_FIELD, addRule.targetObjId, targetDataField.objectId)
                                                         .catch((err) => {
                                                             errors += 1;
+                                                            migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                             npmlog.error(NAMESPACE, err);
                                                         });
                                                     addedDFRule += 1;
@@ -265,6 +276,7 @@ class TemplateMigrationService implements IMigrationService {
                                     }
                                 } catch (err) {
                                     errors += 1;
+                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                     npmlog.error(NAMESPACE, err.message, err);
                                 }
                             })
@@ -276,6 +288,7 @@ class TemplateMigrationService implements IMigrationService {
                                     }
                                 } else {
                                     errors += 1;
+                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                     npmlog.error(NAMESPACE, err.message, err);
                                 }
                             });
@@ -284,6 +297,7 @@ class TemplateMigrationService implements IMigrationService {
                 return Promise.resolve();
             } catch (err) {
                 errors += 1;
+                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err.message, err);
                 return Promise.reject();
             }
@@ -320,6 +334,7 @@ class TemplateMigrationService implements IMigrationService {
                 return Promise.resolve();
             } catch (err) {
                 errors += 1;
+                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, `Bad Rule data for rule [${ruleName}]`);
                 npmlog.error(NAMESPACE, err);
                 return Promise.reject(err);
@@ -376,6 +391,7 @@ class TemplateMigrationService implements IMigrationService {
                                     await showRuleMatchingExpression(targetRule, sourceRule, ruleName);
                                 } catch (err) {
                                     errors += 1;
+                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                     npmlog.error(NAMESPACE, err);
                                 }
                             })
@@ -402,17 +418,20 @@ class TemplateMigrationService implements IMigrationService {
                                                 })
                                                 .catch((err) => {
                                                     errors += 1;
+                                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                     npmlog.error(NAMESPACE, err);
                                                 });
                                         })
                                         .catch((err) => {
                                             errors += 1;
+                                            migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                             npmlog.error(NAMESPACE, `Rule creation failed for [${ruleName}]`);
                                         });
                                 } else {
                                     errors += 1;
                                     npmlog.error(NAMESPACE, err?.message, err);
                                     migrationResponse.unsuccessfull = [...[{ objectId: sourceRule.objectId, objectName: sourceRule.name, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.error! += ' ' + err?.message || err;
                                 }
                             });
                     }
@@ -420,6 +439,7 @@ class TemplateMigrationService implements IMigrationService {
                 return Promise.resolve();
             } catch (err) {
                 errors += 1;
+                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err);
                 return Promise.reject(err);
             }
@@ -444,6 +464,7 @@ class TemplateMigrationService implements IMigrationService {
                     showRuleNoExp += 1;
                 } else {
                     errors += 1;
+                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                     npmlog.error(NAMESPACE, err);
                     return Promise.resolve();
                 }
@@ -491,6 +512,7 @@ class TemplateMigrationService implements IMigrationService {
                 return Promise.resolve();
             } catch (err) {
                 errors += 1;
+                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err);
                 return Promise.reject(err);
             }
@@ -504,7 +526,7 @@ class TemplateMigrationService implements IMigrationService {
                 await targetMCMApiService.patchObject(ObjectTypeEnum.TEMPLATE, targetObjectId, templateData);
                 return Promise.resolve();
             } catch (err) {
-                npmlog.error(NAMESPACE, `Error Finalizing Template`, err);
+                npmlog.error(NAMESPACE, `Error Finalizing Template`);
                 return Promise.reject(err);
             }
         };
@@ -554,12 +576,14 @@ class TemplateMigrationService implements IMigrationService {
                             targetObjectId = await targetCMApiService.updateBinaryByObjectType(migrationRequest.objectType, formData);
                         } else {
                             errors += 1;
+                            migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                             npmlog.error(NAMESPACE, err);
                         }
                     });
                 return Promise.resolve(targetObjectId);
             } catch (err) {
                 errors += 1;
+                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err);
                 return Promise.reject(err);
             }
@@ -608,6 +632,7 @@ class TemplateMigrationService implements IMigrationService {
                                                             .catch(async (err) => {
                                                                 if (!(err instanceof NotFoundError)) {
                                                                     errors += 1;
+                                                                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                                     npmlog.error(NAMESPACE, err);
                                                                 }
                                                             });
@@ -623,10 +648,12 @@ class TemplateMigrationService implements IMigrationService {
                                                     npmlog.info(NAMESPACE, `Remove two way associations for dataField ${i} with objectId`, DFF.objectId);
                                                     await targetCMApiService.removeAssociation(ObjectTypeEnum.DATAFIELD, ObjectTypeEnum.CONTENT_RULE, DFF.objectId, ruleId).catch((err) => {
                                                         errors += 1;
+                                                        migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                         npmlog.error(NAMESPACE, err);
                                                     });
                                                     await targetCMApiService.removeAssociation(ObjectTypeEnum.SHOW_RULE, ObjectTypeEnum.RULE_DATA_FIELD, ruleId, DFF.objectId).catch((err) => {
                                                         errors += 1;
+                                                        migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                                         npmlog.error(NAMESPACE, err);
                                                     });
                                                 } else {
@@ -635,6 +662,7 @@ class TemplateMigrationService implements IMigrationService {
                                             })
                                             .catch((err: Error) => {
                                                 errors += 1;
+                                                migrationResponse.error! += ' ' + err?.message || err;
                                                 npmlog.error(NAMESPACE, err.message);
                                             });
                                     }
@@ -710,6 +738,7 @@ class TemplateMigrationService implements IMigrationService {
                                 }
                             } catch (err) {
                                 errors += 1;
+                                migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                 npmlog.error(NAMESPACE, err);
                             }
                         }
@@ -749,12 +778,13 @@ class TemplateMigrationService implements IMigrationService {
                         npmlog.info(NAMESPACE, 'Template successfully patched with latest metadata');
                     } catch (err) {
                         errors += 1;
+                        migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                         npmlog.error(NAMESPACE, err);
                     }
 
                     await publish_template(name, targetObjectId);
 
-                    if (migrationRequest.doYouWantToMigrateRules) {
+                    if (migrationRequest.migrateRules) {
                         npmlog.info(NAMESPACE, 'Starting rule migration');
                         const pLimit = require('p-limit');
                         const limit = pLimit(20);
@@ -863,6 +893,7 @@ class TemplateMigrationService implements IMigrationService {
                     }
                     npmlog.error(NAMESPACE, cause, err);
                     migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: cause } as MigrationResponseObject]];
+                    migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 } finally {
                     if (fs.existsSync(name)) {
                         fs.unlinkSync(name);
@@ -880,8 +911,8 @@ class TemplateMigrationService implements IMigrationService {
             migrationResponse.resubmit = {
                 objectType: migrationRequest.objectType,
                 tenant: migrationRequest.tenant,
-                sourceEnviroment: migrationRequest.sourceEnviroment,
-                targetEnviroment: migrationRequest.targetEnviroment,
+                sourceEnvironment: migrationRequest.sourceEnvironment,
+                targetEnvironment: migrationRequest.targetEnvironment,
                 objects: migrationResponse.unsuccessfull.map((unsucessfull) => {
                     return { objectId: unsucessfull.objectId, targetName: unsucessfull.objectName } as MigrationRequestObject;
                 })

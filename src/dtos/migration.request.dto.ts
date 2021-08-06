@@ -9,11 +9,11 @@ export interface MigrationRequestObject {
 
 export default interface MigrationRequest {
     objectType: ObjectTypeEnum;
-    sourceEnviroment: EnvironmentTypeEnum;
+    sourceEnvironment: EnvironmentTypeEnum;
     tenant: TenantTypeEnum;
-    targetEnviroment: EnvironmentTypeEnum;
+    targetEnvironment: EnvironmentTypeEnum;
     objects: MigrationRequestObject[];
-    doYouWantToMigrateRules?: boolean;
+    migrateRules?: boolean;
 }
 
 export interface JobRunRequest {

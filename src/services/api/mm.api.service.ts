@@ -9,7 +9,7 @@ const NAMESPACE = 'MM api service';
 class MMApiService extends ApiBaseService {
     public extractContentControls(templateId: string): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.enviroment, ServiceTypeEnum.MM)}/Template/ExtractContentControls/${templateId}?IsAsync=false`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MM)}/Template/ExtractContentControls/${templateId}?IsAsync=false`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url)
@@ -29,7 +29,6 @@ class MMApiService extends ApiBaseService {
                     if (errorObject) {
                         reject(errorObject);
                     } else {
-                        npmlog.error(NAMESPACE, err?.message, err);
                         reject(new Error(err?.message));
                     }
                 });
