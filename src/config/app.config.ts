@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import Environment from '../environment';
+import { EnvironmentTypeEnum } from '../types/environment.types';
 import { IServer, IConfig } from './config.types';
 
 dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
@@ -10,7 +10,7 @@ const server: IServer = {
 };
 
 const config: IConfig = {
-    environment: process.env.NODE_ENV || Environment.DEVELOPEMENT,
+    profile: process.env.PROFILE || EnvironmentTypeEnum.BLDINT,
     server,
     loglevel: process.env.LOG_LEVEL || 'info'
 };

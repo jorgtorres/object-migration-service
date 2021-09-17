@@ -13,11 +13,12 @@ const NAMESPACE = 'MCM api service';
 class MCMApiService extends ApiBaseService {
     public createPackageRxOption(object: IPackage | IRxOption): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}`;
             npmlog.info(NAMESPACE, url, object);
             axios
                 .post(url, object, {
-                    validateStatus: (status) => status === 409 || status === 201
+                    validateStatus: (status) => status === 409 || status === 201,
+                    headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
                     switch (response.status) {
@@ -37,10 +38,12 @@ class MCMApiService extends ApiBaseService {
 
     public patchPackageRxOption(objectId: string, object: IPackage | IRxOption): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(object.objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, url, objectId, object);
             axios
-                .patch(url, object)
+                .patch(url, object, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     resolve();
                 })
@@ -53,10 +56,12 @@ class MCMApiService extends ApiBaseService {
     public patchObject(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
         npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
-                .patch(url, object)
+                .patch(url, object, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     switch (response.status) {
                         case 200:
@@ -83,12 +88,14 @@ class MCMApiService extends ApiBaseService {
 
     public removeAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM, this.tenant)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
             axios
-                .delete(url)
+                .delete(url, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     resolve();
                 })
@@ -105,14 +112,20 @@ class MCMApiService extends ApiBaseService {
 
     public createAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM, this.tenant)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, url, objectIdSource, objectIdDestination);
             axios
-                .post(url, {
-                    targetIds: [objectIdDestination]
-                })
+                .post(
+                    url,
+                    {
+                        targetIds: [objectIdDestination]
+                    },
+                    {
+                        headers: { Authorization: this.authToken }
+                    }
+                )
                 .then((response) => {
                     resolve();
                 })

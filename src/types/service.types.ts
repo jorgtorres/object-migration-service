@@ -4,5 +4,6 @@ export enum ServiceTypeEnum {
     SEARCH = 'search',
     NM = 'nm',
     MM = 'mm',
-    MCM = 'mcm'
+    MCM = 'mcm',
+    USERS = 'users'
 }

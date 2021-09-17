@@ -13,11 +13,12 @@ const NAMESPACE = 'PPM api service';
 class PPMApiService extends ApiBaseService {
     public createPlan(plan: IPlan): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PLANS}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, plan, {
-                    validateStatus: (status) => status === 409 || status === 200
+                    validateStatus: (status) => status === 409 || status === 200,
+                    headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status);
@@ -41,11 +42,12 @@ class PPMApiService extends ApiBaseService {
 
     public createProduct(product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PRODUCTS}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, product, {
-                    validateStatus: (status) => status === 409 || status === 200
+                    validateStatus: (status) => status === 409 || status === 200,
+                    headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status);
@@ -69,10 +71,12 @@ class PPMApiService extends ApiBaseService {
 
     public patchPlan(objectId: string, plan: IPlan): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PLANS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PLANS}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
-                .patch(url, plan)
+                .patch(url, plan, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status);
                     resolve(response.data as string);
@@ -90,10 +94,12 @@ class PPMApiService extends ApiBaseService {
 
     public patchProduct(objectId: string, product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
-                .patch(url, product)
+                .patch(url, product, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status);
                     resolve(response.data as string);

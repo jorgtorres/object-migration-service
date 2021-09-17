@@ -14,6 +14,8 @@ export default interface MigrationRequest {
     targetEnvironment: EnvironmentTypeEnum;
     objects: MigrationRequestObject[];
     migrateRules?: boolean;
+    userToken: string;
+    oAuthToken?: string;
 }
 
 export interface JobRunRequest {

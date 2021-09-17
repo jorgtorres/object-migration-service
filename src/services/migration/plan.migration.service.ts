@@ -30,10 +30,10 @@ class PlanMigrationService implements IMigrationService {
             successfull: []
         };
 
-        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment);
-        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
+        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
         const fix_product_id_association = (plan: IPlan) => {
             const productName = plan.linkedProducts[0].name;
@@ -68,7 +68,7 @@ class PlanMigrationService implements IMigrationService {
                                         migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                     }
                                 })
-                                .catch((err) => {
+                                .catch((err: any) => {
                                     npmlog.error(NAMESPACE, err?.message, err);
                                     migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
@@ -79,7 +79,7 @@ class PlanMigrationService implements IMigrationService {
                             migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                         }
                     });
-            } catch (err) {
+            } catch (err: any) {
                 npmlog.error(NAMESPACE, err?.message, err);
                 migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
@@ -100,7 +100,7 @@ class PlanMigrationService implements IMigrationService {
                 npmlog.info(NAMESPACE, `Need to Patch Plan [${targetPlan.name}] with latest updates`);
                 await targetPPMApiService.patchPlan(targetPlan.objectId!, sourcePlan);
                 migrationResponse.successfull.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
-            } catch (err) {
+            } catch (err: any) {
                 if (err instanceof NotFoundError) {
                     try {
                         if (sourcePlan?.sourceObjectId && sourcePlan.sourceObjectId !== sourcePlan.objectId) {
@@ -111,7 +111,7 @@ class PlanMigrationService implements IMigrationService {
                         }
                         let targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
                         migrationResponse.successfull.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
-                    } catch (err) {
+                    } catch (err: any) {
                         npmlog.error(NAMESPACE, err?.message, err);
                         migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                         migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
@@ -187,7 +187,7 @@ class PlanMigrationService implements IMigrationService {
                     } else {
                         await migratePlan(sourcePlan);
                     }
-                } catch (err) {
+                } catch (err: any) {
                     npmlog.error(NAMESPACE, err?.message, err);
                     migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
@@ -197,10 +197,7 @@ class PlanMigrationService implements IMigrationService {
 
         if (migrationResponse.unsuccessfull) {
             migrationResponse.resubmit = {
-                objectType: migrationRequest.objectType,
-                tenant: migrationRequest.tenant,
-                sourceEnvironment: migrationRequest.sourceEnvironment,
-                targetEnvironment: migrationRequest.targetEnvironment,
+                ...migrationRequest,
                 objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
                     return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
                 })

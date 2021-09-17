@@ -59,12 +59,12 @@ class TemplateMigrationService implements IMigrationService {
             patExplist: []
         };
 
-        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment);
-        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const sourceSearchApiService = new SearchApiService().withEnvironment(migrationRequest.sourceEnvironment);
-        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const targetMCMApiService = new MCMApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const targetMMAPIService = new MMApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
+        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const sourceSearchApiService = new SearchApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
+        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetMCMApiService = new MCMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetMMAPIService = new MMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
         let errors = 0;
         let ruleCount = 0;
@@ -117,7 +117,7 @@ class TemplateMigrationService implements IMigrationService {
                     matchingExpressions += 1;
                 }
                 return Promise.resolve(targetExpression.objectId);
-            } catch (err) {
+            } catch (err: any) {
                 if (err instanceof NotFoundError) {
                     try {
                         npmlog.info(NAMESPACE, `Need to create expression [${sourceExpression.name}]`);
@@ -129,7 +129,7 @@ class TemplateMigrationService implements IMigrationService {
                         newExplist.push(sourceExpression.name);
                         npmlog.info(NAMESPACE, `Created expression [${newObjId}]`);
                         return Promise.resolve(newObjId);
-                    } catch (err) {
+                    } catch (err: any) {
                         errors += 1;
                         migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                         npmlog.error(NAMESPACE, 'Creation of expression failed', err);
@@ -274,13 +274,13 @@ class TemplateMigrationService implements IMigrationService {
                                             }
                                         }
                                     }
-                                } catch (err) {
+                                } catch (err: any) {
                                     errors += 1;
                                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                     npmlog.error(NAMESPACE, err.message, err);
                                 }
                             })
-                            .catch((err) => {
+                            .catch((err: any) => {
                                 if (err instanceof NotFoundError) {
                                     npmlog.info(NAMESPACE, `Datafield [${dfName}'] not found. Missing Template?`);
                                     if (sourceDf.hasOwnProperty('ruleList') && Object.keys(sourceDf.ruleList).length) {
@@ -295,7 +295,7 @@ class TemplateMigrationService implements IMigrationService {
                     }
                 }
                 return Promise.resolve();
-            } catch (err) {
+            } catch (err: any) {
                 errors += 1;
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err.message, err);
@@ -332,7 +332,7 @@ class TemplateMigrationService implements IMigrationService {
                     }
                 }
                 return Promise.resolve();
-            } catch (err) {
+            } catch (err: any) {
                 errors += 1;
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, `Bad Rule data for rule [${ruleName}]`);
@@ -389,7 +389,7 @@ class TemplateMigrationService implements IMigrationService {
                                         }
                                     }
                                     await showRuleMatchingExpression(targetRule, sourceRule, ruleName);
-                                } catch (err) {
+                                } catch (err: any) {
                                     errors += 1;
                                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                     npmlog.error(NAMESPACE, err);
@@ -437,7 +437,7 @@ class TemplateMigrationService implements IMigrationService {
                     }
                 }
                 return Promise.resolve();
-            } catch (err) {
+            } catch (err: any) {
                 errors += 1;
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err);
@@ -459,7 +459,7 @@ class TemplateMigrationService implements IMigrationService {
                     return Promise.resolve(boolExp.name);
                 }
                 return Promise.resolve();
-            } catch (err) {
+            } catch (err: any) {
                 if (err instanceof NotFoundError) {
                     showRuleNoExp += 1;
                 } else {
@@ -510,7 +510,7 @@ class TemplateMigrationService implements IMigrationService {
                 dfCache[dataField.name] = dataField;
                 dataFields += 1;
                 return Promise.resolve();
-            } catch (err) {
+            } catch (err: any) {
                 errors += 1;
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err);
@@ -581,7 +581,7 @@ class TemplateMigrationService implements IMigrationService {
                         }
                     });
                 return Promise.resolve(targetObjectId);
-            } catch (err) {
+            } catch (err: any) {
                 errors += 1;
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 npmlog.error(NAMESPACE, err);
@@ -736,7 +736,7 @@ class TemplateMigrationService implements IMigrationService {
                                 } else {
                                     npmlog.info(NAMESPACE, `Template Source with sourceIndicator [${d.sourceIndicator}] and sourceType [${d.sourceType}] has latest updates`);
                                 }
-                            } catch (err) {
+                            } catch (err: any) {
                                 errors += 1;
                                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                 npmlog.error(NAMESPACE, err);
@@ -776,7 +776,7 @@ class TemplateMigrationService implements IMigrationService {
                         npmlog.info(NAMESPACE, 'Migrating Template metadata for', name);
                         await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE, targetObjectId, srcData);
                         npmlog.info(NAMESPACE, 'Template successfully patched with latest metadata');
-                    } catch (err) {
+                    } catch (err: any) {
                         errors += 1;
                         migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                         npmlog.error(NAMESPACE, err);
@@ -883,7 +883,7 @@ class TemplateMigrationService implements IMigrationService {
                     migrationResponse.newExplist.push(...newExplist);
                     migrationResponse.patExplist.push(...patExplist);
                     migrationResponse.remAssoDFlist.push(...remAssoDFlist);
-                } catch (err) {
+                } catch (err: any) {
                     errors += 1;
                     let cause = '';
                     if (err instanceof NotFoundError) {
@@ -909,10 +909,7 @@ class TemplateMigrationService implements IMigrationService {
 
         if (migrationResponse.unsuccessfull) {
             migrationResponse.resubmit = {
-                objectType: migrationRequest.objectType,
-                tenant: migrationRequest.tenant,
-                sourceEnvironment: migrationRequest.sourceEnvironment,
-                targetEnvironment: migrationRequest.targetEnvironment,
+                ...migrationRequest,
                 objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
                     return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
                 })

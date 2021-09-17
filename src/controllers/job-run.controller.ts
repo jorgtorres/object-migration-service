@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { RequestHandler } from 'express';
 import npmlog from 'npmlog';
 import { JobRunRequest } from '../dtos/migration.request.dto';
@@ -9,6 +8,7 @@ import migrationFactoryService from '../services/migration.factory.service';
 import { JobStateEnum, JobStatusEnum, ObjectMigrationJobType } from '../types/job.types';
 import { IJob, ObjectTypeEnum } from '../types/object.types';
 import jobUtils from '../utils/job.utils';
+import { mutateAuthToken } from '../utils/request.util';
 
 const NAMESPACE = 'Job Run Controller';
 
@@ -18,10 +18,8 @@ class JobRunController {
         const jobRunRequest = req.body as JobRunRequest;
         const authorization = req.headers.authorization as string;
 
-        axios.defaults.headers.common['Authorization'] = authorization;
-
-        const SEARCH = new SearchApiService().withEnvironment();
-        const CM = new CMApiService().withEnvironment();
+        const SEARCH = new SearchApiService().withProfile(authorization);
+        const CM = new CMApiService().withProfile(authorization);
 
         try {
             const query = {
@@ -57,6 +55,7 @@ class JobRunController {
             }
 
             const migrationRequest = job.values;
+            await mutateAuthToken(migrationRequest, req.headers.authorization as string);
 
             const migrationResponse: MigrationResponse = {
                 objectType: migrationRequest.objectType,
@@ -72,12 +71,13 @@ class JobRunController {
             migrationFactoryService
                 .getMigrationService(migrationRequest.objectType)
                 .migrate(migrationRequest)
-                .then(async (migrationResponse: MigrationResponse) => {
-                    npmlog.info(NAMESPACE, `Migraton result: ${JSON.stringify(migrationResponse)}`);
+                .then(async (response: MigrationResponse) => {
+                    response.jobObjectId = job.objectId;
+                    npmlog.info(NAMESPACE, `Migraton result: ${JSON.stringify(response)}`);
                     await CM.patchObjectByObjectTypeAndId(ObjectTypeEnum.JOB, job.objectId!, { jobState: JobStateEnum.COMPLETE, jobStatus: JobStatusEnum.SUCCESSFUL }).catch((err) => {
                         npmlog.error(NAMESPACE, `Failed to Patch Job ${job.objectId!}`, err?.message || err);
                     });
-                    res.status(migrationResponse.successfull.length ? (migrationResponse.unsuccessfull ? 409 : 200) : 500).json(migrationResponse);
+                    res.status(response.successfull.length ? (response.unsuccessfull ? 409 : 200) : 500).json(response);
                 })
                 .catch(async (err) => {
                     try {
@@ -86,14 +86,14 @@ class JobRunController {
                             ...migrationResponse,
                             error: err?.message || err
                         });
-                    } catch (err) {
+                    } catch (err: any) {
                         res.status(500).send({
                             ...migrationResponse,
                             error: err?.message || err
                         });
                     }
                 });
-        } catch (err) {
+        } catch (err: any) {
             res.status(500).send({
                 ...jobRunRequest,
                 error: err?.message || err
