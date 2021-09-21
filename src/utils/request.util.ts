@@ -3,6 +3,11 @@ import { EnvironmentTypeEnum } from '../types/environment.types';
 import OAuthService from '../services/api/oauth.api.service';
 import { buildToken } from './token.util';
 
+/**
+ * Adds authorization tokens to the migration request
+ * @param request original migration request to be mutated
+ * @param originalToken original authorization token from the authorization header
+ */
 export const mutateAuthToken = async (request: MigrationRequest, originalToken: string) => {
     try {
         const { sourceEnvironment, tenant, targetEnvironment } = request;

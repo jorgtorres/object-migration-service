@@ -15,7 +15,15 @@ class MigrationController {
     public migrate: RequestHandler = async (req, res, next) => {
         npmlog.info(NAMESPACE, `Migration called with ${JSON.stringify(req.body)}`);
         const migrationRequest = req.body as MigrationRequest;
-        await mutateAuthToken(migrationRequest, req.headers.authorization as string);
+
+        try {
+            await mutateAuthToken(migrationRequest, req.headers.authorization as string);
+        } catch (err: any) {
+            npmlog.error(NAMESPACE, 'Error getting authorization tokens', err?.message ?? err);
+            return res.status(500).send({
+                error: err.message ?? err
+            });
+        }
 
         const CM = new CMApiService().withProfile(migrationRequest.userToken);
 
@@ -58,6 +66,7 @@ class MigrationController {
             npmlog.error(NAMESPACE, `Failed to Patch Job ${jobObjectId}`, err?.message || err);
         });
 
+        // Grant permission to write in target environment
         const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
         await targetCMApiService.updateUserAccess();
 

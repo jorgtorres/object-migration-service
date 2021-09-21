@@ -10,9 +10,10 @@ const server: IServer = {
 };
 
 const config: IConfig = {
-    profile: process.env.PROFILE || EnvironmentTypeEnum.BLDINT,
     server,
-    loglevel: process.env.LOG_LEVEL || 'info'
+    profile: process.env.PROFILE || EnvironmentTypeEnum.BLDINT,
+    loglevel: process.env.LOG_LEVEL || 'info',
+    awsregion: process.env.AWS_REGION || 'us-east-1'
 };
 
 export default config;

@@ -5,12 +5,17 @@ interface IToken {
     object: AuthorizationToken;
 }
 
-export const buildToken = (rawToken: string): IToken => {
-    if (!rawToken.startsWith('Bearer ')) {
+/**
+ * Decodes and replaces the token roles with admin role
+ * @param originalToken original authorization token from the authorization header
+ * @returns Token with new role, base64 encoded and object
+ */
+export const buildToken = (originalToken: string): IToken => {
+    if (!originalToken.startsWith('Bearer ')) {
         throw new Error('Bad Authorization Token');
     }
 
-    const bufferIn = Buffer.from(rawToken.substring(7, rawToken.length), 'base64');
+    const bufferIn = Buffer.from(originalToken.substring(7, originalToken.length), 'base64');
     const tokenObject = JSON.parse(bufferIn.toString('utf-8'));
     tokenObject.roles = ['HRSuperAdmin'];
     const bufferOut = Buffer.from(JSON.stringify(tokenObject), 'utf-8');

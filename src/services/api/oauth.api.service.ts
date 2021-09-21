@@ -5,25 +5,29 @@ import { TenantTypeEnum } from '../../types/tenant.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 import AuthorizationToken from '../../dtos/authorization.token.dto';
+import SecretsAWSService from '../aws/secrets.aws.service';
 
 const NAMESPACE = 'OAuth api Service';
 
 class OAuthService extends ApiBaseService {
+    /**
+     * Get a gateway token from the oauth gateway service
+     * @param tenant Tenant from request body
+     * @param tokenBody Authorization token in object form
+     * @returns JWT gateway token as string
+     */
     public getOAuthToken = async (tenant: TenantTypeEnum, tokenBody: AuthorizationToken): Promise<string> => {
-        return new Promise(async (resolve, reject) => {
+        const clientSecret = await this.getClientSecret(tokenBody.organization);
+        if (clientSecret.error) throw clientSecret.error;
+
+        return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getOAuthURLByEnvironment(this.environment, tenant)}`;
             npmlog.info(NAMESPACE, url);
-
-            // TODO Replace dotenv with AWS Secrets Manager
-            const clientId = process.env[`${tenant.toUpperCase()}_${this.environment.toUpperCase()}_CLIENTID`];
-            const clientSecret = process.env[`${tenant.toUpperCase()}_${this.environment.toUpperCase()}_CLIENTSECRET`];
-            const buffer = Buffer.from(`${clientId}:${clientSecret}`, 'utf-8');
-            const authToken = buffer.toString('base64');
 
             axios
                 .post(url, tokenBody, {
                     validateStatus: (status) => status === 200,
-                    headers: { Authorization: authToken },
+                    headers: { Authorization: clientSecret },
                     httpsAgent: new https.Agent({
                         rejectUnauthorized: false // To suppress certificate error
                     })
@@ -36,6 +40,18 @@ class OAuthService extends ApiBaseService {
                     reject(err?.message ?? err);
                 });
         });
+    };
+
+    private getClientSecret = async (organization: string): Promise<any> => {
+        try {
+            const SS = new SecretsAWSService();
+            const secret = await SS.getSecretValue(`${this.environment}/clientsecrets/${organization}`);
+            const secretPair = JSON.parse(secret);
+            const buffer = Buffer.from(`${secretPair.id}:${secretPair.secret}`, 'utf-8');
+            return buffer.toString('base64');
+        } catch (err: any) {
+            return { error: err?.message ?? err };
+        }
     };
 }
 

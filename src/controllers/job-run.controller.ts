@@ -1,6 +1,6 @@
 import { RequestHandler } from 'express';
 import npmlog from 'npmlog';
-import { JobRunRequest } from '../dtos/migration.request.dto';
+import MigrationRequest, { JobRunRequest } from '../dtos/migration.request.dto';
 import MigrationResponse from '../dtos/migration.response.dto';
 import CMApiService from '../services/api/cm.api.service';
 import SearchApiService from '../services/api/search.api.service';
@@ -54,8 +54,15 @@ class JobRunController {
                 return;
             }
 
-            const migrationRequest = job.values;
-            await mutateAuthToken(migrationRequest, req.headers.authorization as string);
+            const migrationRequest = job.values as MigrationRequest;
+            try {
+                await mutateAuthToken(migrationRequest, req.headers.authorization as string);
+            } catch (err: any) {
+                npmlog.error(NAMESPACE, 'Error getting authorization tokens', err?.message ?? err);
+                return res.status(500).send({
+                    error: err.message ?? err
+                });
+            }
 
             const migrationResponse: MigrationResponse = {
                 objectType: migrationRequest.objectType,

@@ -7,4 +7,5 @@ export interface IConfig {
     profile: string;
     server: IServer;
     loglevel?: String;
+    awsregion: string;
 }
