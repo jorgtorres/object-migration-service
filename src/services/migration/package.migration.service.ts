@@ -33,10 +33,10 @@ class PackageMigrationService implements IMigrationService {
             successfull: []
         };
 
-        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment);
-        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment);
-        const targetMCMApiService = new MCMApiService().withEnvironment(migrationRequest.targetEnvironment);
+        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
+        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetMCMApiService = new MCMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
@@ -93,10 +93,7 @@ class PackageMigrationService implements IMigrationService {
 
         if (migrationResponse.unsuccessfull) {
             migrationResponse.resubmit = {
-                objectType: migrationRequest.objectType,
-                tenant: migrationRequest.tenant,
-                sourceEnvironment: migrationRequest.sourceEnvironment,
-                targetEnvironment: migrationRequest.targetEnvironment,
+                ...migrationRequest,
                 objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
                     return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
                 })

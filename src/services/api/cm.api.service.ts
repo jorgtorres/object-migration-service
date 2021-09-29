@@ -13,9 +13,22 @@ import ApiBaseService from './api.base.service';
 const NAMESPACE = 'CM api service';
 
 class CMApiService extends ApiBaseService {
+    public updateUserAccess(): Promise<any> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${ServiceTypeEnum.USERS}`;
+            npmlog.info(NAMESPACE, `${MethodTypeEnum.PUT}: ${url}`);
+            axios
+                .put(url, {}, { headers: { Authorization: this.authToken } })
+                .then(resolve)
+                .catch((err) => {
+                    reject(err?.message ?? err);
+                });
+        });
+    }
+
     public getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, expansionLevel?: number, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             let first = false;
             if (expansionLevel !== null && expansionLevel !== undefined) {
                 url += `${'?lvl=' + expansionLevel}`;
@@ -29,7 +42,8 @@ class CMApiService extends ApiBaseService {
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
-                    validateStatus: (status) => status <= 404
+                    validateStatus: (status) => status <= 404,
+                    headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
                     if (response.status > 400) {
@@ -76,10 +90,12 @@ class CMApiService extends ApiBaseService {
 
     public getLockedStatusByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<IObjectLockedStatus> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/status`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/status`;
             npmlog.info(NAMESPACE, url);
             axios
-                .get(url)
+                .get(url, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     resolve(response.data as IObjectLockedStatus);
                 })
@@ -96,10 +112,10 @@ class CMApiService extends ApiBaseService {
 
     public unlockObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/unlock`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/unlock`;
             npmlog.info(NAMESPACE, url);
             axios
-                .post(url)
+                .post(url, {}, { headers: { Authorization: this.authToken } })
                 .then((response) => {
                     resolve();
                 })
@@ -116,11 +132,12 @@ class CMApiService extends ApiBaseService {
 
     public getObjectContentByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, outputPath: string): Promise<any> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}/content`;
             npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
-                    responseType: 'stream'
+                    responseType: 'stream',
+                    headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
                     switch (response.status) {
@@ -160,11 +177,12 @@ class CMApiService extends ApiBaseService {
 
     public createObjectByObjectType(objectType: ObjectTypeEnum, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object, {
-                    validateStatus: (status) => status === 409 || status === 200 || status === 201
+                    validateStatus: (status) => status === 409 || status === 200 || status === 201,
+                    headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
                     switch (response.status) {
@@ -188,11 +206,14 @@ class CMApiService extends ApiBaseService {
 
     public updateBinaryByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object.getBuffer(), {
-                    headers: object.getHeaders()
+                    headers: {
+                        ...object.getHeaders(),
+                        Authorization: this.authToken
+                    }
                 })
                 .then((response) => {
                     resolve(response.data as string);
@@ -210,11 +231,14 @@ class CMApiService extends ApiBaseService {
 
     public updateBinaryByObjectType(objectType: ObjectTypeEnum, object: any): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, object.getBuffer(), {
-                    headers: object.getHeaders()
+                    headers: {
+                        ...object.getHeaders(),
+                        Authorization: this.authToken
+                    }
                 })
                 .then((response) => {
                     resolve(response.data as string);
@@ -233,10 +257,12 @@ class CMApiService extends ApiBaseService {
     public patchObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
         npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
-                .patch(url, object)
+                .patch(url, object, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     switch (response.status) {
                         case 200:
@@ -261,14 +287,20 @@ class CMApiService extends ApiBaseService {
 
     public createAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
-                .post(url, {
-                    targetIds: [objectIdDestination]
-                })
+                .post(
+                    url,
+                    {
+                        targetIds: [objectIdDestination]
+                    },
+                    {
+                        headers: { Authorization: this.authToken }
+                    }
+                )
                 .then((response) => {
                     resolve();
                 })
@@ -285,12 +317,14 @@ class CMApiService extends ApiBaseService {
 
     public removeAssociation(objectType: ObjectTypeEnum, associationType: ObjectTypeEnum, objectIdSource: string, objectIdDestination: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM)}/`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.CM, this.tenant)}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectIdSource}/`;
             url += `${apiCollectionProvider.getCollectionByObjectType(associationType)}/${objectIdDestination}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.DELETE}: ${url}`);
             axios
-                .delete(url)
+                .delete(url, {
+                    headers: { Authorization: this.authToken }
+                })
                 .then((response) => {
                     resolve();
                 })

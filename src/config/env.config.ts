@@ -2,12 +2,14 @@ export const apis = [
     {
         name: 'bldint',
         url: 'http://bldint.highroads.local',
-        externalUrl: 'https://bldint-ALB-out-340144008.us-east-1.elb.amazonaws.com'
+        externalUrl: 'https://bldint-ALB-out-340144008.us-east-1.elb.amazonaws.com',
+        oauthUrl: 'https://bldint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'devint',
         url: 'http://devint.highroads.local',
-        externalUrl: 'http://Devint-ALB-out-519534324.us-east-1.elb.amazonaws.com'
+        externalUrl: 'http://Devint-ALB-out-519534324.us-east-1.elb.amazonaws.com',
+        oauthUrl: 'https://devint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'bldstb',
@@ -58,5 +60,6 @@ export const serviceList = [
     { name: 'rules-engine', url: `/rules-engine` },
     { name: 'search', url: `/search` },
     { name: 'translation', url: `/translation` },
-    { name: 'uimm', url: `/uimm` }
+    { name: 'uimm', url: `/uimm` },
+    { name: 'users', url: `/users` }
 ];

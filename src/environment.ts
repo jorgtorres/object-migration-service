@@ -1,5 +1,5 @@
 enum Environment {
-    DEVELOPEMENT = 'developement',
+    DEVELOPMENT = 'development',
     PRODUCTION = 'production'
 }
 
