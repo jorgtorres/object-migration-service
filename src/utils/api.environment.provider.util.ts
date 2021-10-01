@@ -5,16 +5,28 @@ import { apis, serviceList } from '../config/env.config';
 
 class EnvironmentProvider {
     public getURLByEnvironment(environment: EnvironmentTypeEnum, service: ServiceTypeEnum, tenant?: TenantTypeEnum): string {
-        const baseUrl = apis.find((api) => api.name === environment)?.url!;
+        const base = apis.find((api) => api.name === environment)!;
         const serviceUrl = serviceList.find((s) => s.name === service)?.url!;
 
-        if (!tenant) return baseUrl + serviceUrl;
+        if (!tenant) return base.url + serviceUrl;
 
         switch (environment) {
             case EnvironmentTypeEnum.SANDBOX:
-                return `https://${environment}2-${tenant}.highroads.com/gateway/${service}`;
+                return base.externalUrl!.replace('%{environment}', environment).replace('%{tenant}', tenant) + serviceUrl;
+            // return `https://${environment}2-${tenant}.highroads.com/gateway/${service}`;
             default:
-                return baseUrl + serviceUrl;
+                return base.url + serviceUrl;
+        }
+    }
+
+    public getSearchURLByEnvironment(environment: EnvironmentTypeEnum, service: ServiceTypeEnum, tenant?: TenantTypeEnum): string {
+        const baseUrl = this.getURLByEnvironment(environment, service, tenant);
+
+        switch (environment) {
+            case EnvironmentTypeEnum.SANDBOX:
+                return baseUrl;
+            default:
+                return `${baseUrl}/content`;
         }
     }
 

@@ -23,7 +23,8 @@ export const apis = [
     {
         name: 'sandbox',
         url: 'http://sandbox.highroads.local',
-        externalUrl: 'https://SBX-ALB-367695871.us-east-1.elb.amazonaws.com'
+        // externalUrl: 'https://SBX-ALB-367695871.us-east-1.elb.amazonaws.com'
+        externalUrl: 'https://%{environment}2-%{tenant}.highroads.com/gateway'
     },
     {
         name: 'stage',
