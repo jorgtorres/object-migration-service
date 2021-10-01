@@ -30,7 +30,7 @@ class RatingAreaMigrationService implements IMigrationService {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
-            successfull: []
+            successful: []
         };
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
@@ -53,16 +53,16 @@ class RatingAreaMigrationService implements IMigrationService {
                                         await targetNMApiService
                                             .patchRatingArea(targetRatingArea.objectId!, sourceRatingArea)
                                             .then(() => {
-                                                migrationResponse.successfull.push({ objectId: targetRatingArea.objectId!, objectName: sourceRatingArea.name });
+                                                migrationResponse.successful.push({ objectId: targetRatingArea.objectId!, objectName: sourceRatingArea.name });
                                             })
                                             .catch((err) => {
                                                 npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
+                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
                                             });
                                     })
                                     .catch((err) => {
                                         npmlog.error(NAMESPACE, err?.message, err);
-                                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
+                                        migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
                                     });
                             })
                             .catch(async (err: Error) => {
@@ -72,30 +72,30 @@ class RatingAreaMigrationService implements IMigrationService {
                                     await targetNMApiService
                                         .createRatingArea(sourceRatingArea)
                                         .then((targetRatingAreaObjectId: string) => {
-                                            migrationResponse.successfull.push({ objectId: targetRatingAreaObjectId, objectName: sourceRatingArea.name });
+                                            migrationResponse.successful.push({ objectId: targetRatingAreaObjectId, objectName: sourceRatingArea.name });
                                         })
                                         .catch((err) => {
                                             npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
                                 }
                             });
                     })
                     .catch((err) => {
                         npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                        migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                     });
             })
         );
 
-        if (migrationResponse.unsuccessfull) {
+        if (migrationResponse.unsuccessful) {
             migrationResponse.resubmit = {
                 ...migrationRequest,
-                objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
-                    return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
+                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
+                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
                 })
             };
         }

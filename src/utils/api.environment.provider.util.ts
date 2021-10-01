@@ -13,7 +13,6 @@ class EnvironmentProvider {
         switch (environment) {
             case EnvironmentTypeEnum.SANDBOX:
                 return base.externalUrl!.replace('%{environment}', environment).replace('%{tenant}', tenant) + serviceUrl;
-            // return `https://${environment}2-${tenant}.highroads.com/gateway/${service}`;
             default:
                 return base.url + serviceUrl;
         }

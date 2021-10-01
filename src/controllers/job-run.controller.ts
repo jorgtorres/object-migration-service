@@ -69,8 +69,8 @@ class JobRunController {
                 sourceEnvironment: migrationRequest.sourceEnvironment,
                 tenant: migrationRequest.tenant,
                 targetEnvironment: migrationRequest.targetEnvironment,
-                successfull: [],
-                unsuccessfull: [],
+                successful: [],
+                unsuccessful: [],
                 resubmit: migrationRequest,
                 jobObjectId: job.objectId
             };
@@ -84,7 +84,7 @@ class JobRunController {
                     await CM.patchObjectByObjectTypeAndId(ObjectTypeEnum.JOB, job.objectId!, { jobState: JobStateEnum.COMPLETE, jobStatus: JobStatusEnum.SUCCESSFUL }).catch((err) => {
                         npmlog.error(NAMESPACE, `Failed to Patch Job ${job.objectId!}`, err?.message || err);
                     });
-                    res.status(response.successfull.length ? (response.unsuccessfull ? 409 : 200) : 500).json(response);
+                    res.status(response.successful.length ? (response.unsuccessful ? 409 : 200) : 500).json(response);
                 })
                 .catch(async (err) => {
                     try {

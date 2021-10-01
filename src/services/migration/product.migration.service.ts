@@ -33,7 +33,7 @@ class ProductMigrationService implements IMigrationService {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
-            successfull: []
+            successful: []
         };
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
@@ -56,16 +56,16 @@ class ProductMigrationService implements IMigrationService {
                                         await targetPPMApiService
                                             .patchProduct(targetProduct.objectId!, sourceProduct)
                                             .then((targetProductObjectId: string) => {
-                                                migrationResponse.successfull.push({ objectId: targetProductObjectId, objectName: sourceProduct.name });
+                                                migrationResponse.successful.push({ objectId: targetProductObjectId, objectName: sourceProduct.name });
                                             })
                                             .catch((err) => {
                                                 npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
+                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
                                             });
                                     })
                                     .catch((err) => {
                                         npmlog.error(NAMESPACE, err?.message, err);
-                                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
+                                        migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
                                     });
                             })
                             .catch(async (err: Error) => {
@@ -75,30 +75,30 @@ class ProductMigrationService implements IMigrationService {
                                     await targetPPMApiService
                                         .createProduct(sourceProduct)
                                         .then((targetProductObjectId: string) => {
-                                            migrationResponse.successfull.push({ objectId: targetProductObjectId, objectName: sourceProduct.name });
+                                            migrationResponse.successful.push({ objectId: targetProductObjectId, objectName: sourceProduct.name });
                                         })
                                         .catch((err) => {
                                             npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
                                 }
                             });
                     })
                     .catch((err) => {
                         npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                        migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                     });
             })
         );
 
-        if (migrationResponse.unsuccessfull) {
+        if (migrationResponse.unsuccessful) {
             migrationResponse.resubmit = {
                 ...migrationRequest,
-                objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
-                    return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
+                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
+                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
                 })
             };
         }

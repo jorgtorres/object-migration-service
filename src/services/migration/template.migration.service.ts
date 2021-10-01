@@ -29,7 +29,7 @@ class TemplateMigrationService implements IMigrationService {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
-            successfull: [],
+            successful: [],
             errors: 0,
             error: '',
             ruleCount: 0,
@@ -430,7 +430,7 @@ class TemplateMigrationService implements IMigrationService {
                                 } else {
                                     errors += 1;
                                     npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessfull = [...[{ objectId: sourceRule.objectId, objectName: sourceRule.name, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.unsuccessful = [...[{ objectId: sourceRule.objectId, objectName: sourceRule.name, cause: err.message } as MigrationResponseObject]];
                                     migrationResponse.error! += ' ' + err?.message || err;
                                 }
                             });
@@ -856,7 +856,7 @@ class TemplateMigrationService implements IMigrationService {
                         npmlog.info(NAMESPACE, '\n');
                     }
 
-                    migrationResponse.successfull.push({ objectId: descData.objectId!, objectName: descData.name });
+                    migrationResponse.successful.push({ objectId: descData.objectId!, objectName: descData.name });
                     migrationResponse.errors += errors;
                     migrationResponse.ruleCount += ruleCount;
                     migrationResponse.ruleCacheHit += ruleCacheHit;
@@ -892,7 +892,7 @@ class TemplateMigrationService implements IMigrationService {
                         cause = err.message;
                     }
                     npmlog.error(NAMESPACE, cause, err);
-                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: cause } as MigrationResponseObject]];
+                    migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: cause } as MigrationResponseObject]];
                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 } finally {
                     if (fs.existsSync(name)) {
@@ -907,11 +907,11 @@ class TemplateMigrationService implements IMigrationService {
         npmlog.info(NAMESPACE, `Start: ${migrationResponse.startTime}`);
         npmlog.info(NAMESPACE, `Stop: ${migrationResponse.stopTime}`);
 
-        if (migrationResponse.unsuccessfull) {
+        if (migrationResponse.unsuccessful) {
             migrationResponse.resubmit = {
                 ...migrationRequest,
-                objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
-                    return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
+                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
+                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
                 })
             };
         }

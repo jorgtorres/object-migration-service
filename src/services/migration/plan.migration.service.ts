@@ -27,7 +27,7 @@ class PlanMigrationService implements IMigrationService {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
-            successfull: []
+            successful: []
         };
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
@@ -58,11 +58,11 @@ class PlanMigrationService implements IMigrationService {
                             await new PlanMigrationService()
                                 .migrate(sourcePlanMigrationRequest)
                                 .then(async (sourcePlanMigrationResponse: MigrationResponse) => {
-                                    if (sourcePlanMigrationResponse.successfull.length) {
-                                        sourcePlan.sourceObjectId = sourcePlanMigrationResponse.successfull[0].objectId;
+                                    if (sourcePlanMigrationResponse.successful.length) {
+                                        sourcePlan.sourceObjectId = sourcePlanMigrationResponse.successful[0].objectId;
                                     } else {
                                         npmlog.error(NAMESPACE, sourcePlanMigrationResponse?.error!, null);
-                                        migrationResponse.unsuccessfull = [
+                                        migrationResponse.unsuccessful = [
                                             ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: sourcePlanMigrationResponse.error } as MigrationResponseObject]
                                         ];
                                         migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
@@ -70,18 +70,18 @@ class PlanMigrationService implements IMigrationService {
                                 })
                                 .catch((err: any) => {
                                     npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                 });
                         } else {
                             npmlog.error(NAMESPACE, err?.message, err);
-                            migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
+                            migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                             migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                         }
                     });
             } catch (err: any) {
                 npmlog.error(NAMESPACE, err?.message, err);
-                migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
+                migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
             }
         };
@@ -99,7 +99,7 @@ class PlanMigrationService implements IMigrationService {
                 }
                 npmlog.info(NAMESPACE, `Need to Patch Plan [${targetPlan.name}] with latest updates`);
                 await targetPPMApiService.patchPlan(targetPlan.objectId!, sourcePlan);
-                migrationResponse.successfull.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
+                migrationResponse.successful.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
             } catch (err: any) {
                 if (err instanceof NotFoundError) {
                     try {
@@ -110,15 +110,15 @@ class PlanMigrationService implements IMigrationService {
                             npmlog.info(NAMESPACE, 'Source Object ID missing');
                         }
                         let targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
-                        migrationResponse.successfull.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
+                        migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
                     } catch (err: any) {
                         npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
+                        migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                         migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                     }
                 } else {
                     npmlog.error(NAMESPACE, err?.message, err);
-                    migrationResponse.unsuccessfull = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
+                    migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 }
             }
@@ -161,26 +161,26 @@ class PlanMigrationService implements IMigrationService {
                                     await productMigrationService
                                         .migrate(productMigrationRequest)
                                         .then(async (migrationResponse: MigrationResponse) => {
-                                            if (migrationResponse.successfull.length) {
+                                            if (migrationResponse.successful.length) {
                                                 sourcePlan.associations = {
-                                                    linkedProducts: migrationResponse.successfull.map((migrated) => ({ objectId: migrated.objectId }))
+                                                    linkedProducts: migrationResponse.successful.map((migrated) => ({ objectId: migrated.objectId }))
                                                 };
                                                 // Keep going with plan search
                                                 await migratePlan(sourcePlan);
                                             } else {
                                                 npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                                                 migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                             }
                                         })
                                         .catch((err) => {
                                             npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                                             migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                                 }
                             });
@@ -189,17 +189,17 @@ class PlanMigrationService implements IMigrationService {
                     }
                 } catch (err: any) {
                     npmlog.error(NAMESPACE, err?.message, err);
-                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                    migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                     migrationResponse.error += ' ' + (err?.message || JSON.stringify(err));
                 }
             })
         );
 
-        if (migrationResponse.unsuccessfull) {
+        if (migrationResponse.unsuccessful) {
             migrationResponse.resubmit = {
                 ...migrationRequest,
-                objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
-                    return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
+                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
+                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
                 })
             };
         }

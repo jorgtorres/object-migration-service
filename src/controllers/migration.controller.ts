@@ -19,7 +19,7 @@ class MigrationController {
         try {
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
         } catch (err: any) {
-            npmlog.error(NAMESPACE, 'Error getting authorization tokens', err?.message ?? err);
+            npmlog.error(NAMESPACE, 'Error getting authorization token', err);
             return res.status(500).send({
                 error: err.message ?? err
             });
@@ -40,8 +40,8 @@ class MigrationController {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             tenant: migrationRequest.tenant,
             targetEnvironment: migrationRequest.targetEnvironment,
-            successfull: [],
-            unsuccessfull: [],
+            successful: [],
+            unsuccessful: [],
             resubmit: migrationRequest
         };
 
@@ -79,7 +79,7 @@ class MigrationController {
                 await CM.patchObjectByObjectTypeAndId(ObjectTypeEnum.JOB, jobObjectId, { jobState: JobStateEnum.COMPLETE, jobStatus: JobStatusEnum.SUCCESSFUL }).catch((err) => {
                     npmlog.error(NAMESPACE, `Failed to Patch Job ${jobObjectId}`, err?.message || err);
                 });
-                res.status(response.successfull.length ? (response.unsuccessfull ? 409 : 200) : 500).json(response);
+                res.status(response.successful.length ? (response.unsuccessful ? 409 : 200) : 500).json(response);
             })
             .catch(async (err) => {
                 try {

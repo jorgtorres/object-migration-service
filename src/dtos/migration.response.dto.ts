@@ -14,8 +14,8 @@ export default interface MigrationResponse {
     tenant: string;
     targetEnvironment: string;
 
-    successfull: MigrationResponseObject[];
-    unsuccessfull?: MigrationResponseObject[];
+    successful: MigrationResponseObject[];
+    unsuccessful?: MigrationResponseObject[];
 
     resubmit?: MigrationRequest;
     error?: string;
