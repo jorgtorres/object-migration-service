@@ -17,7 +17,3 @@ export default interface MigrationRequest {
     userToken: string;
     oAuthToken?: string;
 }
-
-export interface JobRunRequest {
-    jobId: string;
-}

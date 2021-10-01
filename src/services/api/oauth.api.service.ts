@@ -7,7 +7,7 @@ import ApiBaseService from './api.base.service';
 import AuthorizationToken from '../../dtos/authorization.token.dto';
 import SecretsAWSService from '../aws/secrets.aws.service';
 
-const NAMESPACE = 'OAuth api Service';
+const NAMESPACE = 'OAuth api service';
 
 class OAuthService extends ApiBaseService {
     /**
@@ -42,7 +42,7 @@ class OAuthService extends ApiBaseService {
         });
     };
 
-    private getClientSecret = async (organization: string): Promise<any> => {
+    public getClientSecret = async (organization: string): Promise<any> => {
         try {
             const SS = new SecretsAWSService();
             const secret = await SS.getSecretValue(`${this.environment}/clientsecrets/${organization}`);
