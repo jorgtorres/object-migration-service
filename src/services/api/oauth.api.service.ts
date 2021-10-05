@@ -56,7 +56,6 @@ class OAuthService extends ApiBaseService {
             const postBody = JSON.stringify(body);
 
             const req = client.request({
-                rejectUnauthorized: false,
                 [http2.constants.HTTP2_HEADER_PATH]: pathname,
                 [http2.constants.HTTP2_HEADER_SCHEME]: 'https',
                 [http2.constants.HTTP2_HEADER_METHOD]: http2.constants.HTTP2_METHOD_POST,
