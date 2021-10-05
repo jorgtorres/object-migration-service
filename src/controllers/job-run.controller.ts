@@ -18,17 +18,17 @@ class JobRunController {
         const jobRunRequest = req.body as JobRunRequest;
         const authorization = req.headers.authorization as string;
 
-        let JOB: JobAPiService;
+        let jobService: JobAPiService;
         let migrationRequest: MigrationRequest;
-        let job: IJob;
+        let jobObject: IJob;
 
         try {
             // Find migration job
-            JOB = new JobAPiService().withProfile(authorization);
-            job = await JOB.findJobById(jobRunRequest);
+            jobService = new JobAPiService().withProfile(authorization);
+            jobObject = await jobService.findJobById(jobRunRequest);
 
             // Add auth token to migration request
-            migrationRequest = job.values as MigrationRequest;
+            migrationRequest = jobObject.values as MigrationRequest;
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
 
             // Grant permission to write in target environment
@@ -45,24 +45,24 @@ class JobRunController {
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
             .then(async (response: MigrationResponse) => {
-                await JOB.patchMigrationJob(job.objectId!, JobStateEnum.COMPLETE, JobStatusEnum.SUCCESSFUL);
-                response.jobObjectId = job.objectId;
+                await jobService.patchMigrationJob(jobObject.objectId!, JobStateEnum.COMPLETE, JobStatusEnum.SUCCESSFUL);
+                response.jobObjectId = jobObject.objectId;
                 npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(response)}`);
                 res.status(response.successful.length ? (response.unsuccessful ? 409 : 200) : 500).json(response);
             })
             .catch(async (err) => {
                 try {
-                    await JOB.patchMigrationJob(job.objectId!, JobStateEnum.FAILED, JobStatusEnum.ERROR);
+                    await jobService.patchMigrationJob(jobObject.objectId!, JobStateEnum.FAILED, JobStatusEnum.ERROR);
 
                     res.status(500).send({
                         ...migrationRequest,
-                        jobObjectId: job.objectId,
+                        jobObjectId: jobObject.objectId,
                         error: err?.message || err
                     });
                 } catch (err: any) {
                     res.status(500).send({
                         ...migrationRequest,
-                        jobObjectId: job.objectId,
+                        jobObjectId: jobObject.objectId,
                         error: err?.message || err
                     });
                 }

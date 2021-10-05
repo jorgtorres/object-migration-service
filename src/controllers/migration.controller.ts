@@ -15,7 +15,7 @@ class MigrationController {
         npmlog.info(NAMESPACE, `Migration called with ${JSON.stringify(req.body)}`);
         const migrationRequest = req.body as MigrationRequest;
 
-        let JOB: JobAPiService;
+        let jobService: JobAPiService;
         let jobId: string;
 
         try {
@@ -23,9 +23,9 @@ class MigrationController {
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
 
             // Create and patch migration job
-            JOB = new JobAPiService().withProfile(migrationRequest.userToken);
-            jobId = await JOB.createMigrationJob(migrationRequest);
-            await JOB.patchMigrationJob(jobId, JobStateEnum.RUNNING, JobStatusEnum.IN_PROGRESS);
+            jobService = new JobAPiService().withProfile(migrationRequest.userToken);
+            jobId = await jobService.createMigrationJob(migrationRequest);
+            await jobService.patchMigrationJob(jobId, JobStateEnum.RUNNING, JobStatusEnum.IN_PROGRESS);
 
             // Grant permission to write in target environment
             const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
@@ -41,14 +41,14 @@ class MigrationController {
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
             .then(async (response: MigrationResponse) => {
-                await JOB.patchMigrationJob(jobId, JobStateEnum.COMPLETE, JobStatusEnum.SUCCESSFUL);
+                await jobService.patchMigrationJob(jobId, JobStateEnum.COMPLETE, JobStatusEnum.SUCCESSFUL);
                 response.jobObjectId = jobId;
                 npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(response)}`);
                 res.status(response.successful.length ? (response.unsuccessful ? 409 : 200) : 500).json(response);
             })
             .catch(async (err: any) => {
                 try {
-                    await JOB.patchMigrationJob(jobId, JobStateEnum.FAILED, JobStatusEnum.ERROR);
+                    await jobService.patchMigrationJob(jobId, JobStateEnum.FAILED, JobStatusEnum.ERROR);
 
                     res.status(500).send({
                         ...migrationRequest,
