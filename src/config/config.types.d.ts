@@ -1,11 +1,11 @@
 export interface IServer {
-    port: String | Number;
-    basePath: String;
+    port: string | Number;
+    basePath: string;
 }
 
 export interface IConfig {
     profile: string;
     server: IServer;
-    loglevel?: String;
+    loglevel?: string;
     awsregion: string;
 }

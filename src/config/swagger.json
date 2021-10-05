@@ -117,7 +117,7 @@
         },
         "MigrationResponse": {
             "type": "object",
-            "required": ["objectType", "sourceEnvironment", "targetEnvironment", "tenant", "successfull"],
+            "required": ["objectType", "sourceEnvironment", "targetEnvironment", "tenant", "successful"],
             "properties": {
                 "objectType": {
                     "type": "string",
@@ -134,7 +134,7 @@
                 "tenant": {
                     "type": "string"
                 },
-                "successfull": {
+                "successful": {
                     "type": "array",
                     "description": "The list of the objects migrated successfully.",
                     "items": {
@@ -152,7 +152,7 @@
                         }
                     }
                 },
-                "unsuccessfull": {
+                "unsuccessful": {
                     "type": "array",
                     "description": "The list of the objects migrated unsuccessfully.",
                     "items": {

@@ -30,7 +30,7 @@ class PackageMigrationService implements IMigrationService {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
-            successfull: []
+            successful: []
         };
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
@@ -53,16 +53,16 @@ class PackageMigrationService implements IMigrationService {
                                         await targetMCMApiService
                                             .patchPackageRxOption(targetPackage.objectId!, sourcePackage)
                                             .then(() => {
-                                                migrationResponse.successfull.push({ objectId: targetPackage.objectId!, objectName: sourcePackage.name });
+                                                migrationResponse.successful.push({ objectId: targetPackage.objectId!, objectName: sourcePackage.name });
                                             })
                                             .catch((err) => {
                                                 npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
+                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
                                             });
                                     })
                                     .catch((err) => {
                                         npmlog.error(NAMESPACE, err?.message, err);
-                                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
+                                        migrationResponse.unsuccessful = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
                                     });
                             })
                             .catch(async (err: Error) => {
@@ -72,30 +72,30 @@ class PackageMigrationService implements IMigrationService {
                                     await targetMCMApiService
                                         .createPackageRxOption(sourcePackage)
                                         .then((targetPackageObjectId: string) => {
-                                            migrationResponse.successfull.push({ objectId: targetPackageObjectId, objectName: sourcePackage.name });
+                                            migrationResponse.successful.push({ objectId: targetPackageObjectId, objectName: sourcePackage.name });
                                         })
                                         .catch((err) => {
                                             npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessfull = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
+                                    migrationResponse.unsuccessful = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
                                 }
                             });
                     })
                     .catch((err) => {
                         npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessfull = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                        migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
                     });
             })
         );
 
-        if (migrationResponse.unsuccessfull) {
+        if (migrationResponse.unsuccessful) {
             migrationResponse.resubmit = {
                 ...migrationRequest,
-                objects: migrationResponse.unsuccessfull.map((unsuccessfull) => {
-                    return { objectId: unsuccessfull.objectId, targetName: unsuccessfull.objectName } as MigrationRequestObject;
+                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
+                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
                 })
             };
         }

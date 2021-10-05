@@ -54,7 +54,6 @@ class MCMApiService extends ApiBaseService {
     }
 
     public patchObject(objectType: ObjectTypeEnum, objectId: string, object: any): Promise<void> {
-        npmlog.info(NAMESPACE, '######## Trying to Patch object  ########');
         return new Promise((resolve, reject) => {
             const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.MCM, this.tenant)}/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
