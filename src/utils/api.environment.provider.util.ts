@@ -5,28 +5,23 @@ import { apis, serviceList } from '../config/env.config';
 
 class EnvironmentProvider {
     public getURLByEnvironment(environment: EnvironmentTypeEnum, service: ServiceTypeEnum, tenant?: TenantTypeEnum): string {
-        const base = apis.find((api) => api.name === environment)!;
+        const api = apis.find((api) => api.name === environment)!;
         const serviceUrl = serviceList.find((s) => s.name === service)?.url!;
 
-        if (!tenant) return base.url + serviceUrl;
+        if (!tenant) return api.url + serviceUrl;
 
-        switch (environment) {
-            case EnvironmentTypeEnum.SANDBOX:
-                return base.externalUrl!.replace('%{environment}', environment).replace('%{tenant}', tenant) + serviceUrl;
-            default:
-                return base.url + serviceUrl;
+        if (api.useExternal) {
+            return api.externalUrl!.replace('%{tenant}', tenant) + serviceUrl;
+        } else {
+            return api.url + serviceUrl;
         }
     }
 
-    public getSearchURLByEnvironment(environment: EnvironmentTypeEnum, service: ServiceTypeEnum, tenant?: TenantTypeEnum): string {
-        const baseUrl = this.getURLByEnvironment(environment, service, tenant);
+    public getSearchURLByEnvironment(environment: EnvironmentTypeEnum, tenant?: TenantTypeEnum): string {
+        const baseUrl = this.getURLByEnvironment(environment, ServiceTypeEnum.SEARCH, tenant);
+        const api = apis.find((api) => api.name === environment);
 
-        switch (environment) {
-            case EnvironmentTypeEnum.SANDBOX:
-                return baseUrl;
-            default:
-                return `${baseUrl}/content`;
-        }
+        return api!.useExternal ? baseUrl : `${baseUrl}/content`;
     }
 
     public getOAuthURLByEnvironment(environment: EnvironmentTypeEnum, tenant: TenantTypeEnum) {

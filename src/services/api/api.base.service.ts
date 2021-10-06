@@ -17,7 +17,9 @@ abstract class ApiBaseService {
      */
     public withEnvironment(environment: EnvironmentTypeEnum, request: MigrationRequest) {
         const { userToken, oAuthToken, tenant } = request;
-        this.authToken = environment === EnvironmentTypeEnum.SANDBOX ? oAuthToken : userToken;
+
+        const api = apis.find((api) => api.name === environment);
+        this.authToken = api!.useExternal ? oAuthToken : userToken;
 
         this.environment = environment;
         this.tenant = tenant;

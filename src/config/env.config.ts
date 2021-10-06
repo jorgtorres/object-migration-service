@@ -1,6 +1,7 @@
 export const apis = [
     {
         name: 'bldint',
+        useExternal: false,
         url: 'http://bldint.highroads.local',
         externalUrl: 'https://bldint-ALB-out-340144008.us-east-1.elb.amazonaws.com',
         oauthUrl: 'https://bldint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
@@ -8,33 +9,38 @@ export const apis = [
     {
         name: 'devint',
         url: 'http://devint.highroads.local',
+        useExternal: false,
         externalUrl: 'http://Devint-ALB-out-519534324.us-east-1.elb.amazonaws.com',
         oauthUrl: 'https://devint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'bldstb',
+        useExternal: false,
         url: 'http://bldstb.highroads.local'
     },
     {
         name: 'test',
+        useExternal: true,
         url: 'http://test.highroads.local',
         externalUrl: 'https://test-ALB-1774954924.us-east-1.elb.amazonaws.com'
     },
     {
         name: 'sandbox',
+        useExternal: true,
         url: 'http://sandbox.highroads.local',
-        // externalUrl: 'https://SBX-ALB-367695871.us-east-1.elb.amazonaws.com'
-        externalUrl: 'https://%{environment}2-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway'
     },
     {
         name: 'stage',
+        useExternal: true,
         url: 'http://stage.highroads.local',
         externalUrl: 'https://stage-ALB-446886403.us-east-1.elb.amazonaws.com'
     },
     {
         name: 'prod',
+        useExternal: true,
         url: 'http://prod.highroads.local',
-        externalUrl: 'https://prod-ALB-693380635.us-east-1.elb.amazonaws.com'
+        externalUrl: 'https://prod-%{tenant}.highroads.com/gateway'
     }
 ];
 
