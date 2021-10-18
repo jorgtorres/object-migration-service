@@ -32,7 +32,7 @@ class MigrationController {
             await targetCMApiService.updateUserAccess();
         } catch (err: any) {
             npmlog.error(NAMESPACE, err);
-            return res.status(500).send({
+            return res.status(err.httpStatusCode ?? 500).send({
                 error: err.message ?? err
             });
         }
@@ -50,13 +50,13 @@ class MigrationController {
                 try {
                     await jobService.patchMigrationJob(jobId, JobStateEnum.FAILED, JobStatusEnum.ERROR);
 
-                    res.status(500).send({
+                    res.status(err.httpStatusCode ?? 500).send({
                         ...migrationRequest,
                         jobObjectId: jobId,
                         error: err?.message ?? err
                     });
                 } catch (jobErr: any) {
-                    res.status(500).send({
+                    res.status(err.httpStatusCode ?? 500).send({
                         ...migrationRequest,
                         jobObjectId: jobId,
                         error: jobErr?.message ?? jobErr

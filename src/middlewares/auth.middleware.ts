@@ -1,13 +1,14 @@
+import AuthorizationError from '../errors/authorization.error';
+import AuthService from '../services/api/auth.api.service';
+import { createNamespace } from 'cls-hooked';
 import config from '../config/app.config';
+import { decodeBearerToken } from '../utils/token.util';
+import { errors } from '../errors/errors';
+import { hasRole } from '../utils/security.util';
+import MigrationRequest from '../dtos/migration.request.dto';
+import { NextFunction, Request, RequestHandler, Response } from 'express';
 import npmlog from 'npmlog';
 import { v4 as uuidv4 } from 'uuid';
-import { createNamespace } from 'cls-hooked';
-import { NextFunction, Request, RequestHandler, Response } from 'express';
-import AuthService from '../services/api/auth.api.service';
-import MigrationRequest from '../dtos/migration.request.dto';
-import { hasRole } from '../utils/security.util';
-import AuthorizationError from '../errors/authorization.error';
-import { decodeBearerToken } from '../utils/token.util';
 
 const NAMESPACE = 'Authorization middleware';
 
@@ -24,7 +25,7 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
         if (!authToken) {
             npmlog.error(NAMESPACE, `Auth token not found for request.`);
             npmlog.error(NAMESPACE, `Headers: ${JSON.stringify(req.headers)}`);
-            throw new AuthorizationError();
+            throw new AuthorizationError(errors.NOT_AUTHORIZED);
         }
 
         const decodedToken = decodeBearerToken(authToken);

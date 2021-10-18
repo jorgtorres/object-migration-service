@@ -1,7 +1,7 @@
 import AuthorizationToken from '../dtos/authorization.token.dto';
-import npmlog from 'npmlog';
 import { errors } from '../errors/errors';
-import { DomainError } from '../errors/domain.error';
+import NotFoundError from '../errors/not-found.error';
+import npmlog from 'npmlog';
 
 interface IToken {
     base64: string;
@@ -43,7 +43,7 @@ export const decodeBearerToken = (token: string): AuthorizationToken => {
         return JSON.parse(decodedToken);
     } catch (err) {
         npmlog.error(NAMESPACE, `Error parsing bearer token: ${token}`);
-        throw new DomainError(errors.TOKEN_ERROR);
+        throw new NotFoundError(errors.TOKEN_ERROR);
     }
 };
 

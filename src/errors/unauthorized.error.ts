@@ -1,5 +1,7 @@
-export default class UnauthorizedError extends Error {
-    constructor(message?: string) {
-        super(message);
+import BaseError from './base.error';
+
+export default class UnauthorizedError extends BaseError {
+    constructor(message: string) {
+        super(401, message);
     }
 }

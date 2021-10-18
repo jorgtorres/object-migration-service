@@ -1,8 +1,7 @@
-export default class AuthorizationError extends Error {
-    status: number;
+import BaseError from './base.error';
 
-    constructor() {
-        super('Not Authorized');
-        this.status = 403;
+export default class AuthorizationError extends BaseError {
+    constructor(message: string) {
+        super(403, message);
     }
 }
