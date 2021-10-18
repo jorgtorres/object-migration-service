@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { errors } from '../../errors/errors';
 import npmlog from 'npmlog';
 import NotFoundError from '../../errors/not-found.error';
 import { ObjectTypeEnum } from '../../types/object.types';
@@ -22,7 +23,7 @@ class SearchApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError());
+                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
                     } else {
                         resolve(response.data?.response?.docs[0] as T);
                     }
@@ -49,7 +50,7 @@ class SearchApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError());
+                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
                     } else {
                         resolve(response.data?.response?.docs[0] as T);
                     }

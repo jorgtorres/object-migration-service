@@ -1,5 +1,7 @@
-export default class AlreadyExistsError extends Error {
+import BaseError from './base.error';
+
+export default class AlreadyExistsError extends BaseError {
     constructor(message: string) {
-        super(message);
+        super(409, message);
     }
 }

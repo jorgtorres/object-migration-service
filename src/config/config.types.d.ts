@@ -1,6 +1,7 @@
 export interface IServer {
     port: string | Number;
     basePath: string;
+    serviceName: string;
 }
 
 export interface IConfig {

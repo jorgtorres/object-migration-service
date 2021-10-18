@@ -7,6 +7,9 @@ import MigrationRouter from './routers/migration.router';
 import swaggerUi from 'swagger-ui-express';
 import * as swaggerDocument from './config/swagger.json';
 import { configureLogger } from './config/log.config';
+import authorizationMiddleware from './middlewares/auth.middleware';
+import featureFlagMiddleware from './middlewares/featureflag.middleware';
+import { errorHandler } from './middlewares/error.middleware';
 
 configureLogger();
 
@@ -14,9 +17,12 @@ export const server = express();
 server.use(express.urlencoded({ extended: false }));
 server.use(express.json());
 server.use(tracingMiddleWare);
+server.use(authorizationMiddleware);
+server.use(featureFlagMiddleware);
 server.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 server.use(`/${config.server.basePath}`, HealthCheckRouter);
 server.use(`/${config.server.basePath}`, MigrationRouter);
 server.use(pageNotFoundMiddleWare);
+server.use(errorHandler);
 
 module.exports = server;
