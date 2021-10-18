@@ -1,4 +1,5 @@
 export enum CollectionTypeEnum {
+    USERS = 'users',
     PRODUCTS = 'products',
     NETWORK_DETAILS = 'networkDetails',
     RATING_AREAS = 'ratingAreas',

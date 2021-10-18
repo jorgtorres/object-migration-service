@@ -6,7 +6,8 @@ dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
 
 const server: IServer = {
     port: process.env.PORT || 8080,
-    basePath: process.env.BASE_PATH || 'object-migration'
+    basePath: process.env.BASE_PATH || 'object-migration',
+    serviceName: process.env.SERVICE_NAME_OVERRIDE || 'object-migration-service'
 };
 
 const config: IConfig = {

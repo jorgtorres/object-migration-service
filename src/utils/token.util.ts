@@ -1,9 +1,14 @@
 import AuthorizationToken from '../dtos/authorization.token.dto';
+import npmlog from 'npmlog';
+import { errors } from '../errors/errors';
+import { DomainError } from '../errors/domain.error';
 
 interface IToken {
     base64: string;
     object: AuthorizationToken;
 }
+
+const NAMESPACE = 'Token utils';
 
 /**
  * Decodes and replaces the token roles with admin role
@@ -26,6 +31,23 @@ export const buildToken = (originalToken: string): IToken => {
     };
 };
 
+/**
+ * Decodes the token information
+ * @param token original authorization token from the authorization header
+ * @returns Decoded Token
+ */
+export const decodeBearerToken = (token: string): AuthorizationToken => {
+    try {
+        const base64String = token.split(' ')[1];
+        const decodedToken = Buffer.from(base64String, 'base64').toString('utf-8');
+        return JSON.parse(decodedToken);
+    } catch (err) {
+        npmlog.error(NAMESPACE, `Error parsing bearer token: ${token}`);
+        throw new DomainError(errors.TOKEN_ERROR);
+    }
+};
+
 export default {
-    buildToken
+    buildToken,
+    decodeBearerToken
 };
