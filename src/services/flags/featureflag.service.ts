@@ -1,10 +1,11 @@
-import { getAuthValue } from '../middlewares/auth.middleware';
+import { getAuthValue } from '../../middlewares/auth.middleware';
 
 const LaunchDarkly = require('launchdarkly-node-server-sdk');
 
-class HRFeatureFlag {
+class HRFeatureFlagService {
     client: any;
     user: any;
+
     constructor() {
         const userData = getAuthValue('userData');
         this.client = LaunchDarkly.init(userData?.environment?.sdkKey);
@@ -29,4 +30,4 @@ class HRFeatureFlag {
     }
 }
 
-module.exports = new HRFeatureFlag();
+export default HRFeatureFlagService;
