@@ -22,7 +22,7 @@ export const apis = [
         name: 'test',
         useExternal: true,
         url: 'http://test.highroads.local',
-        externalUrl: 'https://test-ALB-1774954924.us-east-1.elb.amazonaws.com'
+        externalUrl: 'https://test-%{tenant}.highroads.com/gateway'
     },
     {
         name: 'sandbox',
@@ -34,7 +34,7 @@ export const apis = [
         name: 'stage',
         useExternal: true,
         url: 'http://stage.highroads.local',
-        externalUrl: 'https://stage-ALB-446886403.us-east-1.elb.amazonaws.com'
+        externalUrl: 'https://stage-%{tenant}.highroads.com/gateway'
     },
     {
         name: 'prod',
