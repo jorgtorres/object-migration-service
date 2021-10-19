@@ -4,25 +4,25 @@ const LaunchDarkly = require('launchdarkly-node-server-sdk');
 
 class HRFeatureFlagService {
     client: any;
-    user: any;
 
     constructor() {
         const userData = getAuthValue('userData');
         this.client = LaunchDarkly.init(userData?.environment?.sdkKey);
-        this.user = {
-            key: userData?.environment?.key,
-            custom: {
-                role: userData?.user?.roles ? userData?.user?.roles : [],
-                numRoles: userData?.user?.roles && userData?.user?.roles?.length
-            },
-            email: userData?.user?.username
-        };
     }
 
     public async useFlag(flag: string) {
         try {
+            const userData = getAuthValue('userData');
+            const user = {
+                key: userData?.environment?.key,
+                custom: {
+                    role: userData?.user?.roles ? userData?.user?.roles : [],
+                    numRoles: userData?.user?.roles && userData?.user?.roles?.length
+                },
+                email: userData?.user?.username
+            };
             await this.client.waitForInitialization();
-            const featureFlagValue = await this.client.variation(flag, this.user, false);
+            const featureFlagValue = await this.client.variation(flag, user, false);
             return featureFlagValue;
         } catch (err) {
             throw err;
@@ -30,4 +30,4 @@ class HRFeatureFlagService {
     }
 }
 
-export default HRFeatureFlagService;
+module.exports = new HRFeatureFlagService();
