@@ -7,9 +7,9 @@ const NAMESPACE = 'Feature flag middleware';
 
 const featureFlagMiddleware: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+        const HRFeatureFlagService = require('../services/flags/featureflag.service');
         const migrationRequest = req.body as MigrationRequest;
-        const HRFeatureFlag = require('../utils/HRFeatureFlag');
-        await hasFeatureFlag(migrationRequest, HRFeatureFlag);
+        await hasFeatureFlag(migrationRequest, HRFeatureFlagService);
         next();
     } catch (err: any) {
         npmlog.error(NAMESPACE, err);
