@@ -58,6 +58,9 @@ class CollectionProvider {
             case ObjectTypeEnum.RULE_DATA_FIELD:
                 return CollectionTypeEnum.RULE_DATA_FIELDS;
 
+            case ObjectTypeEnum.USER:
+                return CollectionTypeEnum.USERS;
+
             default:
                 return `${objectType}s`;
         }
