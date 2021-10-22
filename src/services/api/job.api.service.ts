@@ -29,9 +29,9 @@ class JobAPiService extends ApiBaseService {
                 .then((jobId: string) => {
                     resolve(jobId);
                 })
-                .catch((err: any) => {
+                .catch((err: Error) => {
                     npmlog.error(NAMESPACE, 'Failed to create job', err?.message || err);
-                    reject(err?.message ?? err);
+                    reject(err);
                 });
         });
     };
@@ -42,7 +42,7 @@ class JobAPiService extends ApiBaseService {
 
             CM.patchObjectByObjectTypeAndId(ObjectTypeEnum.JOB, jobId, { jobState, jobStatus })
                 .then(resolve)
-                .catch((err: any) => {
+                .catch((err: Error) => {
                     npmlog.error(NAMESPACE, `Failed to patch job ${jobId}`, err?.message || err);
                     reject(err);
                 });
@@ -80,7 +80,7 @@ class JobAPiService extends ApiBaseService {
                         reject(new NotFoundError('Job not found'));
                     }
                 })
-                .catch((err: any) => {
+                .catch((err: Error) => {
                     npmlog.error(NAMESPACE, 'Error searching job', err?.message || err);
                     reject(err);
                 });

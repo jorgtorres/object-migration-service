@@ -1,5 +1,6 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
+import HRError from '../../errors/hr-error.error';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
@@ -29,7 +30,7 @@ class MMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }

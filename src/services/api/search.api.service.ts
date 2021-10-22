@@ -7,6 +7,7 @@ import { ServiceTypeEnum } from '../../types/service.types';
 import { MethodTypeEnum } from '../../types/method.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
+import HRError from '../../errors/hr-error.error';
 
 const NAMESPACE = 'SEARCH api service';
 
@@ -31,7 +32,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -58,7 +59,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -83,7 +84,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -113,7 +114,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -136,7 +137,7 @@ class SearchApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }

@@ -2,6 +2,7 @@ import { RequestHandler } from 'express';
 import npmlog from 'npmlog';
 import MigrationRequest from '../dtos/migration.request.dto';
 import MigrationResponse from '../dtos/migration.response.dto';
+import MigrationError from '../errors/migration-error.error';
 import CMApiService from '../services/api/cm.api.service';
 import JobAPiService from '../services/api/job.api.service';
 import migrationFactoryService from '../services/migration.factory.service';
@@ -32,9 +33,7 @@ class MigrationController {
             await targetCMApiService.updateUserAccess();
         } catch (err: any) {
             npmlog.error(NAMESPACE, err);
-            return res.status(err.httpStatusCode ?? 500).send({
-                error: err.message ?? err
-            });
+            return next(err);
         }
 
         migrationFactoryService
@@ -50,17 +49,9 @@ class MigrationController {
                 try {
                     await jobService.patchMigrationJob(jobId, JobStateEnum.FAILED, JobStatusEnum.ERROR);
 
-                    res.status(err.httpStatusCode ?? 500).send({
-                        ...migrationRequest,
-                        jobObjectId: jobId,
-                        error: err?.message ?? err
-                    });
+                    return next(new MigrationError(migrationRequest, jobId, err?.message ?? err));
                 } catch (jobErr: any) {
-                    res.status(err.httpStatusCode ?? 500).send({
-                        ...migrationRequest,
-                        jobObjectId: jobId,
-                        error: jobErr?.message ?? jobErr
-                    });
+                    return next(new MigrationError(migrationRequest, jobId, jobErr?.message ?? jobErr));
                 }
             });
     };

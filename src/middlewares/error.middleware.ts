@@ -1,8 +1,14 @@
 import { NextFunction, Request, Response } from 'express';
 import BaseError from '../errors/base.error';
+import HRError from '../errors/hr-error.error';
+import MigrationError from '../errors/migration-error.error';
 
 export const errorHandler = (err: Error, req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof BaseError) {
+    if (err instanceof MigrationError) {
+        return res.status(err.statusCode).json({ err });
+    } else if (err instanceof HRError) {
+        return res.status(err.statusCode).json({ error: err });
+    } else if (err instanceof BaseError) {
         return res.status(err.statusCode).json({ error: err?.message ?? err });
     }
 
