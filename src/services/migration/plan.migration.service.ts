@@ -99,6 +99,7 @@ class PlanMigrationService implements IMigrationService {
                 }
                 npmlog.info(NAMESPACE, `Need to Patch Plan [${targetPlan.name}] with latest updates`);
                 await targetPPMApiService.patchPlan(targetPlan.objectId!, sourcePlan);
+                await targetCMApiService.unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetPlan.objectId!);
                 migrationResponse.successful.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
             } catch (err: any) {
                 if (err instanceof NotFoundError) {
