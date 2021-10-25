@@ -9,6 +9,7 @@ import { IObjectLockedStatus, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
+import { buildHRErrorMessage } from '../../utils/error.utils';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'CM api service';
@@ -48,7 +49,7 @@ class CMApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.status > 400) {
-                        reject(new NotFoundError(response?.data));
+                        reject(new NotFoundError(buildHRErrorMessage(response?.data)));
                     } else {
                         resolve(response.data as T);
                     }
@@ -165,7 +166,7 @@ class CMApiService extends ApiBaseService {
                             });
                             break;
                         default:
-                            reject(new NotFoundError(response.statusText));
+                            reject(new NotFoundError(buildHRErrorMessage(response?.data)));
                             break;
                     }
                 })

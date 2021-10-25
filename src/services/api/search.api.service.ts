@@ -8,6 +8,7 @@ import { MethodTypeEnum } from '../../types/method.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 import HRError from '../../errors/hr-error.error';
+import { buildHRErrorMessage } from '../../utils/error.utils';
 
 const NAMESPACE = 'SEARCH api service';
 
@@ -24,7 +25,7 @@ class SearchApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
+                        reject(new NotFoundError(buildHRErrorMessage(response?.data)));
                     } else {
                         resolve(response.data?.response?.docs[0] as T);
                     }
@@ -51,7 +52,7 @@ class SearchApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
+                        reject(new NotFoundError(buildHRErrorMessage(response?.data)));
                     } else {
                         resolve(response.data?.response?.docs[0] as T);
                     }

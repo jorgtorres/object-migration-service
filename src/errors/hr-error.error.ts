@@ -1,3 +1,4 @@
+import { buildHRErrorMessage } from '../utils/error.utils';
 import BaseError from './base.error';
 
 export default class HRError extends BaseError {
@@ -10,7 +11,7 @@ export default class HRError extends BaseError {
     data?: Array<any>;
 
     constructor(hrError: any) {
-        super(hrError?.httpStatusCode, [hrError?.errorMessage, ...(hrError.errorDetails || [])].join(', '));
+        super(hrError?.httpStatusCode, buildHRErrorMessage(hrError));
         this.httpStatus = hrError?.httpStatus;
         this.httpStatusCode = hrError?.httpStatusCode;
         this.errorCode = hrError?.errorCode;

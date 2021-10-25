@@ -61,11 +61,8 @@ class PlanMigrationService implements IMigrationService {
                                     if (sourcePlanMigrationResponse.successful.length) {
                                         sourcePlan.sourceObjectId = sourcePlanMigrationResponse.successful[0].objectId;
                                     } else {
-                                        npmlog.error(NAMESPACE, sourcePlanMigrationResponse?.error!, null);
-                                        migrationResponse.unsuccessful = [
-                                            ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: sourcePlanMigrationResponse.error } as MigrationResponseObject]
-                                        ];
                                         migrationResponse.error ? (migrationResponse.error += ' ' + sourcePlanMigrationResponse.error) : (migrationResponse.error = sourcePlanMigrationResponse.error);
+                                        migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(sourcePlanMigrationResponse.unsuccessful || [])];
                                     }
                                 })
                                 .catch((err: any) => {
@@ -161,17 +158,18 @@ class PlanMigrationService implements IMigrationService {
                                     };
                                     await productMigrationService
                                         .migrate(productMigrationRequest)
-                                        .then(async (migrationResponse: MigrationResponse) => {
-                                            if (migrationResponse.successful.length) {
+                                        .then(async (productMigrationResponse: MigrationResponse) => {
+                                            if (productMigrationResponse.successful.length) {
                                                 sourcePlan.associations = {
-                                                    linkedProducts: migrationResponse.successful.map((migrated) => ({ objectId: migrated.objectId }))
+                                                    linkedProducts: productMigrationResponse.successful.map((migrated) => ({ objectId: migrated.objectId }))
                                                 };
                                                 // Keep going with plan search
                                                 await migratePlan(sourcePlan);
                                             } else {
-                                                npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
-                                                migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
+                                                migrationResponse.error
+                                                    ? (migrationResponse.error += ' ' + productMigrationResponse.error)
+                                                    : (migrationResponse.error = productMigrationResponse.error);
+                                                migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(productMigrationResponse.unsuccessful || [])];
                                             }
                                         })
                                         .catch((err) => {
