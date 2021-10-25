@@ -2,6 +2,7 @@ import axios from 'axios';
 import { createWriteStream } from 'fs';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
+import HRError from '../../errors/hr-error.error';
 import NotFoundError from '../../errors/not-found.error';
 import { MethodTypeEnum } from '../../types/method.types';
 import { IObjectLockedStatus, ObjectTypeEnum } from '../../types/object.types';
@@ -47,7 +48,7 @@ class CMApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.status > 400) {
-                        reject(new NotFoundError(response.data?.errorDetails));
+                        reject(new NotFoundError(response?.data));
                     } else {
                         resolve(response.data as T);
                     }
@@ -55,7 +56,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err: any) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -80,7 +81,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -102,7 +103,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -122,7 +123,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -169,8 +170,12 @@ class CMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorMessage = `${err?.message} ${url}`;
-                    reject(new Error(errorMessage));
+                    const errorObject = err?.response?.data;
+                    if (errorObject) {
+                        reject(new HRError(errorObject));
+                    } else {
+                        reject(new Error(err?.message));
+                    }
                 });
         });
     }
@@ -196,7 +201,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -221,7 +226,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -246,7 +251,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -276,7 +281,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -306,7 +311,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -330,7 +335,7 @@ class CMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }

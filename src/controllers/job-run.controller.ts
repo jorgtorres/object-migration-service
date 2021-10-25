@@ -3,6 +3,7 @@ import npmlog from 'npmlog';
 import JobRunRequest from '../dtos/jobrun.request.dto';
 import MigrationRequest from '../dtos/migration.request.dto';
 import MigrationResponse from '../dtos/migration.response.dto';
+import MigrationError from '../errors/migration-error.error';
 import CMApiService from '../services/api/cm.api.service';
 import JobAPiService from '../services/api/job.api.service';
 import migrationFactoryService from '../services/migration.factory.service';
@@ -36,9 +37,7 @@ class JobRunController {
             await targetCMApiService.updateUserAccess();
         } catch (err: any) {
             npmlog.error(NAMESPACE, err);
-            return res.status(500).send({
-                error: err.message ?? err
-            });
+            return next(err);
         }
 
         migrationFactoryService
@@ -54,17 +53,9 @@ class JobRunController {
                 try {
                     await jobService.patchMigrationJob(jobObject.objectId!, JobStateEnum.FAILED, JobStatusEnum.ERROR);
 
-                    res.status(500).send({
-                        ...migrationRequest,
-                        jobObjectId: jobObject.objectId,
-                        error: err?.message || err
-                    });
+                    return next(new MigrationError(migrationRequest, jobObject.objectId ? jobObject.objectId : '', err?.message || err));
                 } catch (err: any) {
-                    res.status(500).send({
-                        ...migrationRequest,
-                        jobObjectId: jobObject.objectId,
-                        error: err?.message || err
-                    });
+                    return next(new MigrationError(migrationRequest, jobObject.objectId ? jobObject.objectId : '', err?.message || err));
                 }
             });
     };

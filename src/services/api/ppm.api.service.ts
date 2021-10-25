@@ -1,6 +1,7 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
+import HRError from '../../errors/hr-error.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
 import { MethodTypeEnum } from '../../types/method.types';
 import { IPlan, IProduct } from '../../types/object.types';
@@ -32,7 +33,7 @@ class PPMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -61,7 +62,7 @@ class PPMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -84,7 +85,7 @@ class PPMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }
@@ -107,7 +108,7 @@ class PPMApiService extends ApiBaseService {
                 .catch((err) => {
                     const errorObject = err?.response?.data;
                     if (errorObject) {
-                        reject(errorObject);
+                        reject(new HRError(errorObject));
                     } else {
                         reject(new Error(err?.message));
                     }

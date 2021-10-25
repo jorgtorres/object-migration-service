@@ -20,7 +20,8 @@ export enum ObjectTypeEnum {
     FINDREPLACE_RULE = 'findReplaceRule',
     BOOLEAN_EXPRESSION = 'booleanExpression',
     DATAFIELD = 'dataField',
-    JOB = 'job'
+    JOB = 'job',
+    USER = 'user'
 }
 
 interface IObjectBase {

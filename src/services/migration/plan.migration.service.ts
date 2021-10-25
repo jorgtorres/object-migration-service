@@ -65,28 +65,24 @@ class PlanMigrationService implements IMigrationService {
                                         migrationResponse.unsuccessful = [
                                             ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: sourcePlanMigrationResponse.error } as MigrationResponseObject]
                                         ];
-                                        const message = err?.message || JSON.stringify(err);
-                                        migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                                        migrationResponse.error ? (migrationResponse.error += ' ' + sourcePlanMigrationResponse.error) : (migrationResponse.error = sourcePlanMigrationResponse.error);
                                     }
                                 })
                                 .catch((err: any) => {
                                     npmlog.error(NAMESPACE, err?.message, err);
                                     migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
-                                    const message = err?.message || JSON.stringify(err);
-                                    migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                                    migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                                 });
                         } else {
                             npmlog.error(NAMESPACE, err?.message, err);
                             migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
-                            const message = err?.message || JSON.stringify(err);
-                            migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                            migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                         }
                     });
             } catch (err: any) {
                 npmlog.error(NAMESPACE, err?.message, err);
                 migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
-                const message = err?.message || JSON.stringify(err);
-                migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
             }
         };
 
@@ -103,6 +99,7 @@ class PlanMigrationService implements IMigrationService {
                 }
                 npmlog.info(NAMESPACE, `Need to Patch Plan [${targetPlan.name}] with latest updates`);
                 await targetPPMApiService.patchPlan(targetPlan.objectId!, sourcePlan);
+                await targetCMApiService.unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetPlan.objectId!);
                 migrationResponse.successful.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
             } catch (err: any) {
                 if (err instanceof NotFoundError) {
@@ -118,14 +115,12 @@ class PlanMigrationService implements IMigrationService {
                     } catch (err: any) {
                         npmlog.error(NAMESPACE, err?.message, err);
                         migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
-                        const message = err?.message || JSON.stringify(err);
-                        migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                        migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                     }
                 } else {
                     npmlog.error(NAMESPACE, err?.message, err);
                     migrationResponse.unsuccessful = [...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]];
-                    const message = err?.message || JSON.stringify(err);
-                    migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                    migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                 }
             }
         };
@@ -176,21 +171,18 @@ class PlanMigrationService implements IMigrationService {
                                             } else {
                                                 npmlog.error(NAMESPACE, err?.message, err);
                                                 migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
-                                                const message = err?.message || JSON.stringify(err);
-                                                migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                                                migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                                             }
                                         })
                                         .catch((err) => {
                                             npmlog.error(NAMESPACE, err?.message, err);
                                             migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
-                                            const message = err?.message || JSON.stringify(err);
-                                            migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                                            migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
                                     migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
-                                    const message = err?.message || JSON.stringify(err);
-                                    migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                                    migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                                 }
                             });
                     } else {
@@ -199,8 +191,7 @@ class PlanMigrationService implements IMigrationService {
                 } catch (err: any) {
                     npmlog.error(NAMESPACE, err?.message, err);
                     migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
-                    const message = err?.message || JSON.stringify(err);
-                    migrationResponse.error ? (migrationResponse.error += ' ' + message) : (migrationResponse.error = message);
+                    migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
                 }
             })
         );

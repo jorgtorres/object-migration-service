@@ -37,7 +37,7 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
         const tenant = domain.substring(0, domain.indexOf('.'));
 
         const AUTH = new AuthService().withProfile(req.headers.authorization as string);
-        const userData = await AUTH.loadUserRolesAndPermissions();
+        const userData = await AUTH.loadUserData();
 
         hasRole(migrationRequest, userData);
 
