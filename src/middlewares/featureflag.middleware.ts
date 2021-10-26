@@ -1,15 +1,30 @@
-import { hasFeatureFlag } from '../utils/security.util';
+import { getTargetEnvironmentFeatureFlag } from '../utils/security.util';
 import MigrationRequest from '../dtos/migration.request.dto';
 import npmlog from 'npmlog';
 import { NextFunction, Request, RequestHandler, Response } from 'express';
+import { errors } from '../errors/errors';
+import UnauthorizedTargetError from '../errors/unauthorizedtarget.error';
+import IHRFeatureFlagService from '../dtos/featureflag.service.dto';
 
 const NAMESPACE = 'Feature flag middleware';
 
 const featureFlagMiddleware: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-        const HRFeatureFlagService = await require('../services/flags/featureflag.service');
         const migrationRequest = req.body as MigrationRequest;
-        await hasFeatureFlag(migrationRequest, HRFeatureFlagService);
+        const targetEnvironmentFeatureFlag = await getTargetEnvironmentFeatureFlag(migrationRequest);
+
+        const HRFeatureFlagService: IHRFeatureFlagService = await require('../services/flags/featureflag.service');
+
+        if (!targetEnvironmentFeatureFlag) {
+            throw new Error(errors.UNRECOGNIZED_ERROR);
+        }
+
+        const allowedTargets = (await HRFeatureFlagService.useFlag(targetEnvironmentFeatureFlag)) || '[]';
+        const allowedTargetsJSON = JSON.parse(allowedTargets);
+
+        const targetFound = allowedTargetsJSON.find((target: string) => target === migrationRequest.targetEnvironment);
+
+        if (!targetFound) throw new UnauthorizedTargetError(allowedTargets);
         next();
     } catch (err: any) {
         npmlog.error(NAMESPACE, err);

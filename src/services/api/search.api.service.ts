@@ -25,7 +25,7 @@ class SearchApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(buildHRErrorMessage(response?.data)));
+                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
                     } else {
                         resolve(response.data?.response?.docs[0] as T);
                     }
@@ -52,7 +52,7 @@ class SearchApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(buildHRErrorMessage(response?.data)));
+                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
                     } else {
                         resolve(response.data?.response?.docs[0] as T);
                     }
