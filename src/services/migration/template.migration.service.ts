@@ -1,6 +1,6 @@
 import npmlog from 'npmlog';
 import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
-import { MigrationResponseObject, TemplateMigrationResponse } from '../../dtos/migration.response.dto';
+import { MigrationResponseObject, TemplateMigrationResponse, TemplateMigrationResponseObject } from '../../dtos/migration.response.dto';
 import NotFoundError from '../../errors/not-found.error';
 import { IObjectContent, ITemplate, ObjectTypeEnum } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
@@ -29,34 +29,7 @@ class TemplateMigrationService implements IMigrationService {
             sourceEnvironment: migrationRequest.sourceEnvironment,
             targetEnvironment: migrationRequest.targetEnvironment,
             tenant: migrationRequest.tenant,
-            successful: [],
-            errors: 0,
-            error: '',
-            ruleCount: 0,
-            ruleCacheHit: 0,
-            ruleDFNoRules: 0,
-            dataFields: 0,
-            showRuleCount: 0,
-            expressionCount: 0,
-            expressionCacheHit: 0,
-            showRuleNoExp: 0,
-            matchingRules: 0,
-            createdRules: 0,
-            patchedRules: 0,
-            matchingExpressions: 0,
-            createdExpressions: 0,
-            patchedExpressions: 0,
-            matchedDFRule: 0,
-            addedDFRule: 0,
-            remAssoDF: 0,
-            newrlList: [],
-            frpatRulelist: [],
-            patsrRuleList: [],
-            dfsrRulelist: [],
-            remAssoDFlist: [],
-            dffrRulelist: [],
-            newExplist: [],
-            patExplist: []
+            successful: []
         };
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
@@ -84,18 +57,18 @@ class TemplateMigrationService implements IMigrationService {
         let matchedDFRule = 0;
         let addedDFRule = 0;
         let remAssoDF = 0;
-        const newrlList: any = [];
-        const frpatRulelist: any = [];
-        const patsrRuleList: any = [];
-        const dfsrRulelist: any = [];
-        const remAssoDFlist: any = [];
-        const dffrRulelist: any = [];
-        const newExplist: any = [];
-        const patExplist: any = [];
+        let newrlList: string[] = [];
+        let frpatRulelist: string[] = [];
+        let patsrRuleList: string[] = [];
+        let dfsrRulelist: string[] = [];
+        let remAssoDFlist: string[] = [];
+        let dffrRulelist: string[] = [];
+        let newExplist: string[] = [];
+        let patExplist: string[] = [];
 
-        const expCache: any = {};
-        const ruleCache: any = {};
-        const dfCache: any = {};
+        let expCache: any = {};
+        let ruleCache: any = {};
+        let dfCache: any = {};
 
         const fs = require('fs');
 
@@ -109,7 +82,7 @@ class TemplateMigrationService implements IMigrationService {
                     const create: any = {};
                     create.expression = sourceExpression.expression;
                     await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.BOOLEAN_EXPRESSION, targetExpression.objectId, create).catch((err) => {
-                        migrationResponse.errors! += 1;
+                        errors += 1;
                     });
                     patchedExpressions += 1;
                     patExplist.push(sourceExpression.name);
@@ -210,7 +183,7 @@ class TemplateMigrationService implements IMigrationService {
                                                                                         npmlog.error(NAMESPACE, err.message, err);
                                                                                     });
                                                                                 remAssoDF += 1;
-                                                                                remAssoDFlist.append(targetDataField.name);
+                                                                                remAssoDFlist.push(targetDataField.name);
                                                                             }
                                                                         })
                                                                         .catch(async (err: Error) => {
@@ -596,6 +569,73 @@ class TemplateMigrationService implements IMigrationService {
             }
         };
 
+        const createTemplateMigrationResponseObject = (objectId: string, objectName?: string, cause?: string): TemplateMigrationResponseObject => {
+            return {
+                objectId,
+                objectName,
+                cause,
+                errors,
+                ruleCount,
+                ruleCacheHit,
+                ruleDFNoRules,
+                dataFields,
+                showRuleCount,
+                expressionCount,
+                expressionCacheHit,
+                showRuleNoExp,
+                matchingRules,
+                createdRules,
+                patchedRules,
+                matchingExpressions,
+                createdExpressions,
+                patchedExpressions,
+                matchedDFRule,
+                addedDFRule,
+                remAssoDF,
+                newrlList,
+                frpatRulelist,
+                patsrRuleList,
+                dfsrRulelist,
+                dffrRulelist,
+                newExplist,
+                patExplist,
+                remAssoDFlist
+            };
+        };
+
+        const resetMetrics = (): void => {
+            errors = 0;
+            ruleCount = 0;
+            ruleCacheHit = 0;
+            ruleDFNoRules = 0;
+            dataFields = 0;
+            showRuleCount = 0;
+            expressionCount = 0;
+            expressionCacheHit = 0;
+            showRuleNoExp = 0;
+            matchingRules = 0;
+            createdRules = 0;
+            patchedRules = 0;
+            matchingExpressions = 0;
+            createdExpressions = 0;
+            patchedExpressions = 0;
+            matchedDFRule = 0;
+            addedDFRule = 0;
+            remAssoDF = 0;
+            newrlList = [];
+            frpatRulelist = [];
+            patsrRuleList = [];
+            dfsrRulelist = [];
+            remAssoDFlist = [];
+            dffrRulelist = [];
+            newExplist = [];
+            patExplist = [];
+
+            expCache = {};
+            ruleCache = {};
+            dfCache = {};
+        };
+
         migrationResponse.startTime = new Date().toISOString();
 
         await Promise.all<any>(
@@ -809,20 +849,8 @@ class TemplateMigrationService implements IMigrationService {
                             return limit(() => getRulesForDatafield(dataField));
                         });
                         rulesFordataFieldPromises && rulesFordataFieldPromises.length && (await Promise.all<any>(rulesFordataFieldPromises));
-                        /*for (const datafield of srcDataWithDatafields?.dataFields) {
-                            await getRulesForDatafield(datafield);
-                        }*/
 
-                        /*let ruleCachePromises = Object.keys(ruleCache)?.map((ruleName: string) => {
-                            return limit(() => findOrCreateRules(ruleName));
-                        });
-                        ruleCachePromises && ruleCachePromises.length && (await Promise.all<any>(ruleCachePromises));*/
                         await findOrCreateRules();
-
-                        /*let dfCachePromises = Object.keys(dfCache)?.map((dfName: string) => {
-                            return limit(() => connectDFandRules(dfName));
-                        });
-                        dfCachePromises && dfCachePromises.length && (await Promise.all<any>(dfCachePromises));*/
                         await connectDFandRules();
 
                         npmlog.info(NAMESPACE, '############ Template ##############');
@@ -865,39 +893,12 @@ class TemplateMigrationService implements IMigrationService {
                         npmlog.info(NAMESPACE, '\n');
                     }
 
-                    migrationResponse.successful.push({ objectId: descData.objectId!, objectName: descData.name });
-                    migrationResponse.errors += errors;
-                    migrationResponse.ruleCount += ruleCount;
-                    migrationResponse.ruleCacheHit += ruleCacheHit;
-                    migrationResponse.ruleDFNoRules += ruleDFNoRules;
-                    migrationResponse.dataFields += dataFields;
-                    migrationResponse.showRuleCount += showRuleCount;
-                    migrationResponse.expressionCount += expressionCount;
-                    migrationResponse.expressionCacheHit += expressionCacheHit;
-                    migrationResponse.showRuleNoExp += showRuleNoExp;
-                    migrationResponse.matchingRules += matchingRules;
-                    migrationResponse.createdRules += createdRules;
-                    migrationResponse.patchedRules += patchedRules;
-                    migrationResponse.matchingExpressions += matchingExpressions;
-                    migrationResponse.createdExpressions += createdExpressions;
-                    migrationResponse.patchedExpressions += patchedExpressions;
-                    migrationResponse.matchedDFRule += matchedDFRule;
-                    migrationResponse.addedDFRule += addedDFRule;
-                    migrationResponse.remAssoDF += remAssoDF;
-                    migrationResponse.newrlList.push(...newrlList);
-                    migrationResponse.frpatRulelist.push(...frpatRulelist);
-                    migrationResponse.patsrRuleList.push(...patsrRuleList);
-                    migrationResponse.dfsrRulelist.push(...dfsrRulelist);
-                    migrationResponse.dffrRulelist.push(...dffrRulelist);
-                    migrationResponse.newExplist.push(...newExplist);
-                    migrationResponse.patExplist.push(...patExplist);
-                    migrationResponse.remAssoDFlist.push(...remAssoDFlist);
+                    migrationResponse.successful = [...(migrationResponse.successful || []), ...[createTemplateMigrationResponseObject(descData.objectId!, descData.name)]];
                 } catch (err: any) {
-                    errors += 1;
                     npmlog.error(NAMESPACE, err.message, err);
-                    migrationResponse.errors += errors;
+                    errors += 1;
                     migrationResponse.error ? (migrationResponse.error += ' ' + err.message) : (migrationResponse.error = err.message);
-                    migrationResponse.unsuccessful = [...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                    migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...[createTemplateMigrationResponseObject(objectId, targetName, err.message)]];
                 } finally {
                     if (fs.existsSync(name)) {
                         fs.unlinkSync(name);
