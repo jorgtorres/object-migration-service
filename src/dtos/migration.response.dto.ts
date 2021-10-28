@@ -23,10 +23,11 @@ export default interface MigrationResponse {
     jobObjectId?: string;
 }
 
-export interface TemplateMigrationResponse extends MigrationResponse {
+export interface TemplateMigrationResponseObject extends MigrationResponseObject {
     startTime: string;
     stopTime: string;
     errors: number;
+    error?: string[];
     ruleCount: number;
     ruleCacheHit: number;
     ruleDFNoRules: number;

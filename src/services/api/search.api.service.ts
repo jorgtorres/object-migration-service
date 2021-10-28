@@ -8,6 +8,7 @@ import { MethodTypeEnum } from '../../types/method.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 import HRError from '../../errors/hr-error.error';
+import { buildHRErrorMessage } from '../../utils/error.utils';
 
 const NAMESPACE = 'SEARCH api service';
 

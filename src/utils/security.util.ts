@@ -5,7 +5,6 @@ import { ObjectTypeEnum } from '../types/object.types';
 import { PermissionTypeEnum } from '../types/permission.types';
 import { RoleTypeEnum } from '../types/role.types';
 import { FeatureFlagEnum } from '../types/featureflag.types';
-import UnauthorizedTargetError from '../errors/unauthorizedtarget.error';
 
 /**
  * Checks roles and permissions for object migration
@@ -53,29 +52,16 @@ export const hasRole = (migrationRequest: MigrationRequest, userData: any) => {
  * @param migrationRequest original migration request
  * @param HRFeatureFlag LaunchDarkly client
  */
-export const hasFeatureFlag = async (migrationRequest: MigrationRequest, HRFeatureFlag: any) => {
-    try {
-        let requiredFeatureFlag: string = '';
-        switch (migrationRequest.objectType) {
-            case ObjectTypeEnum.PLAN:
-                requiredFeatureFlag = FeatureFlagEnum.SS_Migration_PlanTargets;
-                break;
-            case ObjectTypeEnum.TEMPLATE:
-                requiredFeatureFlag = FeatureFlagEnum.SS_Migration_TemplateTargets;
-                break;
-        }
-
-        if (!requiredFeatureFlag) {
-            throw new Error(errors.UNRECOGNIZED_ERROR);
-        }
-
-        const allowedTargets = (await HRFeatureFlag.useFlag(requiredFeatureFlag)) || '[]';
-        const allowedTargetsJSON = JSON.parse(allowedTargets);
-
-        const targetFound = allowedTargetsJSON.find((target: string) => target === migrationRequest.targetEnvironment);
-
-        if (!targetFound) throw new UnauthorizedTargetError(allowedTargets);
-    } catch (err: any) {
-        throw err;
+export const getTargetEnvironmentFeatureFlag = (migrationRequest: MigrationRequest): string => {
+    let targetFeatureFlag: string = '';
+    switch (migrationRequest.objectType) {
+        case ObjectTypeEnum.PLAN:
+            targetFeatureFlag = FeatureFlagEnum.SS_Migration_PlanTargets;
+            break;
+        case ObjectTypeEnum.TEMPLATE:
+            targetFeatureFlag = FeatureFlagEnum.SS_Migration_TemplateTargets;
+            break;
     }
+
+    return targetFeatureFlag;
 };

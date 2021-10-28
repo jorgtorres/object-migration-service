@@ -5,7 +5,7 @@ import MigrationError from '../errors/migration-error.error';
 
 export const errorHandler = (err: Error, req: Request, res: Response, next: NextFunction) => {
     if (err instanceof MigrationError) {
-        return res.status(err.statusCode || 500).json({ err });
+        return res.status(err.statusCode || 500).json({ error: err });
     } else if (err instanceof HRError) {
         return res.status(err.statusCode || 500).json({ error: err });
     } else if (err instanceof BaseError) {
