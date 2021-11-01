@@ -61,7 +61,6 @@ class PlanMigrationService implements IMigrationService {
                                     if (sourcePlanMigrationResponse.successful.length) {
                                         sourcePlan.sourceObjectId = sourcePlanMigrationResponse.successful[0].objectId;
                                     } else {
-                                        migrationResponse.error ? (migrationResponse.error += ' ' + sourcePlanMigrationResponse.error) : (migrationResponse.error = sourcePlanMigrationResponse.error);
                                         migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(sourcePlanMigrationResponse.unsuccessful || [])];
                                     }
                                 })
@@ -176,9 +175,6 @@ class PlanMigrationService implements IMigrationService {
                                                 // Keep going with plan search
                                                 await migratePlan(sourcePlan);
                                             } else {
-                                                migrationResponse.error
-                                                    ? (migrationResponse.error += ' ' + productMigrationResponse.error)
-                                                    : (migrationResponse.error = productMigrationResponse.error);
                                                 migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(productMigrationResponse.unsuccessful || [])];
                                             }
                                         })

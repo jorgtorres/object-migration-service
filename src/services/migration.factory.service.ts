@@ -5,7 +5,7 @@ import packageMigrationService from './migration/package.migration.service';
 import productMigrationService from './migration/product.migration.service';
 import ratingAreaMigrationService from './migration/rating.area.migration.service';
 import rxOptionMigrationService from './migration/rx.option.migration.service';
-import planMigrationService from './migration/plan.migration.service';
+import planMigrationService from './migration/plan.migrationv2.service';
 import templateMigrationService from './migration/template.migration.service';
 import unkownTypeMigrationService from './migration/unkown.type.migration.service';
 

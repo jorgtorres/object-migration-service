@@ -1,0 +1,171 @@
+import npmlog from 'npmlog';
+import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
+import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
+import HRError from '../../errors/hr-error.error';
+import NotFoundError from '../../errors/not-found.error';
+import { IPlan, IProduct, ObjectTypeEnum } from '../../types/object.types';
+import CMApiService from '../api/cm.api.service';
+import PPMApiService from '../api/ppm.api.service';
+import SearchApiService from '../api/search.api.service';
+import IMigrationService from './migration.service';
+import productMigrationService from './product.migration.service';
+
+/**
+Plan migration
+The package plans migration receives the source package plans objectId and returns the migrated package plans objectId or throws an Exception
+For further Technical Design refer to the following link: 
+https://highroads.atlassian.net/wiki/spaces/ENGINEERIN/pages/1959100533/Technical+Design+-+Node+Migration+Part+1
+*/
+
+const NAMESPACE = 'Plan migration service';
+
+class PlanMigrationService implements IMigrationService {
+    public migrate = async (migrationRequest: MigrationRequest): Promise<MigrationResponse> => {
+        npmlog.info(NAMESPACE, `Called with ${JSON.stringify(migrationRequest)}`);
+
+        let migrationResponse: MigrationResponse = {
+            objectType: migrationRequest.objectType,
+            sourceEnvironment: migrationRequest.sourceEnvironment,
+            targetEnvironment: migrationRequest.targetEnvironment,
+            tenant: migrationRequest.tenant,
+            successful: []
+        };
+
+        const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
+        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const sourceSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+
+        const fix_product_id_association = (plan: IPlan) => {
+            const productName = plan.linkedProducts[0].name;
+            delete plan?.associations;
+            plan.linkedProducts = [{ name: productName, objectType: ObjectTypeEnum.PRODUCT }];
+        };
+
+        await Promise.all<any>(
+            migrationRequest.objects.map(async ({ objectId, targetName }) => {
+                const sourcePlan: IPlan = await sourceCMApiService.getByObjectTypeAndId<IPlan>(migrationRequest.objectType, objectId, 2);
+                try {
+                    delete sourcePlan.sourceObjectId;
+                    sourcePlan.name = targetName ? targetName : sourcePlan.name;
+
+                    fix_product_id_association(sourcePlan);
+
+                    const targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
+
+                    migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
+                } catch (err: any) {
+                    if (err instanceof HRError) {
+                        if (err.httpStatusCode && [409, 500].includes(err.httpStatusCode)) {
+                            const query = {
+                                $query: {
+                                    name: targetName
+                                }
+                            };
+                            await targetSearchApiService
+                                .getObjectsByObjectTypeAndIdAdvanced<IPlan[]>(ObjectTypeEnum.PLAN, query)
+                                .then(async (plans: IPlan[]) => {
+                                    if (plans?.length > 0) {
+                                        const plan = plans[0];
+                                        npmlog.info(NAMESPACE, `Need to Patch Plan [${plan.name}] with latest updates`);
+                                        await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
+                                        await targetPPMApiService.patchPlan(plan.objectId!, sourcePlan);
+                                        await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
+                                        migrationResponse.successful.push({ objectId: plan.objectId!, objectName: sourcePlan.name });
+                                    }
+                                })
+                                .catch((err: Error) => {
+                                    console.log(err);
+                                });
+                        } else if (err.httpStatusCode && ![200, 201].includes(err.httpStatusCode)) {
+                            if (err.errorDetails.length && err.errorDetails[0] === 'product does not exists') {
+                                npmlog.info(NAMESPACE, 'Associated Product is missing in destination system. So, creating product first');
+                                try {
+                                    const prod_name = sourcePlan.linkedProducts[0].name;
+                                    const query = {
+                                        $query: {
+                                            name: prod_name
+                                        }
+                                    };
+                                    const search_obj = await sourceSearchApiService.getObjectsByObjectTypeAndIdAdvanced<IPlan[]>(ObjectTypeEnum.PRODUCT, query);
+                                    const prod_id = search_obj[0]['objectId'];
+                                    await sourceCMApiService
+                                        .getByObjectTypeAndId<IProduct>(ObjectTypeEnum.PRODUCT, prod_id!, 2)
+                                        .then(async (prod_json: IProduct) => {
+                                            const productMigrationRequest: MigrationRequest = {
+                                                ...migrationRequest,
+                                                objectType: ObjectTypeEnum.PRODUCT,
+                                                objects: [{ objectId: prod_json.objectId!, targetName: prod_json.name }]
+                                            };
+                                            await productMigrationService
+                                                .migrate(productMigrationRequest)
+                                                .then(async (productMigrationResponse: MigrationResponse) => {
+                                                    if (productMigrationResponse.successful.length) {
+                                                        const planMigrationRequest: MigrationRequest = {
+                                                            ...migrationRequest,
+                                                            objects: [{ objectId: objectId!, targetName: targetName }]
+                                                        };
+                                                        await new PlanMigrationService()
+                                                            .migrate(planMigrationRequest)
+                                                            .then(async (planMigrationResponse: MigrationResponse) => {
+                                                                if (planMigrationResponse.successful.length) {
+                                                                    migrationResponse.successful.push({
+                                                                        objectId: planMigrationResponse.successful[0].objectId,
+                                                                        objectName: planMigrationResponse.successful[0].objectName
+                                                                    });
+                                                                } else {
+                                                                    migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(planMigrationResponse.unsuccessful || [])];
+                                                                }
+                                                            })
+                                                            .catch((err: any) => {
+                                                                npmlog.error(NAMESPACE, err?.message, err);
+                                                                migrationResponse.unsuccessful = [
+                                                                    ...(migrationResponse.unsuccessful || []),
+                                                                    ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
+                                                                ];
+                                                            });
+                                                    } else {
+                                                        migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(productMigrationResponse.unsuccessful || [])];
+                                                    }
+                                                })
+                                                .catch((err) => {
+                                                    npmlog.error(NAMESPACE, err?.message, err);
+                                                    migrationResponse.unsuccessful = [
+                                                        ...(migrationResponse.unsuccessful || []),
+                                                        ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]
+                                                    ];
+                                                });
+                                        })
+                                        .catch(async (err: Error) => {
+                                            if (err instanceof NotFoundError) {
+                                            }
+                                        });
+                                } catch (err: any) {
+                                    npmlog.error(NAMESPACE, 'Associated Product is not found in source system');
+                                }
+                            }
+                        } else {
+                        }
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                    }
+                }
+            })
+        );
+
+        if (migrationResponse.unsuccessful) {
+            migrationResponse.resubmit = {
+                ...migrationRequest,
+                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
+                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
+                })
+            };
+        }
+
+        return Promise.resolve(migrationResponse);
+    };
+}
+
+export default new PlanMigrationService();
