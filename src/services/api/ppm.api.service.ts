@@ -4,9 +4,10 @@ import AlreadyExistsError from '../../errors/already-exists.error';
 import HRError from '../../errors/hr-error.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
 import { MethodTypeEnum } from '../../types/method.types';
-import { IPlan, IProduct } from '../../types/object.types';
+import { IPlan, IProduct, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
+import apiCollectionProvider from '../../utils/api.collection.provider';
 import ApiBaseService from './api.base.service';
 
 const NAMESPACE = 'PPM api service';
@@ -23,11 +24,11 @@ class PPMApiService extends ApiBaseService {
                 })
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status);
-                    switch (response.status) {
-                        case 200:
-                            resolve(response.data as string);
-                        case 409:
-                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                    if (response.status > 400) {
+                        const errorObject = response?.data;
+                        reject(new HRError(errorObject));
+                    } else {
+                        resolve(response.data as string);
                     }
                 })
                 .catch((err) => {
@@ -104,6 +105,26 @@ class PPMApiService extends ApiBaseService {
                 .then((response) => {
                     npmlog.info(NAMESPACE, 'response', response.status);
                     resolve(response.data as string);
+                })
+                .catch((err) => {
+                    const errorObject = err?.response?.data;
+                    if (errorObject) {
+                        reject(new HRError(errorObject));
+                    } else {
+                        reject(new Error(err?.message));
+                    }
+                });
+        });
+    }
+
+    public unlockObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/unlock/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            npmlog.info(NAMESPACE, url);
+            axios
+                .post(url, {}, { headers: { Authorization: this.authToken } })
+                .then((response) => {
+                    resolve();
                 })
                 .catch((err) => {
                     const errorObject = err?.response?.data;

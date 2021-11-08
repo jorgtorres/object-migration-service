@@ -1,7 +1,9 @@
 import BaseError from './base.error';
 
 export default class UnauthorizedTargetError extends BaseError {
-    constructor(message: string) {
-        super(401, message);
+    allowedEnvironments: string[];
+    constructor(allowedEnvironments: string[]) {
+        super(401, '');
+        this.allowedEnvironments = allowedEnvironments;
     }
 }

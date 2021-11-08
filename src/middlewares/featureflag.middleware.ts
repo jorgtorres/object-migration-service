@@ -24,7 +24,7 @@ const featureFlagMiddleware: RequestHandler = async (req: Request, res: Response
 
         const targetFound = allowedTargetsJSON.find((target: string) => target === migrationRequest.targetEnvironment);
 
-        if (!targetFound) throw new UnauthorizedTargetError(allowedTargets);
+        if (!targetFound) throw new UnauthorizedTargetError(allowedTargetsJSON);
         next();
     } catch (err: any) {
         npmlog.error(NAMESPACE, err);
