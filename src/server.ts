@@ -1,5 +1,6 @@
 import express from 'express';
 import config from './config/app.config';
+import cors from 'cors';
 import pageNotFoundMiddleWare from './middlewares/404.middleware';
 import tracingMiddleWare from './middlewares/tracing.middleware';
 import HealthCheckRouter from './routers/health-check.router';
@@ -14,8 +15,14 @@ import { errorHandler } from './middlewares/error.middleware';
 configureLogger();
 
 export const server = express();
+const corsSettings = {
+    origin: '*',
+    optionsSuccessStatus: 200,
+    exposedHeaders: ['Content-Disposition']
+};
 server.use(express.urlencoded({ extended: false }));
 server.use(express.json());
+server.use(cors(corsSettings));
 server.use(tracingMiddleWare);
 server.use(authorizationMiddleware);
 server.use(featureFlagMiddleware);
