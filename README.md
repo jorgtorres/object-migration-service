@@ -11,7 +11,7 @@ LOG_LEVEL=info
 ### Health check URL
 
 ```
-/BASE_PATH/health-check
+/BASE_PATH/health
 ```
 
 ### Documentation
