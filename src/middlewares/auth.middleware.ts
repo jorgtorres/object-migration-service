@@ -17,6 +17,11 @@ const context = createNamespace(`${config.server.serviceName}:${uuidv4()}`);
 const authorizationMiddleware: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     context.bindEmitter(req);
     context.bindEmitter(res);
+
+    if(config.unsecuredUrls.find(u => u === req.url)) {
+        next();
+        return;
+    }
     try {
         const migrationRequest = req.body as MigrationRequest;
 

@@ -21,9 +21,9 @@
     "consumes": ["application/json"],
     "produces": ["application/json"],
     "paths": {
-        "/health-check": {
+        "/health": {
             "get": {
-                "tags": ["Health-check"],
+                "tags": ["Health"],
                 "summary": "Health check",
                 "responses": {
                     "200": {

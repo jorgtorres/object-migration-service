@@ -9,4 +9,5 @@ export interface IConfig {
     server: IServer;
     loglevel?: string;
     awsregion: string;
+    unsecuredUrls: string[];
 }

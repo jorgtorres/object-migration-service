@@ -1,6 +1,7 @@
 import { getTargetEnvironmentFeatureFlag } from '../utils/security.util';
 import MigrationRequest from '../dtos/migration.request.dto';
 import npmlog from 'npmlog';
+import config from '../config/app.config';
 import { NextFunction, Request, RequestHandler, Response } from 'express';
 import { errors } from '../errors/errors';
 import UnauthorizedTargetError from '../errors/unauthorizedtarget.error';
@@ -9,6 +10,10 @@ import IHRFeatureFlagService from '../dtos/featureflag.service.dto';
 const NAMESPACE = 'Feature flag middleware';
 
 const featureFlagMiddleware: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    if(config.unsecuredUrls.find(u => u === req.url)) {
+        next();
+        return;
+    }
     try {
         const migrationRequest = req.body as MigrationRequest;
         const targetEnvironmentFeatureFlag = await getTargetEnvironmentFeatureFlag(migrationRequest);
