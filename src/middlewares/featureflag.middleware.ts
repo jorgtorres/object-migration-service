@@ -10,7 +10,7 @@ import IHRFeatureFlagService from '../dtos/featureflag.service.dto';
 const NAMESPACE = 'Feature flag middleware';
 
 const featureFlagMiddleware: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if(config.unsecuredUrls.split(",").map(u => u.trim()).find(u => u === req.url)) {
+    if(config.unsecuredUrls.find(u => u === req.url)) {
         next();
         return;
     }

@@ -18,7 +18,7 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
     context.bindEmitter(req);
     context.bindEmitter(res);
 
-    if(config.unsecuredUrls.split(",").map(u => u.trim()).find(u => u === req.url)) {
+    if(config.unsecuredUrls.find(u => u === req.url)) {
         next();
         return;
     }
