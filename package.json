@@ -9,7 +9,7 @@
         "build": "npm-run-all clean tsc",
         "start:dev": "NODE_ENV=development nodemon -r dotenv/config src/app.ts dotenv_config_path=.env.development",
         "start:prod": "cross-env NODE_ENV=production node -r dotenv/config --require newrelic dist/src/app.js dotenv_config_path=.env.production",
-        "test": "jest --detectOpenHandles"
+        "test": "jest --coverage --detectOpenHandles"
     },
     "repository": {
         "type": "git",
