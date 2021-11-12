@@ -121,6 +121,7 @@ pipeline {
                     def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
                     sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
                     sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
+					abortPreviousBuilds()
                 }
             }
         }
@@ -149,88 +150,7 @@ pipeline {
                     def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
                     sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
                     sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
-                }
-            }
-        }
-
-
-        stage('Approval Test') {            
-            agent none
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.test_release_version}"}
-            }
-            steps {
-                input(message: 'Approve release to Test?', ok: 'Yes', 
-                    parameters: [booleanParam(defaultValue: true, 
-                    description: 'Approve release to Test',name: 'Approve?')]) 
-            }
-        }
-
-
-        stage('Deploy Test') {  
-            agent { 
-                label 'codeDeploy' 
-            }  
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.test_release_version}"}
-                beforeAgent true
-            }     
-            steps {
-                script {
-                    def environment = "test"
-                    def cluster = "p2a-test-fargate-cluster"
-                    echo "Updating ECS Service for test"
-                    dir('jenkins-shared-libraries') {
-                        git(
-                            url: 'https://bitbucket.org/highroadsengineering/jenkins-shared-libraries.git',
-                            credentialsId: 'BitBucket',
-                            branch: "master"
-                        )
-                    }
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-stop-deployment.py --deploymentGroup '${getGitRepoName()}-${environment}' --rollback 'False'"
-                    def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
-                    sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
-                }
-            }
-        }
-
-        stage('Approval Sandbox') {            
-            agent none
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.test_release_version}"}
-            }
-            steps {
-                input(message: 'Approve release to Sandbox?', ok: 'Yes', 
-                    parameters: [booleanParam(defaultValue: true, 
-                    description: 'Approve release to Sandbox',name: 'Approve?')]) 
-            }
-        }
-
-        stage('Deploy Sandbox') {  
-            agent { 
-                label 'codeDeploy' 
-            }  
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.test_release_version}"}
-                beforeAgent true
-            }     
-            steps {
-                script {
-                    def environment = "sandbox"
-                    def cluster = "p2a-sandbox-spot-cluster"
-                    echo "Updating ECS Service for bldstb"
-                    dir('jenkins-shared-libraries') {
-                        git(
-                            url: 'https://bitbucket.org/highroadsengineering/jenkins-shared-libraries.git',
-                            credentialsId: 'BitBucket',
-                            branch: "master"
-                        )
-                    }
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-stop-deployment.py --deploymentGroup '${getGitRepoName()}-${environment}' --rollback 'False'"
-                    def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
-                    sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
+					abortPreviousBuilds()
                 }
             }
         }
@@ -257,130 +177,7 @@ pipeline {
                     def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
                     sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
                     sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
-                }
-            }
-        }
-
-        stage('Approval Stage') {            
-            agent none
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.prod_release_version}"}
-                beforeAgent true
-            }   
-            steps {
-                input(message: 'Approve release to Stage?', ok: 'Yes', 
-                    parameters: [booleanParam(defaultValue: true, 
-                    description: 'Approve release to Stage',name: 'Approve?')]) 
-            }
-        }
-
-        stage('Deploy Stage') {  
-            agent { 
-                label 'codeDeploy' 
-            }    
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.prod_release_version}"}
-                beforeAgent true
-            }   
-            steps {      
-                script {
-                    def environment = "stage"
-                    def cluster = "p2a-stage-spot-cluster"
-                    echo "Updating ECS Service for stage"
-                    dir('jenkins-shared-libraries') {
-                        git(
-                            url: 'https://bitbucket.org/highroadsengineering/jenkins-shared-libraries.git',
-                            credentialsId: 'BitBucket',
-                            branch: "master"
-                        )
-                    }
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-stop-deployment.py --deploymentGroup '${getGitRepoName()}-${environment}' --rollback 'False'"
-                    def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
-                    sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
-                }
-            }
-        }
-
-
-        stage('Approval Prod') {            
-            agent none
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.prod_release_version}"}
-                beforeAgent true
-            }   
-            steps {
-                input(message: 'Approve release to Production?', ok: 'Yes', 
-                    parameters: [booleanParam(defaultValue: true, 
-                    description: 'Approve release to Production',name: 'Approve?')]) 
-            }
-        }
-
-
-        stage('Deploy Prod') {  
-            agent { 
-                label 'codeDeploy' 
-            }    
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.prod_release_version}"}   
-            }    
-            steps {
-                script {
-                    def environment = "prod"
-                    def cluster = "p2a-prod-fargate-cluster"
-                    echo "Updating ECS Service for prod"
-                    dir('jenkins-shared-libraries') {
-                        git(
-                            url: 'https://bitbucket.org/highroadsengineering/jenkins-shared-libraries.git',
-                            credentialsId: 'BitBucket',
-                            branch: "master"
-                        )
-                    }
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-stop-deployment.py --deploymentGroup '${getGitRepoName()}-${environment}' --rollback 'False'"
-                    def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
-                    sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
-                }
-            }
-        }
-
-        stage('Approval Hotfix') {            
-            agent none
-            when {
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.hotfix_version}"}
-            }
-            steps {
-                input(message: 'Approve hotfix release to Production?', ok: 'Yes', 
-                    parameters: [booleanParam(defaultValue: true, 
-                    description: 'Approve release to Production',name: 'Approve?')]) 
-            }
-        }
-
-
-        stage('Deploy Prod for Hotfix') {  
-            agent { 
-                label 'codeDeploy' 
-            }    
-            when {
-                beforeAgent true
-                expression {"${env.BRANCH_NAME}" == 'Release-' + "${env.hotfix_version}"}
-            }    
-            steps {
-                script {
-                    def environment = "prod"
-                    def cluster = "p2a-prod-fargate-cluster"
-                    echo "Updating ECS Service for prod"
-                    dir('jenkins-shared-libraries') {
-                        git(
-                            url: 'https://bitbucket.org/highroadsengineering/jenkins-shared-libraries.git',
-                            credentialsId: 'BitBucket',
-                            branch: "master"
-                        )
-                    }
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-stop-deployment.py --deploymentGroup '${getGitRepoName()}-${environment}' --rollback 'False'"
-                    def taskDefinition = sh(script: "python3 ./jenkins-shared-libraries/scripts/ecs-register-task-definition.py -c '${cluster}' -s '${getGitRepoName()}-${environment}' -i '${env.ecr_image}'", returnStdout: true)
-                    sh "aws s3 cp s3://hr-devops-scripts-us-east-1-489768109466/ecs_services/${getGitRepoName()}/appspecs/appspec-${environment}.json appspec.json"
-                    sh "python3 ./jenkins-shared-libraries/scripts/code-deploy-create-deployment.py --applicationName '${getGitRepoName()}' --deploymentGroup '${getGitRepoName()}-${environment}' --taskDefinition '${taskDefinition}'"
+					abortPreviousBuilds()
                 }
             }
         }
