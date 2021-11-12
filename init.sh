@@ -1,0 +1,4 @@
+#!/bin/bash
+
+NEW_RELIC_LICENSE_KEY=a74ce047ace9517b1bcc78f206256e22020839da NEW_RELIC_APP_NAME=$ENVIRONMENT-object-migration-service NEW_RELIC_DISTRIBUTED_TRACING_ENABLED=true npm run start:prod
+
