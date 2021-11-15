@@ -37,6 +37,8 @@ class PlanMigrationService implements IMigrationService {
         const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
         const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
+        let errors = 0;
+
         const fix_product_id_association = (plan: IPlan) => {
             const productName = plan.linkedProducts[0].name;
             delete plan?.associations;
@@ -54,7 +56,7 @@ class PlanMigrationService implements IMigrationService {
 
                     const targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
 
-                    migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
+                    migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name, errors });
                 } catch (err: any) {
                     if (err instanceof HRError) {
                         if (err.httpStatusCode && [409, 500].includes(err.httpStatusCode)) {
@@ -72,10 +74,11 @@ class PlanMigrationService implements IMigrationService {
                                         await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
                                         await targetPPMApiService.patchPlan(plan.objectId!, sourcePlan);
                                         await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
-                                        migrationResponse.successful.push({ objectId: plan.objectId!, objectName: sourcePlan.name });
+                                        migrationResponse.successful.push({ objectId: plan.objectId!, objectName: sourcePlan.name, errors });
                                     }
                                 })
                                 .catch((err: Error) => {
+                                    errors++;
                                     console.log(err);
                                 });
                         } else if (err.httpStatusCode && ![200, 201].includes(err.httpStatusCode)) {
@@ -120,28 +123,34 @@ class PlanMigrationService implements IMigrationService {
                                                             })
                                                             .catch((err: any) => {
                                                                 npmlog.error(NAMESPACE, err?.message, err);
+                                                                errors++;
                                                                 migrationResponse.unsuccessful = [
                                                                     ...(migrationResponse.unsuccessful || []),
-                                                                    ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
+                                                                    ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message, errors } as MigrationResponseObject]
                                                                 ];
                                                             });
                                                     } else {
+                                                        errors++;
                                                         migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(productMigrationResponse.unsuccessful || [])];
                                                     }
                                                 })
                                                 .catch((err) => {
                                                     npmlog.error(NAMESPACE, err?.message, err);
+                                                    errors++;
                                                     migrationResponse.unsuccessful = [
                                                         ...(migrationResponse.unsuccessful || []),
-                                                        ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]
+                                                        ...[{ objectId, objectName: targetName, cause: err.message, errors } as MigrationResponseObject]
                                                     ];
                                                 });
                                         })
                                         .catch(async (err: Error) => {
                                             if (err instanceof NotFoundError) {
+                                            } else {
+                                                errors++;
                                             }
                                         });
                                 } catch (err: any) {
+                                    errors++;
                                     npmlog.error(NAMESPACE, 'Associated Product is not found in source system');
                                 }
                             }
@@ -149,7 +158,8 @@ class PlanMigrationService implements IMigrationService {
                         }
                     } else {
                         npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                        errors++;
+                        migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...[{ objectId, objectName: targetName, cause: err.message, errors } as MigrationResponseObject]];
                     }
                 }
             })

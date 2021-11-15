@@ -4,8 +4,6 @@ import { createNamespace } from 'cls-hooked';
 import config from '../config/app.config';
 import { decodeBearerToken } from '../utils/token.util';
 import { errors } from '../errors/errors';
-import { hasRole } from '../utils/security.util';
-import MigrationRequest from '../dtos/migration.request.dto';
 import { NextFunction, Request, RequestHandler, Response } from 'express';
 import npmlog from 'npmlog';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,14 +18,12 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
 
     console.info('Unsecured urls are ${config.unsecuredUrls}');
 
-    if(config.unsecuredUrls.find(u => u === req.url)) {
+    if (config.unsecuredUrls.find((u) => u === req.url)) {
         console.info('Turning off Authoriziation for ${req.url}');
         next();
         return;
     }
     try {
-        const migrationRequest = req.body as MigrationRequest;
-
         const authToken = req.headers.authorization as string;
 
         if (!authToken) {
@@ -46,8 +42,6 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
 
         const AUTH = new AuthService().withProfile(req.headers.authorization as string);
         const userData = await AUTH.loadUserData();
-
-        hasRole(migrationRequest, userData);
 
         context.run(() => {
             context.set('username', username);
