@@ -16,7 +16,10 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
     context.bindEmitter(req);
     context.bindEmitter(res);
 
+    console.info('Unsecured urls are ${config.unsecuredUrls}');
+
     if (config.unsecuredUrls.find((u) => u === req.url)) {
+        console.info('Turning off Authoriziation for ${req.url}');
         next();
         return;
     }
