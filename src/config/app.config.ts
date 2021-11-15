@@ -14,7 +14,7 @@ const config: IConfig = {
     profile: process.env.PROFILE || EnvironmentTypeEnum.BLDINT,
     loglevel: process.env.LOG_LEVEL || 'info',
     awsregion: process.env.AWS_REGION || 'us-east-1',
-    unsecuredUrls: splitIntoArray()
+    unsecuredUrls: splitIntoArray() || ['/object-migration/health']
 };
 
 export default config;
