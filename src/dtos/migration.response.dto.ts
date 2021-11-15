@@ -5,6 +5,7 @@ export interface MigrationResponseObject {
     objectId: string;
     objectName?: string;
     cause?: string;
+    errors?: number;
 }
 
 export default interface MigrationResponse {

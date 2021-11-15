@@ -17,12 +17,17 @@ class JobAPiService extends ApiBaseService {
         return new Promise((resolve, reject) => {
             const CM = new CMApiService().withProfile(this.authToken!);
 
+            const objectId = uuidv4();
+
             const job: IJob = {
-                masterJobId: uuidv4(),
+                masterJobId: objectId,
+                objectId,
                 parentId: '0',
                 jobType: ObjectMigrationJobType,
                 jobState: JobStateEnum.DRAFT,
-                values: migrationRequest
+                values: {
+                    objectMigrationRequest: migrationRequest
+                }
             };
 
             CM.createObjectByObjectType(ObjectTypeEnum.JOB, job)
@@ -36,11 +41,11 @@ class JobAPiService extends ApiBaseService {
         });
     };
 
-    public patchMigrationJob = (jobId: string, jobState: JobStateEnum, jobStatus: JobStatusEnum): Promise<any> => {
+    public patchMigrationJob = (jobId: string, jobData: any): Promise<any> => {
         return new Promise((resolve, reject) => {
             const CM = new CMApiService().withProfile(this.authToken!);
 
-            CM.patchObjectByObjectTypeAndId(ObjectTypeEnum.JOB, jobId, { jobState, jobStatus })
+            CM.patchObjectByObjectTypeAndId(ObjectTypeEnum.JOB, jobId, jobData)
                 .then(resolve)
                 .catch((err: Error) => {
                     npmlog.error(NAMESPACE, `Failed to patch job ${jobId}`, err?.message || err);
@@ -71,7 +76,7 @@ class JobAPiService extends ApiBaseService {
                     if (jobs?.length > 0) {
                         const job: IJob = jobs[0];
 
-                        if (job.values && jobUtils.verifyMigrationRequestData(job.values)) {
+                        if (job.values && jobUtils.verifyMigrationRequestData(job.values.objectMigrationRequest)) {
                             resolve(job);
                         } else {
                             reject({ ...jobRunRequest, error: 'Bad migration data' });

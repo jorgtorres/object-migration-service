@@ -9,7 +9,6 @@ import swaggerUi from 'swagger-ui-express';
 import * as swaggerDocument from './config/swagger.json';
 import { configureLogger } from './config/log.config';
 import authorizationMiddleware from './middlewares/auth.middleware';
-import featureFlagMiddleware from './middlewares/featureflag.middleware';
 import { errorHandler } from './middlewares/error.middleware';
 
 configureLogger();
@@ -25,7 +24,6 @@ server.use(express.json());
 server.use(cors(corsSettings));
 server.use(tracingMiddleWare);
 server.use(authorizationMiddleware);
-server.use(featureFlagMiddleware);
 server.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 server.use(`/${config.server.basePath}`, HealthCheckRouter);
 server.use(`/${config.server.basePath}`, MigrationRouter);
