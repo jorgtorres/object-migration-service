@@ -69,8 +69,8 @@ export interface IObjectLockedStatus {
 }
 
 export interface IJob {
-    objectId?: string;
-    values: MigrationRequest;
+    objectId: string;
+    values: any;
     masterJobId: string;
     parentId: string;
     jobType: string;

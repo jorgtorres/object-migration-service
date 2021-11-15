@@ -3,11 +3,14 @@ import npmlog from 'npmlog';
 import MigrationRequest from '../dtos/migration.request.dto';
 import MigrationResponse from '../dtos/migration.response.dto';
 import MigrationError from '../errors/migration-error.error';
+import { getAuthValue } from '../middlewares/auth.middleware';
 import CMApiService from '../services/api/cm.api.service';
 import JobAPiService from '../services/api/job.api.service';
 import migrationFactoryService from '../services/migration.factory.service';
+import { AuthTypeEnum } from '../types/auth.types';
 import { JobStateEnum, JobStatusEnum } from '../types/job.types';
 import { mutateAuthToken } from '../utils/request.util';
+import { hasFeatureFlag, hasRole } from '../utils/security.util';
 
 const NAMESPACE = 'Migration Controller';
 
@@ -20,13 +23,17 @@ class MigrationController {
         let jobId: string;
 
         try {
+            hasRole(migrationRequest);
+
+            await hasFeatureFlag(migrationRequest);
+
             // Add auth token to migration request
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
 
             // Create and patch migration job
             jobService = new JobAPiService().withProfile(migrationRequest.userToken);
             jobId = await jobService.createMigrationJob(migrationRequest);
-            await jobService.patchMigrationJob(jobId, JobStateEnum.RUNNING, JobStatusEnum.IN_PROGRESS);
+            await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.RUNNING, jobStatus: JobStatusEnum.IN_PROGRESS });
 
             // Grant permission to write in target environment
             const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
@@ -39,15 +46,15 @@ class MigrationController {
         migrationFactoryService
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
-            .then(async (response: MigrationResponse) => {
-                await jobService.patchMigrationJob(jobId, JobStateEnum.COMPLETE, JobStatusEnum.SUCCESSFUL);
-                response.jobObjectId = jobId;
-                npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(response)}`);
-                res.status(response.successful.length ? (response.unsuccessful ? 409 : 200) : 500).json(response);
+            .then(async (objectMigrationResponse: MigrationResponse) => {
+                await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.COMPLETE, jobStatus: JobStatusEnum.SUCCESSFUL, processingDetails: [JSON.stringify(objectMigrationResponse)] });
+                objectMigrationResponse.jobObjectId = jobId;
+                npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(objectMigrationResponse)}`);
+                res.status(objectMigrationResponse.successful.length ? (objectMigrationResponse.unsuccessful ? 409 : 200) : 500).json(objectMigrationResponse);
             })
             .catch(async (err: any) => {
                 try {
-                    await jobService.patchMigrationJob(jobId, JobStateEnum.FAILED, JobStatusEnum.ERROR);
+                    await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.FAILED, jobStatus: JobStatusEnum.ERROR, errors: [err?.message || err?.error] });
 
                     return next(new MigrationError(migrationRequest, jobId, err?.message ?? err));
                 } catch (jobErr: any) {

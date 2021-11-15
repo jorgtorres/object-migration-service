@@ -5,14 +5,19 @@ import { ObjectTypeEnum } from '../types/object.types';
 import { PermissionTypeEnum } from '../types/permission.types';
 import { RoleTypeEnum } from '../types/role.types';
 import { FeatureFlagEnum } from '../types/featureflag.types';
+import IHRFeatureFlagService from '../dtos/featureflag.service.dto';
+import UnauthorizedTargetError from '../errors/unauthorizedtarget.error';
+import { getAuthValue } from '../middlewares/auth.middleware';
+import { AuthTypeEnum } from '../types/auth.types';
 
 /**
  * Checks roles and permissions for object migration
  * @param migrationRequest original migration request
  * @param userData user data from users/me
  */
-export const hasRole = (migrationRequest: MigrationRequest, userData: any) => {
+export const hasRole = (migrationRequest: MigrationRequest) => {
     try {
+        const userData = getAuthValue(AuthTypeEnum.userData);
         if (userData && userData!.roleDefinitions) {
             const roles = userData.roleDefinitions || [];
             let requiredRole: string = '';
@@ -29,7 +34,7 @@ export const hasRole = (migrationRequest: MigrationRequest, userData: any) => {
                     break;
             }
             if (!requiredRole) {
-                throw new Error(errors.UNRECOGNIZED_ERROR);
+                throw new Error(errors.UNAUTHORIZED_ERROR);
             }
             const roleFound = roles.find((role: any) => role.name === requiredRole);
             let permissionFound = '';
@@ -45,6 +50,23 @@ export const hasRole = (migrationRequest: MigrationRequest, userData: any) => {
     } catch (err: any) {
         throw err;
     }
+};
+
+export const hasFeatureFlag = async (migrationRequest: MigrationRequest) => {
+    const targetEnvironmentFeatureFlag = await getTargetEnvironmentFeatureFlag(migrationRequest);
+
+    const HRFeatureFlagService: IHRFeatureFlagService = await require('../services/flags/featureflag.service');
+
+    if (!targetEnvironmentFeatureFlag) {
+        throw new Error(errors.UNRECOGNIZED_ERROR);
+    }
+
+    const allowedTargets = (await HRFeatureFlagService.useFlag(targetEnvironmentFeatureFlag)) || '[]';
+    const allowedTargetsJSON = JSON.parse(allowedTargets);
+
+    const targetFound = allowedTargetsJSON.find((target: string) => target === migrationRequest.targetEnvironment);
+
+    if (!targetFound) throw new UnauthorizedTargetError(allowedTargetsJSON);
 };
 
 /**
