@@ -47,7 +47,12 @@ class MigrationController {
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
             .then(async (objectMigrationResponse: MigrationResponse) => {
-                await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.COMPLETE, jobStatus: JobStatusEnum.SUCCESSFUL, processingDetails: [JSON.stringify(objectMigrationResponse)] });
+                const jobStatus = objectMigrationResponse.successful.length
+                    ? objectMigrationResponse.unsuccessful
+                        ? JobStatusEnum.PARTIALLY_SUCCESSFUL
+                        : JobStatusEnum.SUCCESSFUL
+                    : JobStatusEnum.ERROR;
+                await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.COMPLETE, jobStatus: jobStatus, processingDetails: [JSON.stringify(objectMigrationResponse)] });
                 objectMigrationResponse.jobObjectId = jobId;
                 npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(objectMigrationResponse)}`);
                 res.status(objectMigrationResponse.successful.length ? (objectMigrationResponse.unsuccessful ? 409 : 200) : 500).json(objectMigrationResponse);

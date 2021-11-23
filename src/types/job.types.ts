@@ -7,6 +7,7 @@ export enum JobStateEnum {
 }
 
 export enum JobStatusEnum {
+    PARTIALLY_SUCCESSFUL = 'Partially Successful',
     SUCCESSFUL = 'Successful',
     FAILED = 'Failed',
     ERROR = 'Error',
