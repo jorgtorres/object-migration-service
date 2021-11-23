@@ -640,7 +640,7 @@ class TemplateMigrationService implements IMigrationService {
         };
 
         await Promise.all<any>(
-            migrationRequest.objects.map(async ({ objectId, targetName }) => {
+            migrationRequest.objects.map(async ({ objectId, targetName, migrateRules }) => {
                 let name = '';
                 resetMetrics();
                 startTime = new Date().toISOString();
@@ -836,7 +836,7 @@ class TemplateMigrationService implements IMigrationService {
 
                     await publish_template(name, targetObjectId);
 
-                    if (migrationRequest.migrateRules) {
+                    if (migrateRules) {
                         npmlog.info(NAMESPACE, 'Starting rule migration');
                         const pLimit = require('p-limit');
                         const limit = pLimit(20);

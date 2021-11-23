@@ -5,6 +5,7 @@ import { TenantTypeEnum } from '../types/tenant.types';
 export interface MigrationRequestObject {
     objectId: string;
     targetName?: string;
+    migrateRules?: boolean;
 }
 
 export default interface MigrationRequest {
@@ -13,7 +14,6 @@ export default interface MigrationRequest {
     tenant: TenantTypeEnum;
     targetEnvironment: EnvironmentTypeEnum;
     objects: MigrationRequestObject[];
-    migrateRules?: boolean;
     userToken: string;
     oAuthToken?: string;
 }
