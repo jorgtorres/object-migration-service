@@ -28,7 +28,6 @@ class JobRunController {
             // Find migration job
             jobService = new JobAPiService().withProfile(authorization);
             jobObject = await jobService.findJobById(jobRunRequest);
-            await jobService.patchMigrationJob(jobObject.objectId, { jobState: JobStateEnum.RUNNING, jobStatus: JobStatusEnum.IN_PROGRESS });
 
             // Add auth token to migration request
             migrationRequest = (jobObject.values?.objectMigrationRequest ?? jobObject.values) as MigrationRequest;
@@ -38,6 +37,8 @@ class JobRunController {
             await hasFeatureFlag(migrationRequest);
 
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
+
+            await jobService.patchMigrationJob(jobObject.objectId, { jobState: JobStateEnum.RUNNING, jobStatus: JobStatusEnum.IN_PROGRESS });
 
             // Grant permission to write in target environment
             const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
@@ -51,9 +52,14 @@ class JobRunController {
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
             .then(async (objectMigrationResponse: MigrationResponse) => {
+                const jobStatus = objectMigrationResponse.successful.length
+                    ? objectMigrationResponse.unsuccessful
+                        ? JobStatusEnum.PARTIALLY_SUCCESSFUL
+                        : JobStatusEnum.SUCCESSFUL
+                    : JobStatusEnum.ERROR;
                 await jobService.patchMigrationJob(jobObject.objectId!, {
                     jobState: JobStateEnum.COMPLETE,
-                    jobStatus: JobStatusEnum.SUCCESSFUL,
+                    jobStatus: jobStatus,
                     processingDetails: [JSON.stringify(objectMigrationResponse)]
                 });
                 objectMigrationResponse.jobObjectId = jobObject.objectId;
