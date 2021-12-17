@@ -33,14 +33,18 @@ export const hasRole = (migrationRequest: MigrationRequest) => {
                     requiredPermision = PermissionTypeEnum.OBJECTMIGRATION_TEMPLATE;
                     break;
             }
-            if (!requiredRole) {
-                throw new Error(errors.UNAUTHORIZED_ERROR);
-            }
-            const roleFound = roles.find((role: any) => role.name === requiredRole);
-            let permissionFound = '';
 
-            if (roleFound) {
-                permissionFound = roleFound.permissions.find((permission: any) => permission.name === requiredPermision);
+            let roleFound: any;
+            let permissionFound: any;
+            if (requiredRole && requiredPermision) {
+                roleFound = roles.find((role: any) => role.name === requiredRole);
+
+                if (roleFound) {
+                    permissionFound = roleFound.permissions.find((permission: any) => permission.name === requiredPermision);
+                }
+            } else {
+                roleFound = true;
+                permissionFound = true;
             }
 
             if (!roleFound || !permissionFound) throw new UnauthorizedError(errors.UNAUTHORIZED_ERROR);
@@ -58,7 +62,7 @@ export const hasFeatureFlag = async (migrationRequest: MigrationRequest) => {
     const HRFeatureFlagService: IHRFeatureFlagService = await require('../services/flags/featureflag.service');
 
     if (!targetEnvironmentFeatureFlag) {
-        throw new Error(errors.UNRECOGNIZED_ERROR);
+        return;
     }
 
     const allowedTargets = (await HRFeatureFlagService.useFlag(targetEnvironmentFeatureFlag)) || '[]';

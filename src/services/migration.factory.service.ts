@@ -8,6 +8,7 @@ import rxOptionMigrationService from './migration/rx.option.migration.service';
 import planMigrationService from './migration/plan.migrationv2.service';
 import templateMigrationService from './migration/template.migration.service';
 import unkownTypeMigrationService from './migration/unkown.type.migration.service';
+import serviceMigrationService from './migration/service.migration.service';
 
 class MigrationFactoryService {
     public getMigrationService(objectType: ObjectTypeEnum): IMigrationService {
@@ -32,6 +33,9 @@ class MigrationFactoryService {
 
             case ObjectTypeEnum.TEMPLATE:
                 return templateMigrationService;
+
+            case ObjectTypeEnum.SERVICE:
+                return serviceMigrationService;
 
             default:
                 return unkownTypeMigrationService;

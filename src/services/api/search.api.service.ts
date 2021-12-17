@@ -8,11 +8,68 @@ import { MethodTypeEnum } from '../../types/method.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
 import HRError from '../../errors/hr-error.error';
-import { buildHRErrorMessage } from '../../utils/error.utils';
+import { AbbreviationSearchObject, ServiceSearchObject } from '../../dtos/search.response.dto';
 
 const NAMESPACE = 'SEARCH api service';
 
 class SearchApiService extends ApiBaseService {
+    public async getServiceByCriteria<T>(criteria: ServiceSearchObject): Promise<T> {
+        return new Promise((resolve, reject) => {
+            let searchCriteria = ` AND (=naoriginalServiceName:"${encodeURIComponent(criteria.originalServiceName)}")`;
+            searchCriteria += ` AND (=category:"${encodeURIComponent(criteria.category)}")`;
+            searchCriteria += ` AND (=subCategory:"${encodeURIComponent(criteria.subCategory)}")`;
+            searchCriteria += ` AND (=level:"${encodeURIComponent(criteria.level)}")`;
+
+            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"service" ${searchCriteria}`;
+            axios
+                .get(url, {
+                    headers: { Authorization: this.authToken }
+                })
+                .then((response) => {
+                    if (response.data?.response?.numFound === 0) {
+                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
+                    } else {
+                        resolve(response.data?.response?.docs[0] as T);
+                    }
+                })
+                .catch((err) => {
+                    const errorObject = err?.response?.data;
+                    if (errorObject) {
+                        reject(new HRError(errorObject));
+                    } else {
+                        reject(new Error(err?.message));
+                    }
+                });
+        });
+    }
+
+    public async getAbbreviationByCriteria<T>(criteria: AbbreviationSearchObject): Promise<T> {
+        return new Promise((resolve, reject) => {
+            let searchCriteria = ` AND (=component:"${criteria.component}")`;
+            searchCriteria += ` AND (=originalTerm:"${criteria.originalTerm}")`;
+            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"abbreviation" ${searchCriteria}`;
+            axios
+                .get(url, {
+                    headers: { Authorization: this.authToken }
+                })
+                .then((response) => {
+                    if (response.data?.response?.numFound === 0) {
+                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
+                    } else {
+                        resolve(response.data?.response?.docs[0] as T);
+                    }
+                })
+                .catch((err) => {
+                    const errorObject = err?.response?.data;
+                    if (errorObject) {
+                        reject(new HRError(errorObject));
+                    } else {
+                        reject(new Error(err?.message));
+                    }
+                });
+        });
+    }
+
     public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const nameURIEncoded = encodeURIComponent(name);

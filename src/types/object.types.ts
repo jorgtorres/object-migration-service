@@ -15,6 +15,7 @@ export enum ObjectTypeEnum {
     REGION = 'region',
     CONTENT_RULE = 'contentRule',
     RULE_DATA_FIELD = 'ruleDataField',
+    SERVICE = 'service',
     SHOW_RULE = 'showRule',
     SHOW_RULE_EXPRESSION = 'showRuleExpression',
     FINDREPLACE_RULE = 'findReplaceRule',
@@ -39,6 +40,13 @@ export interface IObjectContent {
     'content-type': string;
     'content-length': string;
     name: string;
+}
+
+export interface IService extends IObjectBase {
+    originalServiceName: string;
+    category: string;
+    subCategory: string;
+    level: string;
 }
 
 export interface IProduct extends IObjectBase {}
