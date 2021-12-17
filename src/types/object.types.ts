@@ -42,7 +42,14 @@ export interface IObjectContent {
     name: string;
 }
 
+export interface IAbbreviation extends IObjectBase {
+    component: string;
+    originalTerm: string;
+    abbreviatedTerm: string;
+}
+
 export interface IService extends IObjectBase {
+    abbreviation: string;
     originalServiceName: string;
     category: string;
     subCategory: string;

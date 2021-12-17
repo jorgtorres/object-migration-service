@@ -3,5 +3,5 @@ export const errors = {
     OBJECT_NOT_FOUND: 'Object not found',
     TOKEN_ERROR: 'Invalid authorization token',
     UNAUTHORIZED_ERROR: 'User not allowed to perform request',
-    UNRECOGNIZED_ERROR: 'Unrecognized Object Type'
+    UNRECOGNIZED_OBJECT_ERROR: 'Unrecognized Object Type'
 };

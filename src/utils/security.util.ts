@@ -9,6 +9,7 @@ import IHRFeatureFlagService from '../dtos/featureflag.service.dto';
 import UnauthorizedTargetError from '../errors/unauthorizedtarget.error';
 import { getAuthValue } from '../middlewares/auth.middleware';
 import { AuthTypeEnum } from '../types/auth.types';
+import BadRequestError from '../errors/badrequest.error';
 
 /**
  * Checks roles and permissions for object migration
@@ -32,19 +33,16 @@ export const hasRole = (migrationRequest: MigrationRequest) => {
                     requiredRole = RoleTypeEnum.OBJECTMIGRATION_TEMPLATE_USER;
                     requiredPermision = PermissionTypeEnum.OBJECTMIGRATION_TEMPLATE;
                     break;
+                case ObjectTypeEnum.SERVICE:
+                    return;
             }
 
-            let roleFound: any;
-            let permissionFound: any;
-            if (requiredRole && requiredPermision) {
-                roleFound = roles.find((role: any) => role.name === requiredRole);
+            if (!requiredRole && !requiredPermision) throw new BadRequestError(errors.UNRECOGNIZED_OBJECT_ERROR);
 
-                if (roleFound) {
-                    permissionFound = roleFound.permissions.find((permission: any) => permission.name === requiredPermision);
-                }
-            } else {
-                roleFound = true;
-                permissionFound = true;
+            const roleFound = roles.find((role: any) => role.name === requiredRole);
+            let permissionFound: string = '';
+            if (roleFound) {
+                permissionFound = roleFound.permissions.find((permission: any) => permission.name === requiredPermision);
             }
 
             if (!roleFound || !permissionFound) throw new UnauthorizedError(errors.UNAUTHORIZED_ERROR);

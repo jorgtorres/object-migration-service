@@ -4,7 +4,7 @@ import AlreadyExistsError from '../../errors/already-exists.error';
 import HRError from '../../errors/hr-error.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
 import { MethodTypeEnum } from '../../types/method.types';
-import { IPlan, IProduct, ObjectTypeEnum } from '../../types/object.types';
+import { IPlan, IProduct, IService, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import apiCollectionProvider from '../../utils/api.collection.provider';
@@ -48,6 +48,35 @@ class PPMApiService extends ApiBaseService {
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, product, {
+                    validateStatus: (status) => status === 409 || status === 200,
+                    headers: { Authorization: this.authToken }
+                })
+                .then((response) => {
+                    npmlog.info(NAMESPACE, 'response', response.status);
+                    switch (response.status) {
+                        case 200:
+                            resolve(response.data as string);
+                        case 409:
+                            reject(new AlreadyExistsError(response.data?.errorDetails));
+                    }
+                })
+                .catch((err) => {
+                    const errorObject = err?.response?.data;
+                    if (errorObject) {
+                        reject(new HRError(errorObject));
+                    } else {
+                        reject(new Error(err?.message));
+                    }
+                });
+        });
+    }
+
+    public createService(service: IService): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.SERVICES}`;
+            npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
+            axios
+                .post(url, service, {
                     validateStatus: (status) => status === 409 || status === 200,
                     headers: { Authorization: this.authToken }
                 })

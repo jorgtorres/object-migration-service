@@ -1,9 +1,10 @@
 import npmlog from 'npmlog';
 import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
 import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
-import { ServiceSearchObject } from '../../dtos/search.response.dto';
+import { AbbreviationSearchObject, ServiceSearchObject } from '../../dtos/search.response.dto';
 import NotFoundError from '../../errors/not-found.error';
-import { IProduct, IService } from '../../types/object.types';
+import { AbbreviationTypeEnum } from '../../types/abbreviation.types';
+import { IAbbreviation, IProduct, IService } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
 import PPMApiService from '../api/ppm.api.service';
 import SearchApiService from '../api/search.api.service';
@@ -39,6 +40,7 @@ class ServiceMigrationService implements IMigrationService {
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
         const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const sourceSearchApiService = new SearchApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
         const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
         const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
@@ -56,19 +58,11 @@ class ServiceMigrationService implements IMigrationService {
                         };
                         await targetSearchApiService
                             .getServiceByCriteria<IService>(serviceSearchCriteria)
-                            .then(async (targetService) => {
+                            .then(async (targetService: IService) => {
                                 await targetCMApiService
                                     .unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetService.objectId!)
                                     .then(async () => {
-                                        await targetPPMApiService
-                                            .patchProduct(targetService.objectId!, sourceService)
-                                            .then((targetProductObjectId: string) => {
-                                                migrationResponse.successful.push({ objectId: targetProductObjectId, objectName: sourceService.name });
-                                            })
-                                            .catch((err) => {
-                                                npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message } as MigrationResponseObject]];
-                                            });
+                                        migrationResponse.successful.push({ objectId: targetService.objectId!, objectName: sourceService.originalServiceName });
                                     })
                                     .catch((err) => {
                                         npmlog.error(NAMESPACE, err?.message, err);
@@ -77,17 +71,26 @@ class ServiceMigrationService implements IMigrationService {
                             })
                             .catch(async (err: Error) => {
                                 if (err instanceof NotFoundError) {
-                                    delete sourceService.objectId;
+                                    const abbreviationSearchCriteria: AbbreviationSearchObject = {
+                                        component: AbbreviationTypeEnum.serviceComponent,
+                                        originalTerm: sourceService.originalServiceName
+                                    };
+                                    const sourceAbbreviation: IAbbreviation = await sourceSearchApiService.getAbbreviationByCriteria<IAbbreviation>(abbreviationSearchCriteria);
 
-                                    await targetPPMApiService
-                                        .createProduct(sourceService)
-                                        .then((targetProductObjectId: string) => {
-                                            migrationResponse.successful.push({ objectId: targetProductObjectId, objectName: sourceService.name });
-                                        })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message } as MigrationResponseObject]];
-                                        });
+                                    try {
+                                        await targetPPMApiService
+                                            .createService({ ...sourceService, abbreviation: sourceAbbreviation.abbreviatedTerm })
+                                            .then(async (serviceId: string) => {
+                                                migrationResponse.successful.push({ objectId: serviceId, objectName: sourceService.originalServiceName });
+                                            })
+                                            .catch((err: any) => {
+                                                npmlog.error(NAMESPACE, err?.message, err);
+                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message } as MigrationResponseObject]];
+                                            });
+                                    } catch (err: any) {
+                                        npmlog.error(NAMESPACE, err?.message, err);
+                                        migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message } as MigrationResponseObject]];
+                                    }
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
                                     migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message } as MigrationResponseObject]];
