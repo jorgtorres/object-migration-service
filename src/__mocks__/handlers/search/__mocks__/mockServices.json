@@ -1,0 +1,1122 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "params": {
+      "q": "TYPE:\"service\"",
+      "sort": [{ "order": "descending", "property": "lastModificationDate" }]
+    },
+    "qt": 121,
+    "duration": null,
+    "queryExecutionTime": null,
+    "metrics": null
+  },
+  "response": {
+    "numFound": 174,
+    "start": 1,
+    "rows": 30,
+    "docs": [
+      {
+        "originalName": "Preferred Drugs (Preventive)-Outpatient-Pharmacy-Retail",
+        "originalServiceName": "Preferred Drugs (Preventive)",
+        "serviceName": "Preferred Drugs (Preventive)",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Retail",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Preferred Drugs (Preventive)-Outpatient-Pharmacy-Retail",
+        "tags": ["SG - Intial Cigna Service Loads"],
+        "objectId": "9f19bcf7-e414-4bca-85a8-14b9371a96b1",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-18T23:16:35.619Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-19T00:51:48.367Z"
+      },
+      {
+        "originalName": "Preferred Drugs (Preventive)-Outpatient-Pharmacy-Mail",
+        "originalServiceName": "Preferred Drugs (Preventive)",
+        "serviceName": "Preferred Drugs (Preventive)",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Mail",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Preferred Drugs (Preventive)-Outpatient-Pharmacy-Mail",
+        "tags": ["SG - Intial Cigna Service Loads"],
+        "objectId": "2e05c3ed-6677-47f4-9920-fa2387f5a42e",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-18T23:16:35.526Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-19T00:51:48.133Z"
+      },
+      {
+        "originalName": "Non-Preferred Drugs (Preventive)-Outpatient-Pharmacy-Retail",
+        "originalServiceName": "Non-Preferred Drugs (Preventive)",
+        "serviceName": "Non-Preferred Drugs (Preventive)",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Retail",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Non-Preferred Drugs (Preventive)-Outpatient-Pharmacy-Retail",
+        "tags": ["SG - Intial Cigna Service Loads"],
+        "objectId": "c9ca742d-ee6e-48e7-859d-995d06d6c35a",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-18T23:16:35.431Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-19T00:51:47.314Z"
+      },
+      {
+        "originalName": "Non-Preferred Drugs (Preventive)-Outpatient-Pharmacy-Mail",
+        "originalServiceName": "Non-Preferred Drugs (Preventive)",
+        "serviceName": "Non-Preferred Drugs (Preventive)",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Mail",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Non-Preferred Drugs (Preventive)-Outpatient-Pharmacy-Mail",
+        "tags": ["SG - Intial Cigna Service Loads"],
+        "objectId": "c3e61cba-e598-4aec-b8f7-0c21017001be",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-19T00:51:46.934Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-19T00:51:46.934Z"
+      },
+      {
+        "originalName": "Generic Drugs (Preventive)-Outpatient-Pharmacy-Retail",
+        "originalServiceName": "Generic Drugs (Preventive)",
+        "serviceName": "Generic Drugs (Preventive)",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Retail",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Generic Drugs (Preventive)-Outpatient-Pharmacy-Retail",
+        "tags": ["SG - Intial Cigna Service Loads"],
+        "objectId": "84a3080e-9ff4-44e6-985f-a5e199769a9e",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-18T23:16:35.307Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-19T00:51:46.280Z"
+      },
+      {
+        "originalName": "Generic Drugs (Preventive)-Outpatient-Pharmacy-Mail",
+        "originalServiceName": "Generic Drugs (Preventive)",
+        "serviceName": "Generic Drugs (Preventive)",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Mail",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Generic Drugs (Preventive)-Outpatient-Pharmacy-Mail",
+        "tags": ["SG - Intial Cigna Service Loads"],
+        "objectId": "f16ada75-020d-4622-b595-b3b3af91fcc3",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-19T00:51:44.262Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-19T00:51:44.262Z"
+      },
+      {
+        "originalName": "X-rays-Outpatient-NA-Diagnostic",
+        "originalServiceName": "X-rays",
+        "serviceName": "X-rays",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "NA",
+        "level": "Diagnostic",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "X-rays-Outpatient-NA-Diagnostic",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "d950cbfc-dcf4-4a7c-a20b-59498f257a47",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:50.552Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:50.324-04:00"
+      },
+      {
+        "originalName": "Well Baby Visit and Care-Outpatient-Physician Office-Preventive",
+        "originalServiceName": "Well Baby Visit and Care",
+        "serviceName": "Well Baby Visit and Care",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Physician Office",
+        "level": "Preventive",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Well Baby Visit and Care-Outpatient-Physician Office-Preventive",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "30bcd596-10ba-40d2-bcf7-e9b7e40d0339",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:49.955Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:50.068-04:00"
+      },
+      {
+        "originalName": "Weight Loss Programs-Ancillary Services-Other Provider-Wellness",
+        "originalServiceName": "Weight Loss Programs",
+        "serviceName": "Weight Loss Programs",
+        "objectType": "service",
+        "category": "Ancillary Services",
+        "subCategory": "Other Provider",
+        "level": "Wellness",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Weight Loss Programs-Ancillary Services-Other Provider-Wellness",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "121a1a95-c808-4078-8bf4-b98a158766cb",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:57.429Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.920-04:00"
+      },
+      {
+        "originalName": "Victims of Rape and Incest-Other Services-NA-NA",
+        "originalServiceName": "Victims of Rape and Incest",
+        "serviceName": "Victims of Rape and Incest",
+        "objectType": "service",
+        "category": "Other Services",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Victims of Rape and Incest-Other Services-NA-NA",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "a544d66e-7b71-41df-88a8-b00aea03120b",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:59.489Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.776-04:00"
+      },
+      {
+        "originalName": "Urgent Care-Outpatient-NA-Emergency Services",
+        "originalServiceName": "Urgent Care",
+        "serviceName": "Urgent Care",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "NA",
+        "level": "Emergency Services",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Urgent Care-Outpatient-NA-Emergency Services",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "30b6a2d6-84e3-4887-801e-b4011a9ee5b2",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:52.110Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.631-04:00"
+      },
+      {
+        "originalName": "Treatment of Sexual Assault Victims-NA-NA-NA",
+        "originalServiceName": "Treatment of Sexual Assault Victims",
+        "serviceName": "Treatment of Sexual Assault Victims",
+        "objectType": "service",
+        "category": "NA",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Treatment of Sexual Assault Victims-NA-NA-NA",
+        "tags": ["Fix of Initial misspelling Cigna services"],
+        "objectId": "09d5fade-683c-416e-bffb-44e9f9466619",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-02T20:05:16.604Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.485-04:00"
+      },
+      {
+        "originalName": "Treatment of Phenylketonuria-NA-NA-NA",
+        "originalServiceName": "Treatment of Phenylketonuria",
+        "serviceName": "Treatment of Phenylketonuria",
+        "objectType": "service",
+        "category": "NA",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Treatment of Phenylketonuria-NA-NA-NA",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "305351e0-8b40-469f-9a92-de4bb4fa7880",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:53:01.555Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.338-04:00"
+      },
+      {
+        "originalName": "Treatment in a Multidisciplinary Rehabilitation Program-Inpatient-NA-Rehabilitative",
+        "originalServiceName": "Treatment in a Multidisciplinary Rehabilitation Program",
+        "serviceName": "Treatment in a Multidisciplinary Rehabilitation Program",
+        "objectType": "service",
+        "category": "Inpatient",
+        "subCategory": "NA",
+        "level": "Rehabilitative",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Treatment in a Multidisciplinary Rehabilitation Program-Inpatient-NA-Rehabilitative",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "33159726-d833-4b98-9cac-e88908bb3ac1",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:53:00.577Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.193-04:00"
+      },
+      {
+        "originalName": "Transplant with Travel Benefit-Inpatient-Hospital-Surgery",
+        "originalServiceName": "Transplant with Travel Benefit",
+        "serviceName": "Transplant with Travel Benefit",
+        "objectType": "service",
+        "category": "Inpatient",
+        "subCategory": "Hospital",
+        "level": "Surgery",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Transplant with Travel Benefit-Inpatient-Hospital-Surgery",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "c389d33d-5667-4b4e-87d6-e21a52748574",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:52.769Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:49.043-04:00"
+      },
+      {
+        "originalName": "Transplant Non Contracted-Inpatient-Hospital-Surgery",
+        "originalServiceName": "Transplant Non Contracted",
+        "serviceName": "Transplant Non Contracted",
+        "objectType": "service",
+        "category": "Inpatient",
+        "subCategory": "Hospital",
+        "level": "Surgery",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Transplant Non Contracted-Inpatient-Hospital-Surgery",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "46d5a75b-7257-4414-a4e0-34054f5517d8",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:52.950Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.904-04:00"
+      },
+      {
+        "originalName": "Transplant Contracted-Inpatient-Hospital-Surgery",
+        "originalServiceName": "Transplant Contracted",
+        "serviceName": "Transplant Contracted",
+        "objectType": "service",
+        "category": "Inpatient",
+        "subCategory": "Hospital",
+        "level": "Surgery",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Transplant Contracted-Inpatient-Hospital-Surgery",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "2e3e3156-3145-4738-973a-f9f3300bdfa1",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:52.853Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.763-04:00"
+      },
+      {
+        "originalName": "Therapeutic Contact Lenses-Outpatient-NA-Pediatric Vision",
+        "originalServiceName": "Therapeutic Contact Lenses",
+        "serviceName": "Therapeutic Contact Lenses",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "NA",
+        "level": "Pediatric Vision",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Therapeutic Contact Lenses-Outpatient-NA-Pediatric Vision",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "8932cf6b-f92e-4fdb-ab9c-b36e91c695e5",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:54.990Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.618-04:00"
+      },
+      {
+        "originalName": "Temporomandibular Joint Dysfunction-NA-NA-NA",
+        "originalServiceName": "Temporomandibular Joint Dysfunction",
+        "serviceName": "Temporomandibular Joint Dysfunction",
+        "objectType": "service",
+        "category": "NA",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Dental"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Temporomandibular Joint Dysfunction-NA-NA-NA",
+        "tags": ["Initial Cigna Dental services"],
+        "objectId": "07cd8954-658d-44c6-8c22-af5bd5c87193",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:53:06.059Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.471-04:00"
+      },
+      {
+        "originalName": "Temporomandibular Joint Disorders-Outpatient-Other Facility-Treatment",
+        "originalServiceName": "Temporomandibular Joint Disorders",
+        "serviceName": "Temporomandibular Joint Disorders",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Other Facility",
+        "level": "Treatment",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Temporomandibular Joint Disorders-Outpatient-Other Facility-Treatment",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "84b745be-1bf5-46d3-9cb4-6d323b0915db",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:59.195Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.327-04:00"
+      },
+      {
+        "originalName": "Surgical Services-Outpatient-Physician-Surgery",
+        "originalServiceName": "Surgical Services",
+        "serviceName": "Surgical Services",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Physician",
+        "level": "Surgery",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Surgical Services-Outpatient-Physician-Surgery",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "3530899d-a1f2-4b5d-bacf-45959e9c7bdb",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:51.880Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.187-04:00"
+      },
+      {
+        "originalName": "Surgical Removal of Impacted Tooth-NA-NA-Major Restorative",
+        "originalServiceName": "Surgical Removal of Impacted Tooth",
+        "serviceName": "Surgical Removal of Impacted Tooth",
+        "objectType": "service",
+        "category": "NA",
+        "subCategory": "NA",
+        "level": "Major Restorative",
+        "productClasses": ["Dental"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Surgical Removal of Impacted Tooth-NA-NA-Major Restorative",
+        "tags": ["Initial Cigna Dental services"],
+        "objectId": "dc86721e-17b8-4779-b89d-85045d4b17d6",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:53:05.781Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:48.041-04:00"
+      },
+      {
+        "originalName": "Supplemental Oxygen-Other Services-NA-NA",
+        "originalServiceName": "Supplemental Oxygen",
+        "serviceName": "Supplemental Oxygen",
+        "objectType": "service",
+        "category": "Other Services",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Supplemental Oxygen-Other Services-NA-NA",
+        "tags": ["Cigna service needed for 2022"],
+        "objectId": "5d532002-4d5b-42e3-8c2d-1911db18287c",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2021-03-15T19:52:40.175Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.894-04:00"
+      },
+      {
+        "originalName": "Speech Therapy-Outpatient-Rehab Facility-Rehabilitative",
+        "originalServiceName": "Speech Therapy",
+        "serviceName": "Speech Therapy",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Rehab Facility",
+        "level": "Rehabilitative",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Speech Therapy-Outpatient-Rehab Facility-Rehabilitative",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "ab58b26a-df55-47ef-ac60-309b500e6172",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:51.195Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.748-04:00"
+      },
+      {
+        "originalName": "Speech Therapy-Outpatient-Rehab Facility-Habilitative",
+        "originalServiceName": "Speech Therapy",
+        "serviceName": "Speech Therapy",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Rehab Facility",
+        "level": "Habilitative",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Speech Therapy-Outpatient-Rehab Facility-Habilitative",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "cf6e509d-fb15-4096-88a7-67fc10ca374e",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:51.569Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.606-04:00"
+      },
+      {
+        "originalName": "Specialty Drugs and Other High Cost Medications-Outpatient-Pharmacy-Retail",
+        "originalServiceName": "Specialty Drugs and Other High Cost Medications",
+        "serviceName": "Specialty Drugs and Other High Cost Medications",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Retail",
+        "productClasses": ["Pharmacy"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Specialty Drugs and Other High Cost Medications-Outpatient-Pharmacy-Retail",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "42c19abb-de3a-4c7e-94c2-6f1cd6b03e97",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:54.133Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.459-04:00"
+      },
+      {
+        "originalName": "Specialty Drugs and Other High Cost Medications-Outpatient-Pharmacy-Mail Order",
+        "originalServiceName": "Specialty Drugs and Other High Cost Medications",
+        "serviceName": "Specialty Drugs and Other High Cost Medications",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Pharmacy",
+        "level": "Mail Order",
+        "productClasses": ["Pharmacy"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Specialty Drugs and Other High Cost Medications-Outpatient-Pharmacy-Mail Order",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "11597022-2346-47e4-a876-b3cede0219f0",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:54.553Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.309-04:00"
+      },
+      {
+        "originalName": "Specialty care not available from an In-Network Provider-Other Services-NA-NA",
+        "originalServiceName": "Specialty care not available from an In-Network Provider",
+        "serviceName": "Specialty care not available from an In-Network Provider",
+        "objectType": "service",
+        "category": "Other Services",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Specialty care not available from an In-Network Provider-Other Services-NA-NA",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "04f1406f-711a-4807-96a6-e5b65252349c",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:53:00.035Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.158-04:00"
+      },
+      {
+        "originalName": "Specialized Formula-Outpatient-NA-NA",
+        "originalServiceName": "Specialized Formula",
+        "serviceName": "Specialized Formula",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "NA",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Specialized Formula-Outpatient-NA-NA",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "7f4aef01-14de-4e74-a44b-f2a3170931f5",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:53:00.837Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:47.010-04:00"
+      },
+      {
+        "originalName": "Specialist Visit-Outpatient-Specialist Office-NA",
+        "originalServiceName": "Specialist Visit",
+        "serviceName": "Specialist Visit",
+        "objectType": "service",
+        "category": "Outpatient",
+        "subCategory": "Specialist Office",
+        "level": "NA",
+        "productClasses": ["Medical"],
+        "productTypes": ["HMO"],
+        "effectiveDate": "2015-01-01T00:00:00-05:00",
+        "endDate": "2099-12-31T00:00:00-05:00",
+        "name": "Specialist Visit-Outpatient-Specialist Office-NA",
+        "tags": ["Initial Cigna Medical services"],
+        "objectId": "fc3c4941-827e-4329-a808-bbd847ed604b",
+        "createdBy": "admin@cigna.com",
+        "creationDate": "2020-12-09T20:52:49.350Z",
+        "lastModifiedBy": "admin@cigna.com",
+        "lastModificationDate": "2021-03-17T10:51:46.865-04:00"
+      }
+    ]
+  },
+  "facets": {
+    "category": {
+      "type": "xs:string",
+      "facetValues": [
+        { "name": "Outpatient", "count": 102, "value": "Outpatient" },
+        { "name": "NA", "count": 47, "value": "NA" },
+        { "name": "Inpatient", "count": 11, "value": "Inpatient" },
+        {
+          "name": "Ancillary Services",
+          "count": 7,
+          "value": "Ancillary Services"
+        },
+        { "name": "Other Services", "count": 7, "value": "Other Services" }
+      ]
+    },
+    "effectiveDate": { "type": "bucketed", "facetValues": [] },
+    "isEHBEligible": {
+      "type": "xs:string",
+      "facetValues": [{ "name": "Yes", "count": 6, "value": "Yes" }]
+    },
+    "level": {
+      "type": "xs:string",
+      "facetValues": [
+        { "name": "NA", "count": 44, "value": "NA" },
+        {
+          "name": "Major Restorative",
+          "count": 12,
+          "value": "Major Restorative"
+        },
+        { "name": "Retail", "count": 12, "value": "Retail" },
+        { "name": "Treatment", "count": 12, "value": "Treatment" },
+        { "name": "Surgery", "count": 11, "value": "Surgery" },
+        { "name": "Preventive", "count": 10, "value": "Preventive" },
+        { "name": "Diagnostic", "count": 9, "value": "Diagnostic" },
+        { "name": "DME", "count": 8, "value": "DME" },
+        { "name": "Rehabilitative", "count": 8, "value": "Rehabilitative" },
+        { "name": "Mail", "count": 6, "value": "Mail" },
+        { "name": "Mail Order", "count": 6, "value": "Mail Order" },
+        {
+          "name": "Basic Restorative",
+          "count": 4,
+          "value": "Basic Restorative"
+        },
+        {
+          "name": "Emergency Services",
+          "count": 4,
+          "value": "Emergency Services"
+        },
+        { "name": "Habilitative", "count": 4, "value": "Habilitative" },
+        { "name": "Pediatric Dental", "count": 4, "value": "Pediatric Dental" },
+        { "name": "Pediatric Vision", "count": 4, "value": "Pediatric Vision" },
+        {
+          "name": "Maternity and Newborn Care",
+          "count": 3,
+          "value": "Maternity and Newborn Care"
+        },
+        { "name": "Supportive Care", "count": 3, "value": "Supportive Care" },
+        { "name": "Wellness", "count": 3, "value": "Wellness" },
+        { "name": "Adult Dental", "count": 2, "value": "Adult Dental" },
+        {
+          "name": "Disease Management",
+          "count": 2,
+          "value": "Disease Management"
+        },
+        { "name": "Adult Vision", "count": 1, "value": "Adult Vision" },
+        { "name": "Child Hearing", "count": 1, "value": "Child Hearing" },
+        {
+          "name": "Mental Health and Substance Abuse",
+          "count": 1,
+          "value": "Mental Health and Substance Abuse"
+        }
+      ]
+    },
+    "lineOfBusiness": { "type": "xs:string", "facetValues": [] },
+    "originalServiceName": {
+      "type": "xs:string",
+      "facetValues": [
+        {
+          "name": "Primary Care Visit",
+          "count": 4,
+          "value": "Primary Care Visit"
+        },
+        {
+          "name": "Mental Health/Substance Use Visit",
+          "count": 3,
+          "value": "Mental Health/Substance Use Visit"
+        },
+        { "name": "Orthodontia", "count": 3, "value": "Orthodontia" },
+        {
+          "name": "Basic Restorative",
+          "count": 2,
+          "value": "Basic Restorative"
+        },
+        { "name": "Chiropractic", "count": 2, "value": "Chiropractic" },
+        {
+          "name": "Delivery and Services for Maternity Care",
+          "count": 2,
+          "value": "Delivery and Services for Maternity Care"
+        },
+        { "name": "Dialysis", "count": 2, "value": "Dialysis" },
+        { "name": "Facility Surgery", "count": 2, "value": "Facility Surgery" },
+        { "name": "Generic Drugs", "count": 2, "value": "Generic Drugs" },
+        {
+          "name": "Generic Drugs (Preventive)",
+          "count": 2,
+          "value": "Generic Drugs (Preventive)"
+        },
+        {
+          "name": "Generic Drugs-Preventive",
+          "count": 2,
+          "value": "Generic Drugs-Preventive"
+        },
+        {
+          "name": "Home Health Care Services",
+          "count": 2,
+          "value": "Home Health Care Services"
+        },
+        { "name": "Major Services", "count": 2, "value": "Major Services" },
+        {
+          "name": "Non-Preferred Drugs",
+          "count": 2,
+          "value": "Non-Preferred Drugs"
+        },
+        {
+          "name": "Non-Preferred Drugs (Preventive)",
+          "count": 2,
+          "value": "Non-Preferred Drugs (Preventive)"
+        },
+        {
+          "name": "Non-Preferred Drugs-Preventive",
+          "count": 2,
+          "value": "Non-Preferred Drugs-Preventive"
+        },
+        {
+          "name": "Occupational Therapy",
+          "count": 2,
+          "value": "Occupational Therapy"
+        },
+        { "name": "Physical Therapy", "count": 2, "value": "Physical Therapy" },
+        {
+          "name": "Preferred Brand Drugs",
+          "count": 2,
+          "value": "Preferred Brand Drugs"
+        },
+        {
+          "name": "Preferred Drugs (Preventive)",
+          "count": 2,
+          "value": "Preferred Drugs (Preventive)"
+        },
+        {
+          "name": "Preferred Drugs-Preventive",
+          "count": 2,
+          "value": "Preferred Drugs-Preventive"
+        },
+        {
+          "name": "Preferred Generic Drugs",
+          "count": 2,
+          "value": "Preferred Generic Drugs"
+        },
+        {
+          "name": "Preferred Insulin",
+          "count": 2,
+          "value": "Preferred Insulin"
+        },
+        {
+          "name": "Preventive and Diagnostic",
+          "count": 2,
+          "value": "Preventive and Diagnostic"
+        },
+        {
+          "name": "Specialty Drugs and Other High Cost Medications",
+          "count": 2,
+          "value": "Specialty Drugs and Other High Cost Medications"
+        },
+        { "name": "Speech Therapy", "count": 2, "value": "Speech Therapy" },
+        { "name": "Abortion", "count": 1, "value": "Abortion" },
+        {
+          "name": "Abortion (Public funding Is Prohibited)",
+          "count": 1,
+          "value": "Abortion (Public funding Is Prohibited)"
+        },
+        {
+          "name": "Accidental Dental",
+          "count": 1,
+          "value": "Accidental Dental"
+        },
+        { "name": "Acupuncture", "count": 1, "value": "Acupuncture" },
+        { "name": "Allergy Testing", "count": 1, "value": "Allergy Testing" },
+        {
+          "name": "Amino-Acid Based Formulas",
+          "count": 1,
+          "value": "Amino-Acid Based Formulas"
+        },
+        { "name": "Anesthesia", "count": 1, "value": "Anesthesia" },
+        {
+          "name": "Applied Behavior Analysis Based Therapies",
+          "count": 1,
+          "value": "Applied Behavior Analysis Based Therapies"
+        },
+        {
+          "name": "Autism Spectrum Disorder Diagnostic Testing",
+          "count": 1,
+          "value": "Autism Spectrum Disorder Diagnostic Testing"
+        },
+        {
+          "name": "Autism Spectrum Disorder Evaluation",
+          "count": 1,
+          "value": "Autism Spectrum Disorder Evaluation"
+        },
+        {
+          "name": "Autism Spectrum Disorder Treatment",
+          "count": 1,
+          "value": "Autism Spectrum Disorder Treatment"
+        },
+        {
+          "name": "Bariatric Surgery",
+          "count": 1,
+          "value": "Bariatric Surgery"
+        },
+        { "name": "Bridges", "count": 1, "value": "Bridges" },
+        {
+          "name": "Bridges, Crown and Inlay Repair",
+          "count": 1,
+          "value": "Bridges, Crown and Inlay Repair"
+        },
+        {
+          "name": "Cardiac Rehabilitation",
+          "count": 1,
+          "value": "Cardiac Rehabilitation"
+        },
+        {
+          "name": "Cardiac and Pulmonary Rehabilitation",
+          "count": 1,
+          "value": "Cardiac and Pulmonary Rehabilitation"
+        },
+        { "name": "Chemotherapy", "count": 1, "value": "Chemotherapy" },
+        { "name": "Clinical Trials", "count": 1, "value": "Clinical Trials" },
+        {
+          "name": "Contraceptive Devices",
+          "count": 1,
+          "value": "Contraceptive Devices"
+        },
+        { "name": "Cosmetic Surgery", "count": 1, "value": "Cosmetic Surgery" },
+        { "name": "Denture Repair", "count": 1, "value": "Denture Repair" },
+        { "name": "Dentures", "count": 1, "value": "Dentures" },
+        {
+          "name": "Diabetes Education and Self-Management Training",
+          "count": 1,
+          "value": "Diabetes Education and Self-Management Training"
+        },
+        {
+          "name": "Diabetic Equipment",
+          "count": 1,
+          "value": "Diabetic Equipment"
+        },
+        { "name": "Diabetic Lab", "count": 1, "value": "Diabetic Lab" },
+        {
+          "name": "Diabetic Supplies (Medical)",
+          "count": 1,
+          "value": "Diabetic Supplies (Medical)"
+        },
+        {
+          "name": "Diagnostic Imaging",
+          "count": 1,
+          "value": "Diagnostic Imaging"
+        },
+        {
+          "name": "Disposable Medical Supplies",
+          "count": 1,
+          "value": "Disposable Medical Supplies"
+        },
+        {
+          "name": "Durable Medical Equipment",
+          "count": 1,
+          "value": "Durable Medical Equipment"
+        },
+        {
+          "name": "Early Intervention Services",
+          "count": 1,
+          "value": "Early Intervention Services"
+        },
+        {
+          "name": "Elective Contact Lenses",
+          "count": 1,
+          "value": "Elective Contact Lenses"
+        },
+        {
+          "name": "Emergency Care to Relieve Pain",
+          "count": 1,
+          "value": "Emergency Care to Relieve Pain"
+        },
+        {
+          "name": "Emergency Room Services",
+          "count": 1,
+          "value": "Emergency Room Services"
+        },
+        {
+          "name": "Emergency Transportation/Ambulance",
+          "count": 1,
+          "value": "Emergency Transportation/Ambulance"
+        },
+        {
+          "name": "Endodontic Therapy",
+          "count": 1,
+          "value": "Endodontic Therapy"
+        },
+        {
+          "name": "Eye Glasses - Child",
+          "count": 1,
+          "value": "Eye Glasses - Child"
+        },
+        {
+          "name": "Facility Services",
+          "count": 1,
+          "value": "Facility Services"
+        },
+        { "name": "Fillings", "count": 1, "value": "Fillings" },
+        { "name": "Fluoride", "count": 1, "value": "Fluoride" },
+        {
+          "name": "Formulary Diabetic Supplies",
+          "count": 1,
+          "value": "Formulary Diabetic Supplies"
+        },
+        {
+          "name": "Glasses or contact lenses following an eye injury or surgery",
+          "count": 1,
+          "value": "Glasses or contact lenses following an eye injury or surgery"
+        },
+        { "name": "Hearing Aids", "count": 1, "value": "Hearing Aids" },
+        { "name": "Hearing Services", "count": 1, "value": "Hearing Services" },
+        {
+          "name": "Home visits for newborns",
+          "count": 1,
+          "value": "Home visits for newborns"
+        },
+        { "name": "Hospice Services", "count": 1, "value": "Hospice Services" },
+        {
+          "name": "Imaging CT/PET Scans MRIs",
+          "count": 1,
+          "value": "Imaging CT/PET Scans MRIs"
+        },
+        { "name": "Immunization", "count": 1, "value": "Immunization" },
+        {
+          "name": "Infertility Services",
+          "count": 1,
+          "value": "Infertility Services"
+        },
+        { "name": "Infusion Therapy", "count": 1, "value": "Infusion Therapy" },
+        {
+          "name": "Inlays, Onlays and Crowns",
+          "count": 1,
+          "value": "Inlays, Onlays and Crowns"
+        },
+        { "name": "Laboratory", "count": 1, "value": "Laboratory" },
+        {
+          "name": "Long-Term Custodial Nursing Home Care",
+          "count": 1,
+          "value": "Long-Term Custodial Nursing Home Care"
+        },
+        {
+          "name": "Major Periodontal Procedures",
+          "count": 1,
+          "value": "Major Periodontal Procedures"
+        },
+        { "name": "Mammograms", "count": 1, "value": "Mammograms" },
+        { "name": "Mastectomy", "count": 1, "value": "Mastectomy" },
+        {
+          "name": "Medical Food Products for Inherited Metabolic Disease",
+          "count": 1,
+          "value": "Medical Food Products for Inherited Metabolic Disease"
+        },
+        {
+          "name": "Medically Necessary Supplies",
+          "count": 1,
+          "value": "Medically Necessary Supplies"
+        },
+        {
+          "name": "Mental Health/Substance Use Facility",
+          "count": 1,
+          "value": "Mental Health/Substance Use Facility"
+        },
+        {
+          "name": "Mental Health/Substance Use Services",
+          "count": 1,
+          "value": "Mental Health/Substance Use Services"
+        },
+        {
+          "name": "Metformin (non-insulin Rx)",
+          "count": 1,
+          "value": "Metformin (non-insulin Rx)"
+        },
+        {
+          "name": "Minor Periodontal Procedures",
+          "count": 1,
+          "value": "Minor Periodontal Procedures"
+        },
+        {
+          "name": "Modified Low Protein Foods & Metabolic Formula",
+          "count": 1,
+          "value": "Modified Low Protein Foods & Metabolic Formula"
+        },
+        {
+          "name": "Naprapathic Services",
+          "count": 1,
+          "value": "Naprapathic Services"
+        },
+        {
+          "name": "Newborn Hearing Benefits",
+          "count": 1,
+          "value": "Newborn Hearing Benefits"
+        },
+        {
+          "name": "Non-Routine X-Ray",
+          "count": 1,
+          "value": "Non-Routine X-Ray"
+        },
+        {
+          "name": "Nutritional Counseling",
+          "count": 1,
+          "value": "Nutritional Counseling"
+        },
+        {
+          "name": "Office Related Services",
+          "count": 1,
+          "value": "Office Related Services"
+        },
+        {
+          "name": "Oral Contraceptives",
+          "count": 1,
+          "value": "Oral Contraceptives"
+        },
+        { "name": "Oral Exams", "count": 1, "value": "Oral Exams" },
+        {
+          "name": "Oral Surgeries Except Simple Extractions",
+          "count": 1,
+          "value": "Oral Surgeries Except Simple Extractions"
+        },
+        {
+          "name": "Orthopedic Appliances",
+          "count": 1,
+          "value": "Orthopedic Appliances"
+        },
+        { "name": "Orthotics", "count": 1, "value": "Orthotics" },
+        {
+          "name": "Other Practitioner Office Visit",
+          "count": 1,
+          "value": "Other Practitioner Office Visit"
+        },
+        {
+          "name": "Physician Services",
+          "count": 1,
+          "value": "Physician Services"
+        }
+      ]
+    },
+    "productClasses": {
+      "type": "xs:string",
+      "facetValues": [
+        { "name": "Medical", "count": 131, "value": "Medical" },
+        { "name": "Dental", "count": 31, "value": "Dental" },
+        { "name": "Pharmacy", "count": 12, "value": "Pharmacy" }
+      ]
+    },
+    "subCategory": {
+      "type": "xs:string",
+      "facetValues": [
+        { "name": "NA", "count": 75, "value": "NA" },
+        { "name": "Pharmacy", "count": 28, "value": "Pharmacy" },
+        { "name": "Other Facility", "count": 20, "value": "Other Facility" },
+        { "name": "Other Provider", "count": 11, "value": "Other Provider" },
+        { "name": "Rehab Facility", "count": 9, "value": "Rehab Facility" },
+        { "name": "Hospital", "count": 8, "value": "Hospital" },
+        { "name": "Physician Office", "count": 6, "value": "Physician Office" },
+        { "name": "Physician", "count": 3, "value": "Physician" },
+        {
+          "name": "Specialist Office",
+          "count": 3,
+          "value": "Specialist Office"
+        },
+        {
+          "name": "Dedicated Virtual Physician",
+          "count": 2,
+          "value": "Dedicated Virtual Physician"
+        },
+        { "name": "Dental Office", "count": 2, "value": "Dental Office" },
+        { "name": "PCP Office", "count": 2, "value": "PCP Office" },
+        {
+          "name": "Ambulatory/Freestanding",
+          "count": 1,
+          "value": "Ambulatory/Freestanding"
+        },
+        {
+          "name": "Participating Virtual Physician",
+          "count": 1,
+          "value": "Participating Virtual Physician"
+        },
+        { "name": "Telehealth", "count": 1, "value": "Telehealth" },
+        { "name": "Transport", "count": 1, "value": "Transport" },
+        { "name": "Virtual", "count": 1, "value": "Virtual" }
+      ]
+    }
+  }
+}
