@@ -1,0 +1,8 @@
+{
+    "errorCode": "NOT_FOUND",
+    "errorDetails": ["Object of collection services with Id 2908b47c-45e2-4fbe-9290-70f487a94c29 not found,"],
+    "errorId": "31666074-f5a1-4bed-bc15-eacd8383aa98",
+    "errorMessage": "Resource not found",
+    "httpStatus": "NOT_FOUND",
+    "httpStatusCode": 404
+}

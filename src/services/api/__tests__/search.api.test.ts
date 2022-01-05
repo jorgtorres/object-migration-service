@@ -18,6 +18,6 @@ it('calls axios and return service by criteria', async () => {
         userToken: ''
     };
     const sourceCMApiService = new CMApiService().withEnvironment(EnvironmentTypeEnum.BLDINT, migrationRequest);
-    const sourceService: IService = await sourceCMApiService.getByObjectTypeAndId<IService>(migrationRequest.objectType, 'objectId', 2);
+    const sourceService: IService = await sourceCMApiService.getByObjectTypeAndId<IService>(migrationRequest.objectType, 'd0d431ea-5fa3-4dd7-86d6-b712225791dc', 2);
     expect(sourceService).not.toBeNull();
 });

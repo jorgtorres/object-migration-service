@@ -4,7 +4,7 @@ import { TenantTypeEnum } from '../../../types/tenant.types';
 import migrationFactoryService from '../../migration.factory.service';
 import MigrationResponse from '../../../dtos/migration.response.dto';
 
-test('should migrate service and return object name', async () => {
+test('should migrate service and return migrated object', async () => {
     const migrationRequest = {
         objectType: ObjectTypeEnum.SERVICE,
         sourceEnvironment: EnvironmentTypeEnum.BLDINT,
@@ -12,11 +12,11 @@ test('should migrate service and return object name', async () => {
         targetEnvironment: EnvironmentTypeEnum.DEVINT,
         objects: [
             {
-                objectId: '2908b47c-45e2-4fbe-9290-70f487a94c28',
-                targetName: 'Vision care Medicare covered - Glasses/Contacts following Medicare-covered cataract surgery'
+                objectId: 'd0d431ea-5fa3-4dd7-86d6-b712225791dc',
+                targetName: 'Maternity Delivery - not global-Office Visits-NA-NA'
             }
         ],
-        userToken: 'Bearer eyAidXNlcm5hbWUiOiJhZG1pbkBhbnRoZW0uY29tIiwKICAib3JnYW5pemF0aW9uIjoiYW50aGVtLmNvbSIsCiAgInJvbGVzIjpbIkhSU3VwZXJBZG1pbiIsICJPYmplY3RNaWdyYXRpb25fVGVtcGxhdGVfVXNlciJdCn0='
+        userToken: ''
     };
     const objectMigrationResponse: MigrationResponse = await migrationFactoryService.getMigrationService(migrationRequest.objectType).migrate(migrationRequest);
     expect(objectMigrationResponse).not.toBeNull();
@@ -35,8 +35,25 @@ test('should not find the objectId in the source environment', async () => {
                 targetName: 'Vision care Medicare covered - Glasses/Contacts following Medicare-covered cataract surgery'
             }
         ],
-        userToken: 'Bearer eyAidXNlcm5hbWUiOiJhZG1pbkBhbnRoZW0uY29tIiwKICAib3JnYW5pemF0aW9uIjoiYW50aGVtLmNvbSIsCiAgInJvbGVzIjpbIkhSU3VwZXJBZG1pbiIsICJPYmplY3RNaWdyYXRpb25fVGVtcGxhdGVfVXNlciJdCn0='
+        userToken: ''
     };
     const objectMigrationResponse: MigrationResponse = await migrationFactoryService.getMigrationService(migrationRequest.objectType).migrate(migrationRequest);
     expect(objectMigrationResponse?.unsuccessful![0].cause).toContain('not found');
+});
+
+test('should create a object in the target environment', async () => {
+    const migrationRequest = {
+        objectType: ObjectTypeEnum.SERVICE,
+        sourceEnvironment: EnvironmentTypeEnum.BLDINT,
+        tenant: TenantTypeEnum.ANTHEM,
+        targetEnvironment: EnvironmentTypeEnum.DEVINT,
+        objects: [
+            {
+                objectId: '417d6e0b-38d1-405b-9b4d-c8a294753adf',
+                targetName: 'HRAF HMO Large saasasaices-Air-Alternative Medicine15'
+            }
+        ],
+        userToken: ''
+    };
+    const objectMigrationResponse: MigrationResponse = await migrationFactoryService.getMigrationService(migrationRequest.objectType).migrate(migrationRequest);
 });

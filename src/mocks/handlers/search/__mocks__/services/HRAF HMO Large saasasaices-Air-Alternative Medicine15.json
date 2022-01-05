@@ -1,0 +1,13 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "TYPE:\"service\" AND (=originalServiceName:\"HRAF HMO Large saasasaices-Air-Alternative Medicine15\") AND (=category:\"Additional Benefits\") AND (=subCategory:\"Air\") AND (=level:\"Alternative Medicine\")"
+        },
+        "qt": 25,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": { "numFound": 0, "start": 1, "rows": 0, "docs": [] }
+}

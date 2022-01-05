@@ -49,7 +49,7 @@ class ServiceMigrationService implements IMigrationService {
                 await sourceCMApiService
                     .getByObjectTypeAndId<IService>(migrationRequest.objectType, objectId, 2)
                     .then(async (sourceService: IService) => {
-                        sourceService.originalServiceName = targetName ? targetName : sourceService.name;
+                        sourceService.name = targetName ? targetName : sourceService.name;
                         const serviceSearchCriteria: ServiceSearchObject = {
                             originalServiceName: sourceService.originalServiceName,
                             category: sourceService.category,

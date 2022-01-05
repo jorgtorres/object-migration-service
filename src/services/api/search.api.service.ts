@@ -15,7 +15,7 @@ const NAMESPACE = 'SEARCH api service';
 class SearchApiService extends ApiBaseService {
     public async getServiceByCriteria<T>(criteria: ServiceSearchObject): Promise<T> {
         return new Promise((resolve, reject) => {
-            let searchCriteria = ` AND (=originalServiceName:"${encodeURIComponent(criteria.originalServiceName)}")`;
+            let searchCriteria = `AND (=originalServiceName:"${encodeURIComponent(criteria.originalServiceName)}")`;
             searchCriteria += ` AND (=category:"${encodeURIComponent(criteria.category)}")`;
             searchCriteria += ` AND (=subCategory:"${encodeURIComponent(criteria.subCategory)}")`;
             searchCriteria += ` AND (=level:"${encodeURIComponent(criteria.level)}")`;
@@ -45,7 +45,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getAbbreviationByCriteria<T>(criteria: AbbreviationSearchObject): Promise<T> {
         return new Promise((resolve, reject) => {
-            let searchCriteria = ` AND component:"${criteria.component}"`;
+            let searchCriteria = `AND component:"${criteria.component}"`;
             searchCriteria += ` AND (=originalTerm:"${criteria.originalTerm}")`;
             const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"abbreviation" ${searchCriteria}`;
             axios

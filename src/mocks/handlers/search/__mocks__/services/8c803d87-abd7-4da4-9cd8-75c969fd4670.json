@@ -1,0 +1,57 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": { "q": "TYPE:\"service\" AND originalName: \"Maternity Delivery - not global-Office Visits-NA-NA\"" },
+        "qt": 3750,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 2,
+        "start": 1,
+        "rows": 2,
+        "docs": [
+            {
+                "category": "Office Visits",
+                "effectiveDate": "2015-01-01T00:00:00-05:00",
+                "endDate": "2099-12-31T00:00:00-05:00",
+                "level": "NA",
+                "name": "Maternity Delivery - not global-Office Visits-NA-NA",
+                "objectType": "service",
+                "originalName": "Maternity Delivery - not global-Office Visits-NA-NA",
+                "originalServiceName": "Maternity Delivery - not global",
+                "productClasses": ["Medical"],
+                "productTypes": ["HMO"],
+                "serviceName": "8-Maternity Delivery - not global",
+                "subCategory": "NA",
+                "udfservice_alias1": "8",
+                "objectId": "8c803d87-abd7-4da4-9cd8-75c969fd4670",
+                "createdBy": "admin@anthem.com",
+                "creationDate": "2021-12-27T08:34:52.004-05:00",
+                "lastModifiedBy": "admin@anthem.com",
+                "lastModificationDate": "2021-12-27T08:34:52.004-05:00"
+            },
+            {
+                "subCategory": "NA",
+                "originalServiceName": "Maternity Delivery - not global",
+                "level": "NA",
+                "endDate": "2099-12-31T00:00:00-05:00",
+                "lastModifiedBy": "admin@anthem.com",
+                "productTypes": ["HMO"],
+                "udfservice_alias1": "8",
+                "serviceName": "8-Maternity Delivery - not global",
+                "creationDate": "2018-02-02T06:57:10.644-05:00",
+                "objectType": "service",
+                "originalName": "Maternity Delivery - not global-Office Visits-NA-NA",
+                "productClasses": ["Medical"],
+                "lastModificationDate": "2021-12-15T00:45:24.775Z",
+                "createdBy": "admin@anthem.com",
+                "name": "8-Maternity Delivery - not global-Office Visits-NA-NA",
+                "category": "Office Visits",
+                "effectiveDate": "2015-01-01T00:00:00-05:00",
+                "objectId": "cdcae11f-2776-4b77-911e-29f4363f6acb"
+            }
+        ]
+    }
+}
