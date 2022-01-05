@@ -17,7 +17,7 @@ const customHandlers = [
                 return res(ctx.status(200), ctx.json(plan1));
             } else if (query.startsWith(`TYPE:"abbreviation" AND component:"Service name" AND (=originalTerm:"HRAF HMO Large saasasaices-Air-Alternative Medicine15")`)) {
                 return res(ctx.status(200), ctx.json(abbreviation1));
-            } else if (/TYPE:"group"*/.test(query)) {
+            } else if (/TYPE:"service"*/.test(query)) {
                 return res(ctx.status(200), ctx.json(mockServices));
             }
         }
@@ -30,7 +30,7 @@ const customHandlers = [
                 return res(ctx.status(200), ctx.json(plan2));
             } else if (query.startsWith(`TYPE:"service" AND (=originalServiceName:"HRAF HMO Large saasasaices-Air-Alternative Medicine15"`)) {
                 return res(ctx.status(200), ctx.json(plannotfound));
-            } else if (/TYPE:"group"*/.test(query)) {
+            } else if (/TYPE:"service"*/.test(query)) {
                 return res(ctx.status(200), ctx.json(mockServices));
             }
         }
