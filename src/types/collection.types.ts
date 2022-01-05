@@ -12,6 +12,7 @@ export enum CollectionTypeEnum {
     TEMPLATE_SOURCES = 'templateSources',
     REGIONS = 'regions',
     SERVICE_AREAS = 'serviceAreas',
+    SERVICES = 'services',
     FINDREPLACE_RULES = 'findReplaceRules',
     SHOW_RULES = 'showRules',
     SHOW_RULE_EXPRESSION = 'showRuleExpression',

@@ -1,0 +1,36 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": { "q": "TYPE:\"service\" AND objectId: \"d0d431ea-5fa3-4dd7-86d6-b712225791dc\"" },
+        "qt": 25,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 1,
+        "start": 1,
+        "rows": 1,
+        "docs": [
+            {
+                "subCategory": "NA",
+                "originalServiceName": "Maternity Delivery - not global",
+                "level": "NA",
+                "endDate": "2099-12-31T00:00:00-05:00",
+                "lastModifiedBy": "admin@anthem.com",
+                "productTypes": ["HMO"],
+                "serviceName": "8-Maternity Delivery - not global",
+                "creationDate": "2018-01-31T15:13:23.942-05:00",
+                "objectType": "service",
+                "originalName": "Maternity Delivery - not global-Office Visits-NA-NA",
+                "productClasses": ["Medical"],
+                "lastModificationDate": "2020-12-23T01:16:27.402Z",
+                "createdBy": "admin@anthem.com",
+                "name": "8-Maternity Delivery - not global-Office Visits-NA-NA",
+                "category": "Office Visits",
+                "effectiveDate": "2015-01-01T00:00:00-05:00",
+                "objectId": "d0d431ea-5fa3-4dd7-86d6-b712225791dc"
+            }
+        ]
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "productClasses" : [ "Medical" ],
+  "serviceName" : "HRAF HMO Large saasasaices-Air-Alternative Medicine15",
+  "endDate" : "2016-12-30T18:30:00.000Z",
+  "subCategory" : "Air",
+  "effectiveDate" : "2015-03-26T00:00:00-05:00",
+  "level" : "Alternative Medicine",
+  "category" : "Additional Benefits",
+  "objectType" : "service",
+  "name" : "HRAF HMO Large saasasaices-Air-Alternative Medicine15-Additional Benefits-Air-Alternative Medicine",
+  "originalName" : "HRAF HMO Large saasasaices-Air-Alternative Medicine15-Additional Benefits-Air-Alternative Medicine",
+  "originalServiceName" : "HRAF HMO Large saasasaices-Air-Alternative Medicine15",
+  "objectId" : "417d6e0b-38d1-405b-9b4d-c8a294753adf",
+  "createdBy" : "admin@anthem.com",
+  "creationDate" : "2021-12-22T13:50:43.903Z",
+  "lastModifiedBy" : "admin@anthem.com",
+  "lastModificationDate" : "2021-12-22T13:50:43.903Z"
+}

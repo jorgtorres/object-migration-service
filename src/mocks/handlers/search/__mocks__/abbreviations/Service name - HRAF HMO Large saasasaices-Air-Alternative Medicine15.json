@@ -1,0 +1,29 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": { "q": "TYPE:\"abbreviation\"  AND component:\"Service name\" AND (=originalTerm:\"HRAF HMO Large saasasaices-Air-Alternative Medicine15\")" },
+        "qt": 33,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 1,
+        "start": 1,
+        "rows": 1,
+        "docs": [
+            {
+                "component": "Service name",
+                "originalTerm": "HRAF HMO Large saasasaices-Air-Alternative Medicine15",
+                "name": "Service name_HRAF17480127000015",
+                "abbreviatedTerm": "HRAF17480127000015",
+                "objectType": "abbreviation",
+                "objectId": "c7cc1adc-659a-4c19-b385-1fffb515c9fb",
+                "createdBy": "admin@anthem.com",
+                "creationDate": "2021-12-22T13:50:43.221Z",
+                "lastModifiedBy": "admin@anthem.com",
+                "lastModificationDate": "2021-12-22T13:50:43.221Z"
+            }
+        ]
+    }
+}
