@@ -62,7 +62,7 @@ class ServiceMigrationService implements IMigrationService {
                                 await targetCMApiService
                                     .unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetService.objectId!)
                                     .then(async () => {
-                                        migrationResponse.successful.push({ objectId: targetService.objectId!, objectName: sourceService.originalServiceName });
+                                        migrationResponse.successful.push({ objectId: targetService.objectId!, objectName: sourceService.name });
                                     })
                                     .catch((err) => {
                                         npmlog.error(NAMESPACE, err?.message, err);
@@ -81,7 +81,7 @@ class ServiceMigrationService implements IMigrationService {
                                         await targetPPMApiService
                                             .createService({ ...sourceService, abbreviation: sourceAbbreviation.abbreviatedTerm })
                                             .then(async (serviceId: string) => {
-                                                migrationResponse.successful.push({ objectId: serviceId, objectName: sourceService.originalServiceName });
+                                                migrationResponse.successful.push({ objectId: serviceId, objectName: sourceService.name });
                                             })
                                             .catch((err: any) => {
                                                 npmlog.error(NAMESPACE, err?.message, err);

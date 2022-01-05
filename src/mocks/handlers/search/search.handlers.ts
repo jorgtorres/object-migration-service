@@ -26,7 +26,7 @@ const customHandlers = [
         const query = req.url.searchParams.get('q');
 
         if (query) {
-            if (query.startsWith(`TYPE:"service" AND (=originalServiceName:"Maternity Delivery - not global-Office Visits-NA-NA"`)) {
+            if (query.startsWith(`TYPE:"service" AND (=originalServiceName:"Maternity Delivery - not global"`)) {
                 return res(ctx.status(200), ctx.json(plan2));
             } else if (query.startsWith(`TYPE:"service" AND (=originalServiceName:"HRAF HMO Large saasasaices-Air-Alternative Medicine15"`)) {
                 return res(ctx.status(200), ctx.json(plannotfound));
