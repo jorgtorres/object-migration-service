@@ -14,6 +14,6 @@ export default interface MigrationRequest {
     tenant: TenantTypeEnum;
     targetEnvironment: EnvironmentTypeEnum;
     objects: MigrationRequestObject[];
-    userToken: string;
+    userToken?: string;
     oAuthToken?: string;
 }

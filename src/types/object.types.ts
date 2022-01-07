@@ -85,9 +85,12 @@ export interface IObjectLockedStatus {
 
 export interface IJob {
     objectId: string;
+    name?: string;
     values: any;
     masterJobId: string;
     parentId: string;
     jobType: string;
+    jobSubType: string;
     jobState: string;
+    jobStatus: string;
 }

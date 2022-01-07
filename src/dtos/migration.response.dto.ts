@@ -5,6 +5,7 @@ export interface MigrationResponseObject {
     objectId: string;
     objectName?: string;
     cause?: string;
+    error?: string[];
     errors?: number;
 }
 
@@ -22,13 +23,14 @@ export default interface MigrationResponse {
     error?: string;
 
     jobObjectId?: string;
+
+    userToken?: string;
+    oAuthToken?: string;
 }
 
 export interface TemplateMigrationResponseObject extends MigrationResponseObject {
     startTime: string;
     stopTime: string;
-    errors: number;
-    error?: string[];
     ruleCount: number;
     ruleCacheHit: number;
     ruleDFNoRules: number;

@@ -1,17 +1,16 @@
 export enum JobStateEnum {
+    COMPLETE = 'Complete',
     DRAFT = 'Draft',
     FAILED = 'Failed',
-    SUCCESSFUL = 'Successful',
-    RUNNING = 'Running',
-    COMPLETE = 'Complete'
+    RUNNING = 'Running'
 }
 
 export enum JobStatusEnum {
-    PARTIALLY_SUCCESSFUL = 'Partially Successful',
-    SUCCESSFUL = 'Successful',
-    FAILED = 'Failed',
+    DRAFT = 'Draft',
     ERROR = 'Error',
-    IN_PROGRESS = 'In Progress'
+    IN_PROGRESS = 'In Progress',
+    PARTIALLY_SUCCESSFUL = 'Partially Successful',
+    SUCCESSFUL = 'Successful'
 }
 
 export const ObjectMigrationJobType: string = 'objectmigration-input';
