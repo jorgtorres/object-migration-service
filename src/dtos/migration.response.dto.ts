@@ -5,6 +5,7 @@ export interface MigrationResponseObject {
     objectId: string;
     objectName?: string;
     cause?: string;
+    error?: string[];
     errors?: number;
 }
 
@@ -27,8 +28,6 @@ export default interface MigrationResponse {
 export interface TemplateMigrationResponseObject extends MigrationResponseObject {
     startTime: string;
     stopTime: string;
-    errors: number;
-    error?: string[];
     ruleCount: number;
     ruleCacheHit: number;
     ruleDFNoRules: number;
