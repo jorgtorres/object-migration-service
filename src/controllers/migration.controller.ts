@@ -45,6 +45,10 @@ class MigrationController {
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
             .then(async (objectMigrationResponse: MigrationResponse) => {
+                const migrationResponsePayload = { ...objectMigrationResponse };
+                delete migrationResponsePayload?.userToken;
+                delete migrationResponsePayload?.oAuthToken;
+
                 const jobStatus = objectMigrationResponse.successful.length
                     ? objectMigrationResponse.unsuccessful
                         ? JobStatusEnum.PARTIALLY_SUCCESSFUL
@@ -63,7 +67,7 @@ class MigrationController {
                 await jobService.patchMigrationJob(jobId, {
                     jobState: JobStateEnum.COMPLETE,
                     jobStatus: jobStatus,
-                    processingDetails: [JSON.stringify(objectMigrationResponse)],
+                    processingDetails: [JSON.stringify(migrationResponsePayload)],
                     exceptions: exceptions
                 });
                 objectMigrationResponse.jobObjectId = jobId;

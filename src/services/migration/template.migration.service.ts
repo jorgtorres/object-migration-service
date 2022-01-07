@@ -310,7 +310,7 @@ class TemplateMigrationService implements IMigrationService {
                 return Promise.resolve();
             } catch (err: any) {
                 errors += 1;
-                error.push(err.message);
+                error.push(err?.message);
                 npmlog.error(NAMESPACE, `Bad Rule data for rule [${ruleName}]`);
                 npmlog.error(NAMESPACE, err.message, err);
                 return Promise.reject(err);
@@ -470,7 +470,8 @@ class TemplateMigrationService implements IMigrationService {
                 if (contentRules.length) {
                     for (const contentRule of contentRules) {
                         if (contentRule.objectType === ObjectTypeEnum.SHOW_RULE) {
-                            contentRule.expName = await getExpressionsForRule(contentRule);
+                            const expName = await getExpressionsForRule(contentRule);
+                            if (expName) contentRule.expName;
                         }
                         if (!ruleCache.hasOwnProperty(contentRule.name)) {
                             ruleCache[contentRule.name] = contentRule;

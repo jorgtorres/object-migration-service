@@ -23,6 +23,9 @@ export default interface MigrationResponse {
     error?: string;
 
     jobObjectId?: string;
+
+    userToken?: string;
+    oAuthToken?: string;
 }
 
 export interface TemplateMigrationResponseObject extends MigrationResponseObject {
