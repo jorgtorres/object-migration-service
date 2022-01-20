@@ -34,8 +34,9 @@ export const hasRole = (migrationRequest: MigrationRequest) => {
                     requiredPermision = PermissionTypeEnum.OBJECTMIGRATION_TEMPLATE;
                     break;
                 case ObjectTypeEnum.SERVICE:
-                default:
                     return;
+                default:
+                    break;
             }
 
             if (!requiredRole && !requiredPermision) throw new BadRequestError(errors.UNRECOGNIZED_OBJECT_ERROR);

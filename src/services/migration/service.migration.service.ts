@@ -80,6 +80,8 @@ class ServiceMigrationService implements IMigrationService {
                                     try {
                                         const sourceAbbreviation: IAbbreviation = await sourceSearchApiService.getAbbreviationByCriteria<IAbbreviation>(abbreviationSearchCriteria);
 
+                                        delete sourceService.catalogueId;
+
                                         await targetPPMApiService
                                             .createService({ ...sourceService, abbreviation: sourceAbbreviation.abbreviatedTerm })
                                             .then(async (serviceId: string) => {
