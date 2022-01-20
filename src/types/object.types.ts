@@ -54,6 +54,7 @@ export interface IService extends IObjectBase {
     category: string;
     subCategory: string;
     level: string;
+    catalogueId?: string;
 }
 
 export interface IProduct extends IObjectBase {}
