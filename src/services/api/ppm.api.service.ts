@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import HRError from '../../errors/hr-error.error';
@@ -9,6 +9,7 @@ import { ServiceTypeEnum } from '../../types/service.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import ApiBaseService from './api.base.service';
+import { buildError } from '../../utils/error.utils';
 
 const NAMESPACE = 'PPM api service';
 
@@ -32,12 +33,7 @@ class PPMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -51,22 +47,11 @@ class PPMApiService extends ApiBaseService {
                     validateStatus: (status) => status === 409 || status === 200,
                     headers: { Authorization: this.authToken }
                 })
-                .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status);
-                    switch (response.status) {
-                        case 200:
-                            resolve(response.data as string);
-                        case 409:
-                            reject(new AlreadyExistsError(response.data?.errorDetails));
-                    }
+                .then((response: AxiosResponse<any>) => {
+                    this.ppmServiceResponse(response, resolve, reject);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -80,22 +65,11 @@ class PPMApiService extends ApiBaseService {
                     validateStatus: (status) => status === 409 || status === 200,
                     headers: { Authorization: this.authToken }
                 })
-                .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status);
-                    switch (response.status) {
-                        case 200:
-                            resolve(response.data as string);
-                        case 409:
-                            reject(new AlreadyExistsError(response.data?.errorDetails));
-                    }
+                .then((response: AxiosResponse<any>) => {
+                    this.ppmServiceResponse(response, resolve, reject);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -113,12 +87,7 @@ class PPMApiService extends ApiBaseService {
                     resolve(response.data as string);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -136,12 +105,7 @@ class PPMApiService extends ApiBaseService {
                     resolve(response.data as string);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -156,14 +120,21 @@ class PPMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
+    }
+
+    private ppmServiceResponse(response: AxiosResponse<any>, resolve: any, reject: any) {
+        npmlog.info(NAMESPACE, 'response', response.status);
+        switch (response.status) {
+            case 200:
+                resolve(response.data as string);
+                break;
+            case 409:
+                reject(new AlreadyExistsError(response.data?.errorDetails));
+                break;
+        }
     }
 }
 

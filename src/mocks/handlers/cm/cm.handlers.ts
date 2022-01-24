@@ -1,10 +1,15 @@
 import apiCollectionProvider from '../../../utils/api.collection.provider';
 import apiEnvironmentProviderUtil from '../../../utils/api.environment.provider.util';
 import { EnvironmentTypeEnum } from '../../../types/environment.types';
-import plan from './__mocks__/services/d0d431ea-5fa3-4dd7-86d6-b712225791dc-1.json';
-import plan2 from './__mocks__/services/417d6e0b-38d1-405b-9b4d-c8a294753adf.json';
-import plan1status from './__mocks__/services/8c803d87-abd7-4da4-9cd8-75c969fd4670-status.json';
-import plannotfound from './__mocks__/services/2908b47c-45e2-4fbe-9290-70f487a94c29.json';
+import service1 from './__mocks__/services/d0d431ea-5fa3-4dd7-86d6-b712225791dc-1.json';
+import service2 from './__mocks__/services/417d6e0b-38d1-405b-9b4d-c8a294753adf.json';
+import service3 from './__mocks__/services/583861bb-e6b1-4abc-a1bf-fd91f1b237b7.json';
+import plan1 from './__mocks__/plans/fc61443d-7878-467a-848f-eb886f4b646e.json';
+import plan2 from './__mocks__/plans/0f2ba0ae-59db-4b6c-9a81-100ee3cdadee.json';
+import plan3 from './__mocks__/plans/3b5c57c6-22f3-448c-b62f-97c9a32f1abc.json';
+import product1 from './__mocks__/products/799aa592-b180-4270-858b-0597e11ee887.json';
+import service1status from './__mocks__/services/8c803d87-abd7-4da4-9cd8-75c969fd4670-status.json';
+import servicenotfound from './__mocks__/services/2908b47c-45e2-4fbe-9290-70f487a94c29.json';
 import { ObjectTypeEnum } from '../../../types/object.types';
 import { rest } from 'msw';
 import { ServiceTypeEnum } from '../../../types/service.types';
@@ -15,7 +20,7 @@ const cmHandlers = [
             ObjectTypeEnum.SERVICE
         )}/d0d431ea-5fa3-4dd7-86d6-b712225791dc*`,
         async (req, res, ctx) => {
-            return res(ctx.status(200), ctx.json(plan));
+            return res(ctx.status(200), ctx.json(service1));
         }
     ),
     rest.get(
@@ -23,7 +28,7 @@ const cmHandlers = [
             ObjectTypeEnum.SERVICE
         )}/8c803d87-abd7-4da4-9cd8-75c969fd4670/status`,
         async (req, res, ctx) => {
-            return res(ctx.status(200), ctx.json(plan1status));
+            return res(ctx.status(200), ctx.json(service1status));
         }
     ),
     rest.get(
@@ -31,7 +36,7 @@ const cmHandlers = [
             ObjectTypeEnum.SERVICE
         )}/2908b47c-45e2-4fbe-9290-70f487a94c29`,
         async (req, res, ctx) => {
-            return res(ctx.status(404), ctx.json(plannotfound));
+            return res(ctx.status(404), ctx.json(servicenotfound));
         }
     ),
     rest.get(
@@ -39,7 +44,62 @@ const cmHandlers = [
             ObjectTypeEnum.SERVICE
         )}/417d6e0b-38d1-405b-9b4d-c8a294753adf*`,
         async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(service2));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.SERVICE
+        )}/5c3803b4-2e0d-4e3b-987b-4838291a29a4*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(service3));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.PLAN
+        )}/fc61443d-7878-467a-848f-eb886f4b646e*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(plan1));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.PLAN
+        )}/0f2ba0ae-59db-4b6c-9a81-100ee3cdadee*`,
+        async (req, res, ctx) => {
             return res(ctx.status(200), ctx.json(plan2));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.PLAN
+        )}/3b5c57c6-22f3-448c-b62f-97c9a32f1abc*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(plan3));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDSTB, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.PRODUCT
+        )}/799aa592-b180-4270-858b-0597e11ee887/status*`,
+        async (req, res, ctx) => {
+            return res(
+                ctx.status(200),
+                ctx.json({
+                    lockedAt: null,
+                    isLocked: false,
+                    lockedBy: null
+                })
+            );
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.PRODUCT
+        )}/799aa592-b180-4270-858b-0597e11ee887*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(product1));
         }
     )
 ];

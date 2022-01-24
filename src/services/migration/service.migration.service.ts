@@ -1,5 +1,5 @@
 import npmlog from 'npmlog';
-import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
+import MigrationRequest from '../../dtos/migration.request.dto';
 import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
 import { AbbreviationSearchObject, ServiceSearchObject } from '../../dtos/search.response.dto';
 import NotFoundError from '../../errors/not-found.error';
@@ -87,13 +87,13 @@ class ServiceMigrationService implements IMigrationService {
                                             .then(async (serviceId: string) => {
                                                 migrationResponse.successful.push({ objectId: serviceId, objectName: sourceService.name, errors });
                                             })
-                                            .catch((err: any) => {
-                                                npmlog.error(NAMESPACE, err?.message, err);
-                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message, errors: 1 } as MigrationResponseObject]];
+                                            .catch((e: any) => {
+                                                npmlog.error(NAMESPACE, e?.message, e);
+                                                migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: e.message, errors: 1 } as MigrationResponseObject]];
                                             });
-                                    } catch (err: any) {
-                                        npmlog.error(NAMESPACE, err?.message, err);
-                                        migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: err.message, errors: 1 } as MigrationResponseObject]];
+                                    } catch (e: any) {
+                                        npmlog.error(NAMESPACE, e?.message, e);
+                                        migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceService.name, cause: e.message, errors: 1 } as MigrationResponseObject]];
                                     }
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);
@@ -107,15 +107,6 @@ class ServiceMigrationService implements IMigrationService {
                     });
             })
         );
-
-        if (migrationResponse.unsuccessful) {
-            migrationResponse.resubmit = {
-                ...migrationRequest,
-                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
-                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
-                })
-            };
-        }
 
         return Promise.resolve(migrationResponse);
     };

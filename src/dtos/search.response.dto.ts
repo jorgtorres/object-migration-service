@@ -1,5 +1,3 @@
-import { ObjectTypeEnum } from '../types/object.types';
-
 export interface ServiceSearchObject {
     originalServiceName: string;
     category: string;

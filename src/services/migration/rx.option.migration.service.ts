@@ -4,7 +4,7 @@ import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration
 import NotFoundError from '../../errors/not-found.error';
 import { IRxOption } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
-import MCMApiService from '../api/mcm.api.servic';
+import MCMApiService from '../api/mcm.api.service';
 import SearchApiService from '../api/search.api.service';
 import IMigrationService from './migration.service';
 
@@ -74,9 +74,9 @@ class RxOptionMigrationService implements IMigrationService {
                                         .then((targetRxOptionObjectId: string) => {
                                             migrationResponse.successful.push({ objectId: targetRxOptionObjectId, objectName: sourceRxOption.name });
                                         })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRxOption.name, cause: err.message } as MigrationResponseObject]];
+                                        .catch((e) => {
+                                            npmlog.error(NAMESPACE, e?.message, e);
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRxOption.name, cause: e.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);

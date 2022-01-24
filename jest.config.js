@@ -5,8 +5,8 @@ module.exports = {
     },
     testRegex: '(/__tests__/.*|(\\.|/)(test|spec))\\.+(ts|tsx)?$',
     moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
-    setupFilesAfterEnv: [
-        "<rootDir>/src/setupTests.ts"
-    ],
-    testEnvironment: "node" 
+    setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
+    testEnvironment: 'node',
+    testResultsProcessor: 'jest-sonar-reporter',
+    collectCoverage: true
 };

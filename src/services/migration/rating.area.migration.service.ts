@@ -2,7 +2,7 @@ import npmlog from 'npmlog';
 import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
 import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
 import NotFoundError from '../../errors/not-found.error';
-import { IProduct, IRatingArea } from '../../types/object.types';
+import { IRatingArea } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
 import NMApiService from '../api/nm.api.service';
 import SearchApiService from '../api/search.api.service';
@@ -74,9 +74,9 @@ class RatingAreaMigrationService implements IMigrationService {
                                         .then((targetRatingAreaObjectId: string) => {
                                             migrationResponse.successful.push({ objectId: targetRatingAreaObjectId, objectName: sourceRatingArea.name });
                                         })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRatingArea.name, cause: err.message } as MigrationResponseObject]];
+                                        .catch((e) => {
+                                            npmlog.error(NAMESPACE, e?.message, e);
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceRatingArea.name, cause: e.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);

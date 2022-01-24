@@ -4,7 +4,7 @@ import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration
 import NotFoundError from '../../errors/not-found.error';
 import { IPackage } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
-import MCMApiService from '../api/mcm.api.servic';
+import MCMApiService from '../api/mcm.api.service';
 import SearchApiService from '../api/search.api.service';
 import IMigrationService from './migration.service';
 
@@ -74,9 +74,9 @@ class PackageMigrationService implements IMigrationService {
                                         .then((targetPackageObjectId: string) => {
                                             migrationResponse.successful.push({ objectId: targetPackageObjectId, objectName: sourcePackage.name });
                                         })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourcePackage.name, cause: err.message } as MigrationResponseObject]];
+                                        .catch((error) => {
+                                            npmlog.error(NAMESPACE, error?.message, error);
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourcePackage.name, cause: error.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);

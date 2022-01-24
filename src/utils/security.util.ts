@@ -19,7 +19,7 @@ import BadRequestError from '../errors/badrequest.error';
 export const hasRole = (migrationRequest: MigrationRequest) => {
     try {
         const userData = getAuthValue(AuthTypeEnum.userData);
-        if (userData && userData!.roleDefinitions) {
+        if (userData && userData.roleDefinitions) {
             const roles = userData.roleDefinitions || [];
             let requiredRole: string = '';
             let requiredPermision: string = '';
@@ -57,7 +57,7 @@ export const hasRole = (migrationRequest: MigrationRequest) => {
 };
 
 export const hasFeatureFlag = async (migrationRequest: MigrationRequest) => {
-    const targetEnvironmentFeatureFlag = await getTargetEnvironmentFeatureFlag(migrationRequest);
+    const targetEnvironmentFeatureFlag = getTargetEnvironmentFeatureFlag(migrationRequest);
 
     const HRFeatureFlagService: IHRFeatureFlagService = await require('../services/flags/featureflag.service');
 

@@ -77,9 +77,9 @@ class ProductMigrationService implements IMigrationService {
                                         .then((targetProductObjectId: string) => {
                                             migrationResponse.successful.push({ objectId: targetProductObjectId, objectName: sourceProduct.name });
                                         })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceProduct.name, cause: err.message } as MigrationResponseObject]];
+                                        .catch((e) => {
+                                            npmlog.error(NAMESPACE, e?.message, e);
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceProduct.name, cause: e.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);

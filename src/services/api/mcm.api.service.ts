@@ -1,13 +1,13 @@
 import axios from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
-import HRError from '../../errors/hr-error.error';
 import { MethodTypeEnum } from '../../types/method.types';
 import { IPackage, IRxOption, ObjectTypeEnum } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiCollectionProvider from '../../utils/api.collection.provider';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
+import { buildError } from '../../utils/error.utils';
 
 const NAMESPACE = 'MCM api service';
 
@@ -32,7 +32,7 @@ class MCMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    reject(new Error(err?.message));
+                    reject(buildError(err));
                 });
         });
     }
@@ -49,7 +49,7 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    reject(new Error(err?.message));
+                    reject(buildError(err));
                 });
         });
     }
@@ -76,12 +76,7 @@ class MCMApiService extends ApiBaseService {
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -100,12 +95,7 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -130,12 +120,7 @@ class MCMApiService extends ApiBaseService {
                     resolve();
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }

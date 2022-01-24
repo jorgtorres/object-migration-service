@@ -13,7 +13,7 @@ test('should migrate service and return migrated object', async () => {
         objects: [
             {
                 objectId: 'd0d431ea-5fa3-4dd7-86d6-b712225791dc',
-                targetName: 'Maternity Delivery - not global-Office Visits-NA-NA'
+                targetName: '8-Maternity Delivery - not global-Office Visits-NA-NA'
             }
         ],
         userToken: ''
@@ -41,7 +41,7 @@ test('should not find the objectId in the source environment', async () => {
     expect(objectMigrationResponse?.unsuccessful![0].cause).toContain('not found');
 });
 
-test('should create a object in the target environment', async () => {
+test('should not find the object in the target environment', async () => {
     const migrationRequest = {
         objectType: ObjectTypeEnum.SERVICE,
         sourceEnvironment: EnvironmentTypeEnum.BLDINT,
@@ -49,11 +49,12 @@ test('should create a object in the target environment', async () => {
         targetEnvironment: EnvironmentTypeEnum.DEVINT,
         objects: [
             {
-                objectId: '417d6e0b-38d1-405b-9b4d-c8a294753adf',
-                targetName: 'HRAF HMO Large saasasaices-Air-Alternative Medicine15'
+                objectId: '5c3803b4-2e0d-4e3b-987b-4838291a29a4',
+                targetName: 'Empire PPO_ACES110023_20191231_20201231_00_216'
             }
         ],
         userToken: ''
     };
     const objectMigrationResponse: MigrationResponse = await migrationFactoryService.getMigrationService(migrationRequest.objectType).migrate(migrationRequest);
+    expect(objectMigrationResponse.successful[0].objectName).toBe(migrationRequest.objects[0].targetName);
 });

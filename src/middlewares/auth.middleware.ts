@@ -1,7 +1,7 @@
 import AuthorizationError from '../errors/authorization.error';
 import AuthService from '../services/api/auth.api.service';
 import { createNamespace } from 'cls-hooked';
-import config from '../config/app.config';
+import config from '../config/config';
 import { decodeBearerToken } from '../utils/token.util';
 import { errors } from '../errors/errors';
 import { NextFunction, Request, RequestHandler, Response } from 'express';

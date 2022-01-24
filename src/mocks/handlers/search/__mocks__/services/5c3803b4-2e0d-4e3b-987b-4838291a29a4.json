@@ -1,0 +1,149 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "TYPE:\"plan\" AND objectId: \"5c3803b4-2e0d-4e3b-987b-4838291a29a4\""
+        },
+        "qt": 3500,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 1,
+        "start": 1,
+        "rows": 1,
+        "docs": [
+            {
+                "lineOfBusiness": "Commercial",
+                "associations": {
+                    "linkedProducts": [
+                        {
+                            "objectId": "518ff5aa-2689-4247-907e-28c3b8117350"
+                        }
+                    ]
+                },
+                "endDate": "2020-12-31T18:30:00.000Z",
+                "planStatus": "Draft",
+                "providerTierDisplayNames": ["In Network", "Out of Network", "Preferred Network 1", "Preferred Network 2", "Preferred Network 3"],
+                "planLimits": [
+                    {
+                        "limitType": "Waiting Period (Basic)",
+                        "quantityBasis": "days",
+                        "selectedValue": 100
+                    },
+                    {
+                        "limitType": "Waiting Period (Major)",
+                        "quantityBasis": "visits per year",
+                        "selectedValue": 200
+                    },
+                    {
+                        "limitType": "Waiting Period (Missing Tooth)",
+                        "quantityBasis": "per procedure",
+                        "selectedValue": 300
+                    }
+                ],
+                "planPrimaryProductId": "518ff5aa-2689-4247-907e-28c3b8117350",
+                "fundingArrangements": ["ASO"],
+                "providerTierNames": ["In Network", "Out of Network", "Preferred Network 1", "Preferred Network 2", "Preferred Network 3"],
+                "objectType": "plan",
+                "productClasses": ["Dental"],
+                "numProviderTiers": 5,
+                "udfplan_progIncentiveDesc": ["NA"],
+                "lastModificationDate": "2021-10-31T08:09:18.634Z",
+                "udfplan_denPedAnnualMaxNum": 0,
+                "udfplan_progDesc": ["ASO Enhanced Foundation + Future Moms DMS"],
+                "udfplan_productFilingName": "Empire PPO",
+                "state": ["California"],
+                "grandfatheredPlan": false,
+                "udfplan_rxFormulary": "Essential",
+                "udfplan_denLGNetwork": ["Dental Complete"],
+                "objectId": "5c3803b4-2e0d-4e3b-987b-4838291a29a4",
+                "udfplan_HPCC": "HM7J",
+                "planCostShares": [],
+                "planType": "Custom",
+                "planYear": ["2020"],
+                "sourceVersion": "2",
+                "lastModifiedBy": "admin@anthem.com",
+                "productTypes": ["PPO"],
+                "creationDate": "2021-10-31T08:09:18.634Z",
+                "udfplan_stateCode": ["CA"],
+                "udfplan_contractCode": "ACES110023",
+                "marketSegments": ["Individual", "Large Group"],
+                "createdBy": "admin@anthem.com",
+                "udfplan_anthemProdNme": "Empire PPO",
+                "applicableCoverageTiers": ["Family", "Family Member"],
+                "name": "Empire PPO_ACES110023_20191231_20201231_00_216",
+                "groupSize": "100+",
+                "udfplan_uniqueID": "Empire PPO_ACES110023_20191231_20201231_00_216",
+                "salesStatus": "Pre-Sales",
+                "effectiveDate": "2019-12-31T18:30:00.000Z",
+                "prettyVersionId": "1",
+                "retain": true,
+                "versionId": "1",
+                "linkedProducts": [
+                    {
+                        "productClasses": ["Dental"],
+                        "productTypes": ["EPO"],
+                        "lineOfBusiness": "Commercial",
+                        "providerTierNames": ["In Network", "Out of Network", "Preferred Network 1", "Preferred Network 2", "Preferred Network 3"],
+                        "providerTierDisplayNames": ["In Network", "Out of Network", "Preferred Network 1", "Preferred Network 2", "Preferred Network 3"],
+                        "fundingArrangements": ["ASO", "Fully Insured"],
+                        "marketSegments": ["Individual", "Large Group"],
+                        "groupSize": ["100+"],
+                        "applicableCoverageTiers": ["Family", "Family Member"],
+                        "name": "Anthem Dental Product1 - CA",
+                        "effectiveDate": "2019-12-31T18:30:00.000Z",
+                        "endDate": "2020-12-31T18:30:00.000Z",
+                        "globalcostshares": [
+                            {
+                                "costShareType": "Copay",
+                                "from": 0,
+                                "min": 10,
+                                "max": 50,
+                                "to": 100,
+                                "step": 5,
+                                "scale": 5,
+                                "default": 10,
+                                "isZeroAllowed": false,
+                                "isRangeValidationEnforced": false,
+                                "severityLevel": "Warning",
+                                "parentId": "518ff5aa-2689-4247-907e-28c3b8117350",
+                                "objectId": "d19e0779-2b06-4fcd-96b2-180c88763263",
+                                "costShareLevel": "Primary",
+                                "providerTier": "NA",
+                                "format": "$"
+                            },
+                            {
+                                "costShareType": "Co-insurance",
+                                "from": 0,
+                                "min": 0,
+                                "max": 10,
+                                "to": 100,
+                                "step": 1,
+                                "scale": 1,
+                                "default": 1,
+                                "isZeroAllowed": true,
+                                "isRangeValidationEnforced": false,
+                                "severityLevel": "Warning",
+                                "parentId": "518ff5aa-2689-4247-907e-28c3b8117350",
+                                "format": "%",
+                                "objectId": "c4d31f44-f7b7-43b5-965f-58053af4239c",
+                                "costShareLevel": "Primary",
+                                "providerTier": "NA"
+                            }
+                        ],
+                        "numProviderTiers": 5,
+                        "productStatus": "Approved",
+                        "objectId": "518ff5aa-2689-4247-907e-28c3b8117350",
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2020-09-23T05:52:20.170-04:00",
+                        "lastModifiedBy": "qatest@anthem.com",
+                        "lastModificationDate": "2020-09-23T05:59:19.102-04:00",
+                        "objectType": "product"
+                    }
+                ]
+            }
+        ]
+    }
+}
