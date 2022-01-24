@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import { errors } from '../../errors/errors';
 import npmlog from 'npmlog';
 import NotFoundError from '../../errors/not-found.error';
@@ -7,8 +7,8 @@ import { ServiceTypeEnum } from '../../types/service.types';
 import { MethodTypeEnum } from '../../types/method.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
-import HRError from '../../errors/hr-error.error';
 import { AbbreviationSearchObject, ServiceSearchObject } from '../../dtos/search.response.dto';
+import { buildError } from '../../utils/error.utils';
 
 const NAMESPACE = 'SEARCH api service';
 
@@ -26,19 +26,10 @@ class SearchApiService extends ApiBaseService {
                     headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
-                    if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
-                    } else {
-                        resolve(response.data?.response?.docs[0] as T);
-                    }
+                    this.searchApiResponse(response, resolve, reject);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -53,19 +44,10 @@ class SearchApiService extends ApiBaseService {
                     headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
-                    if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
-                    } else {
-                        resolve(response.data?.response?.docs[0] as T);
-                    }
+                    this.searchApiResponse(response, resolve, reject);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -81,19 +63,10 @@ class SearchApiService extends ApiBaseService {
                     headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
-                    if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
-                    } else {
-                        resolve(response.data?.response?.docs[0] as T);
-                    }
+                    this.searchApiResponse(response, resolve, reject);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -108,19 +81,10 @@ class SearchApiService extends ApiBaseService {
                     headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
-                    if (response.data?.response?.numFound === 0) {
-                        reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
-                    } else {
-                        resolve(response.data?.response?.docs[0] as T);
-                    }
+                    this.searchApiResponse(response, resolve, reject);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -140,12 +104,7 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -160,22 +119,14 @@ class SearchApiService extends ApiBaseService {
                     headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
-                    switch (response.status) {
-                        case 200:
-                            resolve(response.data?.response?.docs as T);
-                            break;
-                        default:
-                            reject(new Error(`Error in getObjectsByObjectTypeAndId ${response.status}`));
-                            break;
+                    if (response.status === 200) {
+                        resolve(response.data?.response?.docs as T);
+                    } else {
+                        reject(new Error(`Error in getObjectsByObjectTypeAndId ${response.status}`));
                     }
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
     }
@@ -193,14 +144,39 @@ class SearchApiService extends ApiBaseService {
                     resolve(response.data?.response?.docs as T);
                 })
                 .catch((err) => {
-                    const errorObject = err?.response?.data;
-                    if (errorObject) {
-                        reject(new HRError(errorObject));
-                    } else {
-                        reject(new Error(err?.message));
-                    }
+                    reject(buildError(err));
                 });
         });
+    }
+
+    public async getOrganization(queryParams?: any): Promise<any> {
+        return new Promise((resolve, reject) => {
+            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"organization" AND orgName:"${this.tenant}"`;
+            npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
+            const params = queryParams ?? { start: 0, rows: 2000, sort: 'name', associationExpansionLevel: 0 };
+            axios
+                .get(url, {
+                    params: params,
+                    headers: {
+                        'content-type': 'application/json',
+                        Authorization: 'Bearer eyAib3JnYW5pemF0aW9uIiA6ICJwMmEuY29tIiwKICAidXNlcm5hbWUiIDogImFkbWluQHAyYS5jb20iLAogICJyb2xlcyIgOiBbICJIUlN1cGVyQWRtaW4iIF0KfQ=='
+                    }
+                })
+                .then((response) => {
+                    resolve(response.data?.response?.docs as any);
+                })
+                .catch((err) => {
+                    reject(buildError(err));
+                });
+        });
+    }
+
+    private searchApiResponse(response: AxiosResponse<any>, resolve: any, reject: any) {
+        if (response.data?.response?.numFound === 0) {
+            reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
+        } else {
+            resolve(response.data?.response?.docs[0]);
+        }
     }
 }
 

@@ -1,5 +1,5 @@
 import npmlog from 'npmlog';
-import config from './config/app.config';
+import config from './config/config';
 
 const NAMESPACE = 'APP';
 

@@ -1,14 +1,14 @@
 import { RequestHandler } from 'express';
 import npmlog from 'npmlog';
 import MigrationRequest from '../dtos/migration.request.dto';
-import MigrationResponse, { MigrationResponseObject } from '../dtos/migration.response.dto';
-import MigrationError from '../errors/migration-error.error';
+import MigrationResponse from '../dtos/migration.response.dto';
 import CMApiService from '../services/api/cm.api.service';
 import JobAPiService from '../services/api/job.api.service';
 import migrationFactoryService from '../services/migration.factory.service';
 import { JobStateEnum, JobStatusEnum } from '../types/job.types';
 import { mutateAuthToken } from '../utils/request.util';
 import { hasFeatureFlag, hasRole } from '../utils/security.util';
+import { appendResubmitToPayload, buildJobData, getResponseStatusCode } from '../utils/response.util';
 
 const NAMESPACE = 'Migration Controller';
 
@@ -45,42 +45,20 @@ class MigrationController {
             .getMigrationService(migrationRequest.objectType)
             .migrate(migrationRequest)
             .then(async (objectMigrationResponse: MigrationResponse) => {
-                const migrationResponsePayload = { ...objectMigrationResponse };
-                delete migrationResponsePayload?.userToken;
-                delete migrationResponsePayload?.oAuthToken;
-
-                const jobStatus = objectMigrationResponse.successful.length
-                    ? objectMigrationResponse.unsuccessful
-                        ? JobStatusEnum.PARTIALLY_SUCCESSFUL
-                        : JobStatusEnum.SUCCESSFUL
-                    : JobStatusEnum.ERROR;
-
-                let exceptions = objectMigrationResponse?.successful
-                    ?.filter((object: MigrationResponseObject) => object?.error || object?.cause)
-                    .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: object.error ?? object.cause }));
-
-                exceptions?.concat(
-                    objectMigrationResponse?.unsuccessful
-                        ?.filter((object: MigrationResponseObject) => object?.error || object?.cause)
-                        .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: object.error ?? object.cause })) ?? []
-                );
-                await jobService.patchMigrationJob(jobId, {
-                    jobState: JobStateEnum.COMPLETE,
-                    jobStatus: jobStatus,
-                    processingDetails: [JSON.stringify(migrationResponsePayload)],
-                    exceptions: exceptions
-                });
+                const jobData = buildJobData(objectMigrationResponse);
+                await jobService.patchMigrationJob(jobId, jobData);
+                appendResubmitToPayload(migrationRequest, objectMigrationResponse);
                 objectMigrationResponse.jobObjectId = jobId;
                 npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(objectMigrationResponse)}`);
-                res.status(objectMigrationResponse.successful.length ? (objectMigrationResponse.unsuccessful ? 409 : 200) : 500).json(objectMigrationResponse);
+                res.status(getResponseStatusCode(objectMigrationResponse)).json(objectMigrationResponse);
             })
             .catch(async (err: any) => {
                 try {
                     await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.FAILED, jobStatus: JobStatusEnum.ERROR, errors: [err?.message || err?.error] });
 
-                    return next(new MigrationError(migrationRequest, jobId, err?.message ?? err));
-                } catch (jobErr: any) {
-                    return next(new MigrationError(migrationRequest, jobId, jobErr?.message ?? jobErr));
+                    return next(err);
+                } catch (e: any) {
+                    return next(e);
                 }
             });
     };

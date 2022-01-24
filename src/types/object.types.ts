@@ -1,5 +1,3 @@
-import MigrationRequest from '../dtos/migration.request.dto';
-
 export enum ObjectTypeEnum {
     PRODUCT = 'product',
     NETWORK_DETAIL = 'networkDetail',

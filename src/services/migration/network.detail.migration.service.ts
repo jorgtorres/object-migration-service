@@ -76,9 +76,9 @@ class NetworkDetailMigrationService implements IMigrationService {
                                         .then((targetNetworkDetailObjectId: string) => {
                                             migrationResponse.successful.push({ objectId: targetNetworkDetailObjectId, objectName: sourceNetworkDetail.name });
                                         })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceNetworkDetail.name, cause: err.message } as MigrationResponseObject]];
+                                        .catch((error) => {
+                                            npmlog.error(NAMESPACE, error?.message, error);
+                                            migrationResponse.unsuccessful = [...[{ objectId, objectName: sourceNetworkDetail.name, cause: error.message } as MigrationResponseObject]];
                                         });
                                 } else {
                                     npmlog.error(NAMESPACE, err?.message, err);

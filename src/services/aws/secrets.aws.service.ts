@@ -1,6 +1,6 @@
 import SecretsManager from 'aws-sdk/clients/secretsmanager';
 import npmlog from 'npmlog';
-import config from '../../config/app.config';
+import config from '../../config/config';
 
 const client = new SecretsManager({
     region: config.awsregion

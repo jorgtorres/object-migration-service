@@ -1,4 +1,4 @@
-import config from '../../config/app.config';
+import config from '../../config/config';
 import MigrationRequest from '../../dtos/migration.request.dto';
 import { TenantTypeEnum } from '../../types/tenant.types';
 import { EnvironmentTypeEnum } from '../../types/environment.types';
@@ -18,8 +18,8 @@ abstract class ApiBaseService {
     public withEnvironment(environment: EnvironmentTypeEnum, request: MigrationRequest) {
         const { userToken, oAuthToken, tenant } = request;
 
-        const api = apis.find((api) => api.name === environment);
-        this.authToken = api!.useExternal ? oAuthToken : userToken;
+        const foundApi = apis.find((api) => api.name === environment);
+        this.authToken = foundApi!.useExternal ? oAuthToken : userToken;
 
         this.environment = environment;
         this.tenant = tenant;

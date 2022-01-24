@@ -1,5 +1,5 @@
 import express from 'express';
-import config from './config/app.config';
+import config from './config/config';
 import cors from 'cors';
 import pageNotFoundMiddleWare from './middlewares/404.middleware';
 import tracingMiddleWare from './middlewares/tracing.middleware';
@@ -14,6 +14,8 @@ import { errorHandler } from './middlewares/error.middleware';
 configureLogger();
 
 export const server = express();
+server.disable('x-powered-by');
+
 const corsSettings = {
     origin: '*',
     optionsSuccessStatus: 200,

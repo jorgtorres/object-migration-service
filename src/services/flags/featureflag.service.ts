@@ -7,7 +7,9 @@ const LaunchDarkly = require('launchdarkly-node-server-sdk');
 class HRFeatureFlagService implements IHRFeatureFlagService {
     client: any;
 
-    private constructor() {}
+    private constructor() {
+        // singleton
+    }
 
     public static CreateAsync = async () => {
         const me = new HRFeatureFlagService();
@@ -30,8 +32,7 @@ class HRFeatureFlagService implements IHRFeatureFlagService {
             },
             email: userData?.user?.username
         };
-        const featureFlagValue = await this.client.variation(flag, user, false);
-        return featureFlagValue;
+        return this.client.variation(flag, user, false);
     }
 
     public async checkGranularFeatureFlag(flag: string, userValue: any): Promise<boolean> {

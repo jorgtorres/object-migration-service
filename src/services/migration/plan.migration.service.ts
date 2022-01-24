@@ -1,7 +1,9 @@
 import npmlog from 'npmlog';
-import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
+import MigrationRequest from '../../dtos/migration.request.dto';
 import MigrationResponse, { MigrationResponseObject } from '../../dtos/migration.response.dto';
+import HRError from '../../errors/hr-error.error';
 import NotFoundError from '../../errors/not-found.error';
+import NotProductError from '../../errors/not-product.error';
 import { IPlan, IProduct, ObjectTypeEnum } from '../../types/object.types';
 import CMApiService from '../api/cm.api.service';
 import PPMApiService from '../api/ppm.api.service';
@@ -31,13 +33,14 @@ class PlanMigrationService implements IMigrationService {
         };
 
         const sourceCMApiService = new CMApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
-        const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
+        const sourceSearchApiService = new SearchApiService().withEnvironment(migrationRequest.sourceEnvironment, migrationRequest);
         const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
         const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
         const fix_product_id_association = (plan: IPlan) => {
+            if (!plan?.linkedProducts?.length) throw new NotProductError('Linked product cannot be found in source environment');
             const productName = plan.linkedProducts[0].name;
-            delete plan?.associations;
+            delete plan.associations;
             plan.linkedProducts = [{ name: productName, objectType: ObjectTypeEnum.PRODUCT }];
         };
 
@@ -61,156 +64,190 @@ class PlanMigrationService implements IMigrationService {
                                     if (sourcePlanMigrationResponse.successful.length) {
                                         sourcePlan.sourceObjectId = sourcePlanMigrationResponse.successful[0].objectId;
                                     } else {
-                                        migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(sourcePlanMigrationResponse.unsuccessful || [])];
+                                        if (sourcePlanMigrationResponse?.unsuccessful) {
+                                            for (const unsuccessfulMigratedPlan of sourcePlanMigrationResponse.unsuccessful) {
+                                                appendUnsucessfulResponse(unsuccessfulMigratedPlan);
+                                            }
+                                        }
                                     }
                                 })
-                                .catch((err: any) => {
-                                    npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessful = [
-                                        ...(migrationResponse.unsuccessful || []),
-                                        ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
-                                    ];
+                                .catch((e: any) => {
+                                    npmlog.error(NAMESPACE, e?.message, e);
+                                    appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: e.message });
                                 });
                         } else {
                             npmlog.error(NAMESPACE, err?.message, err);
-                            migrationResponse.unsuccessful = [
-                                ...(migrationResponse.unsuccessful || []),
-                                ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
-                            ];
+                            appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: err.message });
                         }
                     });
             } catch (err: any) {
                 npmlog.error(NAMESPACE, err?.message, err);
-                migrationResponse.unsuccessful = [
-                    ...(migrationResponse.unsuccessful || []),
-                    ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
-                ];
+                appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: err.message });
             }
         };
 
-        const migratePlan = async (sourcePlan: IPlan) => {
-            try {
-                //delete sourcePlan?.objectId;
-                const targetPlan = await targetSearchApiService.getByObjectTypeAndName<IPlan>(ObjectTypeEnum.PLAN, sourcePlan.name);
-                await targetCMApiService.unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetPlan.objectId!);
-                if (sourcePlan?.sourceObjectId && sourcePlan.sourceObjectId !== sourcePlan.objectId) {
-                    npmlog.info(NAMESPACE, 'Key found for Source Plan');
-                    await migrateSourcePlan(sourcePlan?.sourceObjectId, sourcePlan);
-                } else {
-                    npmlog.info(NAMESPACE, 'Source Object ID missing');
-                }
-                npmlog.info(NAMESPACE, `Need to Patch Plan [${targetPlan.name}] with latest updates`);
-                await targetPPMApiService.patchPlan(targetPlan.objectId!, sourcePlan);
-                await targetCMApiService.unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetPlan.objectId!);
-                migrationResponse.successful.push({ objectId: targetPlan.objectId!, objectName: sourcePlan.name });
-            } catch (err: any) {
-                if (err instanceof NotFoundError) {
-                    try {
-                        if (sourcePlan?.sourceObjectId && sourcePlan.sourceObjectId !== sourcePlan.objectId) {
-                            npmlog.info(NAMESPACE, 'Key found for Source Plan');
-                            await migrateSourcePlan(sourcePlan?.sourceObjectId, sourcePlan);
-                        } else {
-                            npmlog.info(NAMESPACE, 'Source Object ID missing');
-                        }
-                        let targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
-                        migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name });
-                    } catch (err: any) {
-                        npmlog.error(NAMESPACE, err?.message, err);
-                        migrationResponse.unsuccessful = [
-                            ...(migrationResponse.unsuccessful || []),
-                            ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
-                        ];
-                    }
-                } else {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    migrationResponse.unsuccessful = [
-                        ...(migrationResponse.unsuccessful || []),
-                        ...[{ objectId: sourcePlan.objectId, objectName: sourcePlan.name, cause: err.message } as MigrationResponseObject]
-                    ];
-                }
+        const appendUnsucessfulResponse = (migrationResponseObject: MigrationResponseObject) => {
+            if (!migrationResponse.unsuccessful) {
+                migrationResponse.unsuccessful = [];
             }
+            migrationResponse.unsuccessful.push(migrationResponseObject);
         };
 
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
+                let errors = 0;
+                const sourcePlan: IPlan = await sourceCMApiService.getByObjectTypeAndId<IPlan>(migrationRequest.objectType, objectId, 2);
                 try {
-                    const sourcePlan: IPlan = await sourceCMApiService.getByObjectTypeAndId<IPlan>(migrationRequest.objectType, objectId, 2);
-                    //delete sourcePlan.sourceObjectId;
+                    delete sourcePlan.sourceObjectId;
                     sourcePlan.name = targetName ? targetName : sourcePlan.name;
 
-                    if (sourcePlan?.associations?.linkedProducts?.length) {
-                        let product: IProduct;
-                        if (sourcePlan?.linkedProducts.length) {
-                            product = { ...sourcePlan?.linkedProducts[0] };
-                        } else {
-                            product = await sourceCMApiService.getByObjectTypeAndId<IProduct>(ObjectTypeEnum.PRODUCT, sourcePlan.associations.linkedProducts[0].objectId);
-                        }
+                    fix_product_id_association(sourcePlan);
 
-                        fix_product_id_association(sourcePlan);
-                        await targetSearchApiService
-                            .getByObjectTypeAndName<IProduct>(ObjectTypeEnum.PRODUCT, product.name)
-                            .then(async (targetProduct: IProduct) => {
-                                //await migrateExistingPlan(products, sourcePlan, targetPlan);
-                                sourcePlan.associations = {
-                                    linkedProducts: [{ objectId: targetProduct.objectId }]
-                                };
-                                // Keep going with plan search
-                                await migratePlan(sourcePlan);
-                            })
-                            .catch(async (err: Error) => {
-                                if (err instanceof NotFoundError) {
-                                    //await migrateNewPlan(products, sourcePlan);
-                                    const productMigrationRequest: MigrationRequest = {
-                                        ...migrationRequest,
-                                        objectType: ObjectTypeEnum.PRODUCT,
-                                        objects: [{ objectId: product.objectId!, targetName: product.name }]
-                                    };
-                                    await productMigrationService
-                                        .migrate(productMigrationRequest)
-                                        .then(async (productMigrationResponse: MigrationResponse) => {
-                                            if (productMigrationResponse.successful.length) {
-                                                sourcePlan.associations = {
-                                                    linkedProducts: productMigrationResponse.successful.map((migrated) => ({ objectId: migrated.objectId }))
-                                                };
-                                                // Keep going with plan search
-                                                await migratePlan(sourcePlan);
-                                            } else {
-                                                migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...(productMigrationResponse.unsuccessful || [])];
-                                            }
-                                        })
-                                        .catch((err) => {
-                                            npmlog.error(NAMESPACE, err?.message, err);
-                                            migrationResponse.unsuccessful = [
-                                                ...(migrationResponse.unsuccessful || []),
-                                                ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]
-                                            ];
-                                        });
-                                } else {
-                                    npmlog.error(NAMESPACE, err?.message, err);
-                                    migrationResponse.unsuccessful = [
-                                        ...(migrationResponse.unsuccessful || []),
-                                        ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]
-                                    ];
-                                }
-                            });
-                    } else {
-                        await migratePlan(sourcePlan);
-                    }
+                    const targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
+
+                    migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name, errors });
                 } catch (err: any) {
-                    npmlog.error(NAMESPACE, err?.message, err);
-                    migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...[{ objectId, objectName: targetName, cause: err.message } as MigrationResponseObject]];
+                    if (err instanceof NotProductError) {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        errors++;
+                        appendUnsucessfulResponse({ objectId, objectName: targetName, cause: err.message, errors });
+                    } else if (err instanceof HRError) {
+                        if (err.httpStatusCode && [409, 500].includes(err.httpStatusCode)) {
+                            const query = {
+                                $query: {
+                                    $and: [
+                                        {
+                                            name: {
+                                                $exact: true,
+                                                $value: targetName
+                                            }
+                                        }
+                                    ]
+                                }
+                            };
+                            await targetSearchApiService
+                                .getObjectsByObjectTypeAndIdAdvanced<IPlan[]>(ObjectTypeEnum.PLAN, query)
+                                .then(async (plans: IPlan[]) => {
+                                    if (plans?.length > 0) {
+                                        const plan = plans[0];
+                                        npmlog.info(NAMESPACE, `Need to Patch Plan [${plan.name}] with latest updates`);
+                                        await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
+                                        await targetPPMApiService.patchPlan(plan.objectId!, sourcePlan);
+                                        await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
+                                        migrationResponse.successful.push({ objectId: plan.objectId!, objectName: sourcePlan.name, errors });
+                                    }
+                                })
+                                .catch((e: Error) => {
+                                    npmlog.error(NAMESPACE, e?.message, e);
+                                    errors++;
+                                    appendUnsucessfulResponse({ objectId, objectName: targetName, cause: e.message, errors });
+                                });
+                        } else if (err.httpStatusCode && ![200, 201].includes(err.httpStatusCode)) {
+                            if (err.errorDetails.length && err.errorDetails[0]?.includes('product does not exists')) {
+                                npmlog.info(NAMESPACE, 'Associated Product is missing in destination system. So, creating product first');
+                                try {
+                                    const prod_name = sourcePlan.linkedProducts[0].name;
+                                    const query = {
+                                        $query: {
+                                            $and: [
+                                                {
+                                                    name: {
+                                                        $exact: true,
+                                                        $value: prod_name
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    };
+                                    const search_obj = await sourceSearchApiService.getObjectsByObjectTypeAndIdAdvanced<IProduct[]>(ObjectTypeEnum.PRODUCT, query);
+                                    const prod_id = search_obj[0]?.objectId;
+                                    if (prod_id) {
+                                        await sourceCMApiService
+                                            .getByObjectTypeAndId<IProduct>(ObjectTypeEnum.PRODUCT, prod_id, 2)
+                                            .then(async (prod_json: IProduct) => {
+                                                const productMigrationRequest: MigrationRequest = {
+                                                    ...migrationRequest,
+                                                    objectType: ObjectTypeEnum.PRODUCT,
+                                                    objects: [{ objectId: prod_json.objectId!, targetName: prod_json.name }]
+                                                };
+                                                await productMigrationService
+                                                    .migrate(productMigrationRequest)
+                                                    .then(async (productMigrationResponse: MigrationResponse) => {
+                                                        if (productMigrationResponse.successful.length) {
+                                                            const planMigrationRequest: MigrationRequest = {
+                                                                ...migrationRequest,
+                                                                objects: [{ objectId: objectId, targetName: targetName }]
+                                                            };
+                                                            await new PlanMigrationService()
+                                                                .migrate(planMigrationRequest)
+                                                                .then(async (planMigrationResponse: MigrationResponse) => {
+                                                                    if (planMigrationResponse.successful.length) {
+                                                                        migrationResponse.successful.push({
+                                                                            objectId: planMigrationResponse.successful[0].objectId,
+                                                                            objectName: planMigrationResponse.successful[0].objectName,
+                                                                            errors
+                                                                        });
+                                                                    } else {
+                                                                        if (planMigrationResponse?.unsuccessful) {
+                                                                            for (const unsuccessfulMigratedPlan of planMigrationResponse.unsuccessful) {
+                                                                                appendUnsucessfulResponse(unsuccessfulMigratedPlan);
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                })
+                                                                .catch((e: any) => {
+                                                                    npmlog.error(NAMESPACE, e?.message, e);
+                                                                    errors++;
+                                                                    appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: e.message, errors });
+                                                                });
+                                                        } else {
+                                                            errors++;
+                                                            if (productMigrationResponse?.unsuccessful) {
+                                                                for (const unsuccessfulMigratedProduct of productMigrationResponse.unsuccessful) {
+                                                                    appendUnsucessfulResponse(unsuccessfulMigratedProduct);
+                                                                }
+                                                            }
+                                                        }
+                                                    })
+                                                    .catch((e) => {
+                                                        npmlog.error(NAMESPACE, e?.message, e);
+                                                        errors++;
+                                                        appendUnsucessfulResponse({ objectId, objectName: targetName, cause: e.message, errors });
+                                                    });
+                                            })
+                                            .catch((e) => {
+                                                npmlog.error(NAMESPACE, e?.message, e);
+                                                errors++;
+                                                appendUnsucessfulResponse({ objectId, objectName: targetName, cause: e.message, errors });
+                                            });
+                                    } else {
+                                        const message = 'Associated Product is not found in source system';
+                                        npmlog.error(NAMESPACE, message);
+                                        errors++;
+                                        appendUnsucessfulResponse({ objectId, objectName: targetName, cause: message, errors });
+                                    }
+                                } catch (e: any) {
+                                    npmlog.error(NAMESPACE, 'Associated Product is not found in source system');
+                                    errors++;
+                                    appendUnsucessfulResponse({ objectId, objectName: targetName, cause: e.message, errors });
+                                }
+                            } else {
+                                npmlog.error(NAMESPACE, err?.message, err);
+                                errors++;
+                                appendUnsucessfulResponse({ objectId, objectName: targetName, cause: err.message, errors });
+                            }
+                        } else {
+                            await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, sourcePlan.objectId!);
+                            migrateSourcePlan(sourcePlan?.sourceObjectId!, sourcePlan);
+                        }
+                    } else {
+                        npmlog.error(NAMESPACE, err?.message, err);
+                        errors++;
+                        appendUnsucessfulResponse({ objectId, objectName: targetName, cause: err.message, errors });
+                    }
                 }
             })
         );
-
-        if (migrationResponse.unsuccessful) {
-            migrationResponse.resubmit = {
-                ...migrationRequest,
-                objects: migrationResponse.unsuccessful.map((unsuccessful) => {
-                    return { objectId: unsuccessful.objectId, targetName: unsuccessful.objectName } as MigrationRequestObject;
-                })
-            };
-        }
 
         return Promise.resolve(migrationResponse);
     };

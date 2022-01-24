@@ -20,8 +20,8 @@ class JobAPiService extends ApiBaseService {
             const objectId = uuidv4();
 
             const migrationRequestPayload = { ...migrationRequest };
-            delete migrationRequestPayload?.userToken;
-            delete migrationRequestPayload?.oAuthToken;
+            delete migrationRequestPayload.userToken;
+            delete migrationRequestPayload.oAuthToken;
 
             const job: IJob = {
                 masterJobId: objectId,

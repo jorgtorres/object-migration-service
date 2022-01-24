@@ -85,7 +85,7 @@ class OAuthService extends ApiBaseService {
 
                 if (statusCode === 200) {
                     npmlog.info(NAMESPACE, 'Token obtained successfully');
-                    resolve(`JWT ${data}` as string);
+                    resolve(`JWT ${data}`);
                 } else {
                     reject(data);
                 }

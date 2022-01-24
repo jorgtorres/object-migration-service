@@ -1,8 +1,8 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import npmlog from 'npmlog';
 import AlreadyExistsError from '../../errors/already-exists.error';
 import { CollectionTypeEnum } from '../../types/collection.types';
-import { INetworkDetail, IProduct, IRatingArea } from '../../types/object.types';
+import { INetworkDetail, IRatingArea } from '../../types/object.types';
 import { ServiceTypeEnum } from '../../types/service.types';
 import apiProviderUtil from '../../utils/api.environment.provider.util';
 import ApiBaseService from './api.base.service';
@@ -19,16 +19,8 @@ class NMApiService extends ApiBaseService {
                     validateStatus: (status) => status === 409 || status === 201,
                     headers: { Authorization: this.authToken }
                 })
-                .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
-                    switch (response.status) {
-                        case 201:
-                            resolve(response.data as string);
-                            break;
-                        case 409:
-                            reject(new AlreadyExistsError(response.data?.errorDetails));
-                            break;
-                    }
+                .then((response: AxiosResponse<any>) => {
+                    this.networkDetailResponse(response, resolve, reject);
                 })
                 .catch((err) => {
                     reject(new Error(err?.message));
@@ -63,16 +55,8 @@ class NMApiService extends ApiBaseService {
                     validateStatus: (status) => status === 409 || status === 201,
                     headers: { Authorization: this.authToken }
                 })
-                .then((response) => {
-                    npmlog.info(NAMESPACE, 'response', response.status, response.data);
-                    switch (response.status) {
-                        case 201:
-                            resolve(response.data as string);
-                            break;
-                        case 409:
-                            reject(new AlreadyExistsError(response.data?.errorDetails));
-                            break;
-                    }
+                .then((response: AxiosResponse<any>) => {
+                    this.networkDetailResponse(response, resolve, reject);
                 })
                 .catch((err) => {
                     reject(new Error(err?.message));
@@ -96,6 +80,18 @@ class NMApiService extends ApiBaseService {
                     reject(new Error(err?.message));
                 });
         });
+    }
+
+    private networkDetailResponse(response: AxiosResponse<any>, resolve: any, reject: any) {
+        npmlog.info(NAMESPACE, 'response', response.status, response.data);
+        switch (response.status) {
+            case 201:
+                resolve(response.data as string);
+                break;
+            case 409:
+                reject(new AlreadyExistsError(response.data?.errorDetails));
+                break;
+        }
     }
 }
 

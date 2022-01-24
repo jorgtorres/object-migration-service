@@ -1,0 +1,20 @@
+{
+    "subCategory": "Adult",
+    "originalServiceName": "Tints",
+    "level": "NA",
+    "lastModifiedBy": "admin@anthem.com",
+    "productTypes": ["HMO"],
+    "udfservice_alias1": "198",
+    "serviceName": "198-Tints",
+    "creationDate": "2018-02-01T11:28:49.392-05:00",
+    "objectType": "service",
+    "originalName": "Tints-Standard Lenses Treatments-Adult-NA",
+    "productClasses": ["Vision"],
+    "lastModificationDate": "2022-01-22T00:10:19.207Z",
+    "createdBy": "admin@anthem.com",
+    "name": "198-Tints-Standard Lenses Treatments-Adult-NA",
+    "disabled": true,
+    "category": "Standard Lenses Treatments",
+    "effectiveDate": "2015-01-01T00:00:00-05:11",
+    "objectId": "583861bb-e6b1-4abc-a1bf-fd91f1b237b7"
+}
