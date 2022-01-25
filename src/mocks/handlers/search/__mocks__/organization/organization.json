@@ -1,0 +1,36 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "TYPE:\"organization\" AND orgName:\"anthem\""
+        },
+        "qt": 24,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 1,
+        "start": 1,
+        "rows": 1,
+        "docs": [
+            {
+                "orgAutoUpdate": true,
+                "orgName": "ANTHEM",
+                "lastModifiedBy": "admin",
+                "creationDate": "2017-12-20T05:22:30.992-05:00",
+                "orgVersion": "13.39",
+                "orgId": "anthem.com",
+                "objectType": "organization",
+                "orgStatus": "Active",
+                "lastModificationDate": "2022-01-24T08:01:42.642-05:00",
+                "createdBy": "admin@devint-anthem.com",
+                "orgNamespace": "anthem",
+                "orgClientIds": ["97cc4d27-d5f6-4f26-9616-273934120f95", "Test"],
+                "name": "organizations_3912834562406327",
+                "objectId": "8577142f-ef5a-4ea0-9392-f60ad8c5cafb",
+                "storage": "s3"
+            }
+        ]
+    }
+}

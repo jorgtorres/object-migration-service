@@ -1,5 +1,5 @@
 import npmlog from 'npmlog';
-import MigrationRequest, { MigrationRequestObject } from '../../dtos/migration.request.dto';
+import MigrationRequest from '../../dtos/migration.request.dto';
 import MigrationResponse, { TemplateMigrationResponseObject } from '../../dtos/migration.response.dto';
 import NotFoundError from '../../errors/not-found.error';
 import { IObjectContent, ITemplate, ObjectTypeEnum } from '../../types/object.types';

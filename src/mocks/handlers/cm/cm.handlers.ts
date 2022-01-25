@@ -8,6 +8,11 @@ import plan1 from './__mocks__/plans/fc61443d-7878-467a-848f-eb886f4b646e.json';
 import plan2 from './__mocks__/plans/0f2ba0ae-59db-4b6c-9a81-100ee3cdadee.json';
 import plan3 from './__mocks__/plans/3b5c57c6-22f3-448c-b62f-97c9a32f1abc.json';
 import product1 from './__mocks__/products/799aa592-b180-4270-858b-0597e11ee887.json';
+import template1 from './__mocks__/templates/c27781c4-e1c6-42a5-b60a-6e6491893fe1.json';
+import template1dataFields from './__mocks__/templates/c27781c4-e1c6-42a5-b60a-6e6491893fe1-datafields.json';
+import template1templateSources from './__mocks__/templates/c27781c4-e1c6-42a5-b60a-6e6491893fe1-templateSources.json';
+import template2templateSources from './__mocks__/templates/d39adf9b-d676-475d-adb2-0c9dc0d3344e-templateSources.json';
+import template2 from './__mocks__/templates/d39adf9b-d676-475d-adb2-0c9dc0d3344e.json';
 import service1status from './__mocks__/services/8c803d87-abd7-4da4-9cd8-75c969fd4670-status.json';
 import servicenotfound from './__mocks__/services/2908b47c-45e2-4fbe-9290-70f487a94c29.json';
 import { ObjectTypeEnum } from '../../../types/object.types';
@@ -100,6 +105,59 @@ const cmHandlers = [
         )}/799aa592-b180-4270-858b-0597e11ee887*`,
         async (req, res, ctx) => {
             return res(ctx.status(200), ctx.json(product1));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/d39adf9b-d676-475d-adb2-0c9dc0d3344e/content*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.set('content-length', '1234'), ctx.json('{}'));
+        }
+    ),
+    rest.post(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/c27781c4-e1c6-42a5-b60a-6e6491893fe1*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(template1));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/c27781c4-e1c6-42a5-b60a-6e6491893fe1*`,
+        async (req, res, ctx) => {
+            const expand = req.url.searchParams.get('expand');
+            if (expand) {
+                if (expand.startsWith('dataFields')) return res(ctx.status(200), ctx.json(template1dataFields));
+                if (expand.startsWith('templateSources')) return res(ctx.status(200), ctx.json(template1templateSources));
+            }
+            return res(ctx.status(200), ctx.json(template1));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/d39adf9b-d676-475d-adb2-0c9dc0d3344e*`,
+        async (req, res, ctx) => {
+            const expand = req.url.searchParams.get('expand');
+            if (expand) {
+                if (expand.startsWith('templateSources')) return res(ctx.status(200), ctx.json(template2templateSources));
+            }
+            return res(ctx.status(200), ctx.json(template2));
+        }
+    ),
+    rest.patch(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(ObjectTypeEnum.TEMPLATE_SOURCE)}*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json({}));
+        }
+    ),
+    rest.patch(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(ObjectTypeEnum.TEMPLATE)}*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json({}));
         }
     )
 ];
