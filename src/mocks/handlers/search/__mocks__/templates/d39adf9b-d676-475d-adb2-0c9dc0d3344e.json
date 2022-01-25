@@ -1,0 +1,66 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "TYPE:\"template\" AND (=objectId:\"d39adf9b-d676-475d-adb2-0c9dc0d3344e\")"
+        },
+        "qt": 24,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 1,
+        "start": 1,
+        "rows": 1,
+        "docs": [
+            {
+                "associations": {
+                    "dataFields": [
+                        {
+                            "objectId": "66d64eb3-3e16-4a88-adfc-ded3bc1c9bca"
+                        }
+                    ],
+                    "templateSources": [
+                        {
+                            "objectId": "ea877389-d823-4657-ba79-8a7c6787f431"
+                        }
+                    ]
+                },
+                "businessEntity": "Plan",
+                "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "createdBy": "admin@anthem.com",
+                "creationDate": "2022-01-22T00:02:52Z",
+                "documentType": "SOB",
+                "docUri": "/templates/d39adf9b-d676-475d-adb2-0c9dc0d3344e",
+                "effectiveDate": "2020-02-29T18:30:00.000Z",
+                "endDate": "2030-02-28T18:30:00.000Z",
+                "fileLength": 20038,
+                "isUnit": false,
+                "lastModificationDate": "2022-01-22T02:30:35.097Z",
+                "lastModifiedBy": "uiautomation@anthem.com",
+                "legacyVersionId": 8,
+                "marketSegments": [],
+                "name": "automation_template_bS45VYF.docx",
+                "numSources": 1,
+                "objectId": "d39adf9b-d676-475d-adb2-0c9dc0d3344e",
+                "objectType": "template",
+                "originalFilename": "sample-template.docx",
+                "planTypes": [],
+                "productClasses": [],
+                "productTypes": [],
+                "responseMessage": "Successful",
+                "templatePlanYear": ["NA"],
+                "templateStatus": "Published",
+                "udftemplate_marketSegments": ["Small Group"],
+                "udftemplate_productClasses": [],
+                "udftemplate_productTypes": [],
+                "versionId": 9,
+                "prettyVersionId": "6",
+                "retain": true,
+                "dataFields": ["66d64eb3-3e16-4a88-adfc-ded3bc1c9bca"],
+                "templateSources": ["ea877389-d823-4657-ba79-8a7c6787f431"]
+            }
+        ]
+    }
+}

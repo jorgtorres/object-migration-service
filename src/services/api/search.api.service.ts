@@ -36,8 +36,8 @@ class SearchApiService extends ApiBaseService {
 
     public async getAbbreviationByCriteria<T>(criteria: AbbreviationSearchObject): Promise<T> {
         return new Promise((resolve, reject) => {
-            let searchCriteria = `AND component:"${criteria.component}"`;
-            searchCriteria += ` AND (=originalTerm:"${criteria.originalTerm}")`;
+            let searchCriteria = `AND component:"${encodeURIComponent(criteria.component)}"`;
+            searchCriteria += ` AND (=originalTerm:"${encodeURIComponent(criteria.originalTerm)}")`;
             const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"abbreviation" ${searchCriteria}`;
             axios
                 .get(url, {

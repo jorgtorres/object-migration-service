@@ -1,0 +1,729 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "TYPE:\"showRule\" AND (=ruleStatus:\"Inactive\")"
+        },
+        "qt": 45,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 14,
+        "start": 1,
+        "rows": 14,
+        "docs": [
+            {
+                "ruleName": "SH_rx_Copay",
+                "name": "SH_rx_Copay",
+                "ruleStatus": "Inactive",
+                "objectId": "594a7fe3-efa6-45d4-b58d-d59fc778b25f",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "c9cae8fd-17aa-40ed-89c9-1cff9646f37a"
+                        }
+                    ],
+                    "ruleDataFields": []
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-07-25T14:30:47.110-04:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2018-07-25T16:37:00.413-04:00",
+                "objectType": "showRule",
+                "ruleDataFields": []
+            },
+            {
+                "ruleName": "SH_SateCodeKY",
+                "name": "SH_SateCodeKY",
+                "ruleStatus": "Inactive",
+                "objectId": "68c6bc17-632b-4bc6-abd5-a5f425f83653",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "7f30a812-1ba0-4f89-820b-3ade7a06f19f"
+                        }
+                    ],
+                    "ruleDataFields": []
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-09-17T06:04:03.461-04:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2018-09-17T06:05:28.571-04:00",
+                "objectType": "showRule",
+                "ruleDataFields": []
+            },
+            {
+                "ruleName": "SH_PhoneNum_No",
+                "name": "SH_PhoneNum_No ",
+                "ruleStatus": "Inactive",
+                "objectType": "showRule",
+                "objectId": "a9a515a5-2332-473f-8756-26e96bb1c4ca",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "67ff7339-34ac-4acd-8f2c-2f7336016817"
+                        }
+                    ],
+                    "ruleDataFields": []
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2021-09-20T11:16:52.497Z",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2021-09-20T11:21:26.725Z",
+                "ruleDataFields": []
+            },
+            {
+                "ruleName": "SH_01102019",
+                "name": "SH_01102019",
+                "ruleStatus": "Inactive",
+                "objectId": "a2fee975-fa04-4cfa-85cf-523ce87c4959",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "73a33413-05c4-4f8e-af53-ec920494f00a"
+                        }
+                    ],
+                    "ruleDataFields": []
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2019-10-03T04:09:29.934-04:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2019-10-03T04:10:06.445-04:00",
+                "objectType": "showRule",
+                "ruleDataFields": []
+            },
+            {
+                "name": "SH_Ped_B201Tar",
+                "lastModifiedBy": "qatest@anthem.com",
+                "createdBy": "admin@anthem.com",
+                "ruleName": "SH_Ped_B201Tar",
+                "ruleStatus": "Inactive",
+                "creationDate": "2018-07-31T18:07:30.211-04:00",
+                "lastModificationDate": "2018-09-24T02:27:22.790-04:00",
+                "objectType": "showRule",
+                "objectId": "0e91a1cf-06e3-4650-a009-61458a1655bd",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "d3108249-3022-4d2d-b793-eb9dd2f564eb"
+                        }
+                    ]
+                }
+            },
+            {
+                "ruleName": "SH_sarathi1",
+                "name": "SH_sarathi1",
+                "ruleStatus": "Inactive",
+                "objectId": "79fec3da-9e8e-484e-b979-daea082e7fcb",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "711749a9-d154-45a7-90ad-5b62c3067a20"
+                        }
+                    ],
+                    "ruleDataFields": [
+                        {
+                            "objectId": "40473b4b-c437-4082-8bd9-c9182a314746"
+                        }
+                    ]
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-08-11T04:09:05.383-04:00",
+                "lastModifiedBy": "admin@anthem.com",
+                "lastModificationDate": "2018-08-11T05:53:23.580-04:00",
+                "objectType": "showRule",
+                "ruleDataFields": [
+                    {
+                        "title": "SH_sarathi1",
+                        "tag": "SH_sarathi1",
+                        "name": "SH_sarathi1",
+                        "objectId": "40473b4b-c437-4082-8bd9-c9182a314746",
+                        "associations": {
+                            "dataFieldTemplate": [
+                                {
+                                    "objectId": "4d1b140a-c4e4-4ddd-9f92-1f9996328e13"
+                                }
+                            ],
+                            "contentRules": [
+                                {
+                                    "objectId": "79fec3da-9e8e-484e-b979-daea082e7fcb"
+                                }
+                            ]
+                        },
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2018-08-11T04:02:29.701-04:00",
+                        "lastModifiedBy": "qatest@anthem.com",
+                        "lastModificationDate": "2018-08-11T04:02:29.701-04:00",
+                        "objectType": "dataField"
+                    }
+                ]
+            },
+            {
+                "ruleName": "SH_P176_P11Str",
+                "name": "SH_P176_P11Str",
+                "ruleStatus": "Inactive",
+                "objectId": "297d6221-04f0-46d1-8965-45e164d01f92",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "40e87905-df4d-4f12-a55e-d9267a1081c2"
+                        }
+                    ],
+                    "ruleDataFields": [
+                        {
+                            "objectId": "f6ca7b38-7180-424f-ad7e-f7a924ab7143"
+                        }
+                    ]
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-02-19T11:24:13.221-05:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2018-02-19T14:01:59.509-05:00",
+                "objectType": "showRule",
+                "ruleDataFields": [
+                    {
+                        "title": "SH_P176_P11Str",
+                        "tag": "SH_P176_P11Str",
+                        "name": "SH_P176_P11Str",
+                        "objectId": "f6ca7b38-7180-424f-ad7e-f7a924ab7143",
+                        "associations": {
+                            "dataFieldTemplate": [
+                                {
+                                    "objectId": "a05bfd91-3d7c-4999-baef-6cdef90fc093"
+                                }
+                            ],
+                            "contentRules": [
+                                {
+                                    "objectId": "297d6221-04f0-46d1-8965-45e164d01f92"
+                                }
+                            ]
+                        },
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2018-02-19T11:18:55.439-05:00",
+                        "lastModifiedBy": "qatest@anthem.com",
+                        "lastModificationDate": "2018-02-19T11:18:55.439-05:00",
+                        "objectType": "dataField"
+                    }
+                ]
+            },
+            {
+                "ruleName": "SH_sarathi2",
+                "name": "SH_sarathi2",
+                "ruleStatus": "Inactive",
+                "objectId": "f26e1332-2148-461b-a1b5-04a0781afbdd",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "bf39a621-9b01-4d76-ac1f-302ce9ef5d4e"
+                        }
+                    ],
+                    "ruleDataFields": [
+                        {
+                            "objectId": "67df6029-0347-47d8-9663-66fa9902d944"
+                        }
+                    ]
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-08-11T04:15:04.219-04:00",
+                "lastModifiedBy": "admin@anthem.com",
+                "lastModificationDate": "2018-08-11T05:57:53.342-04:00",
+                "objectType": "showRule",
+                "ruleDataFields": [
+                    {
+                        "title": "SH_sarathi2",
+                        "tag": "SH_sarathi2",
+                        "name": "SH_sarathi2",
+                        "objectId": "67df6029-0347-47d8-9663-66fa9902d944",
+                        "associations": {
+                            "dataFieldTemplate": [
+                                {
+                                    "objectId": "4d1b140a-c4e4-4ddd-9f92-1f9996328e13"
+                                }
+                            ],
+                            "contentRules": [
+                                {
+                                    "objectId": "f26e1332-2148-461b-a1b5-04a0781afbdd"
+                                }
+                            ]
+                        },
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2018-08-11T04:02:29.815-04:00",
+                        "lastModifiedBy": "qatest@anthem.com",
+                        "lastModificationDate": "2018-08-11T04:02:29.815-04:00",
+                        "objectType": "dataField"
+                    }
+                ]
+            },
+            {
+                "name": "SH_Ped_B202noCur",
+                "lastModifiedBy": "qatest@anthem.com",
+                "createdBy": "admin@anthem.com",
+                "ruleName": "SH_Ped_B202noCur",
+                "ruleStatus": "Inactive",
+                "creationDate": "2018-07-31T18:07:16.394-04:00",
+                "lastModificationDate": "2018-09-20T06:03:04.862-04:00",
+                "objectType": "showRule",
+                "objectId": "eaef4e3c-0328-450f-b136-11f060ac130c",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "48d9eae5-5d5f-45e3-9b93-3d5b69300486"
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "SH_Ped_B201noTar",
+                "lastModifiedBy": "qatest@anthem.com",
+                "createdBy": "admin@anthem.com",
+                "ruleName": "SH_Ped_B201noTar",
+                "ruleStatus": "Inactive",
+                "creationDate": "2018-07-31T18:07:21.070-04:00",
+                "lastModificationDate": "2018-09-20T06:02:18.967-04:00",
+                "objectType": "showRule",
+                "objectId": "ce3b8565-86ca-48b8-9654-ba959af7bb1d",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "20f5b40c-cf35-47af-8677-bfdcd30f8289"
+                        }
+                    ]
+                }
+            },
+            {
+                "ruleName": "SH_B164_P11Str",
+                "name": "SH_P164_P11Str",
+                "ruleStatus": "Inactive",
+                "objectId": "2325bd60-f8e5-4b2d-8401-8b15209619d6",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "b75f258a-e506-4d55-9d79-e671c3d8ca0a"
+                        }
+                    ],
+                    "ruleDataFields": [
+                        {
+                            "objectId": "e09a3877-a483-4778-935e-a0f7783ea1a4"
+                        }
+                    ]
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-02-19T13:52:46.549-05:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2018-02-19T14:00:42.532-05:00",
+                "objectType": "showRule",
+                "ruleDataFields": [
+                    {
+                        "title": "SH_P164_P11Str",
+                        "tag": "SH_P164_P11Str",
+                        "name": "SH_P164_P11Str",
+                        "objectId": "e09a3877-a483-4778-935e-a0f7783ea1a4",
+                        "associations": {
+                            "dataFieldTemplate": [
+                                {
+                                    "objectId": "a05bfd91-3d7c-4999-baef-6cdef90fc093"
+                                }
+                            ],
+                            "contentRules": [
+                                {
+                                    "objectId": "2325bd60-f8e5-4b2d-8401-8b15209619d6"
+                                }
+                            ]
+                        },
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2018-02-19T13:37:41.266-05:00",
+                        "lastModifiedBy": "qatest@anthem.com",
+                        "lastModificationDate": "2018-02-19T13:37:41.266-05:00",
+                        "objectType": "dataField"
+                    }
+                ]
+            },
+            {
+                "name": "SH_COS004test",
+                "lastModifiedBy": "admin@anthem.com",
+                "createdBy": "admin@anthem.com",
+                "ruleName": "SH_COS004test",
+                "ruleStatus": "Inactive",
+                "creationDate": "2019-02-20T01:52:42.844-05:00",
+                "lastModificationDate": "2019-02-20T01:52:42.844-05:00",
+                "objectType": "showRule",
+                "objectId": "7ef24105-d694-4616-b84a-7adf97239664",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "b9f80407-e960-4320-bcd3-d4a2da0c2592"
+                        }
+                    ],
+                    "ruleDataFields": [
+                        {
+                            "objectId": "b93657e0-ee0c-479d-ba8d-ede0934856e3"
+                        }
+                    ]
+                },
+                "ruleDataFields": [
+                    {
+                        "title": "SH_COS004",
+                        "tag": "SH_COS004",
+                        "name": "SH_COS004",
+                        "objectId": "b93657e0-ee0c-479d-ba8d-ede0934856e3",
+                        "associations": {
+                            "dataFieldTemplate": [
+                                {
+                                    "objectId": "a73885ed-6626-4c91-9c2b-7c43b47aaa9a"
+                                },
+                                {
+                                    "objectId": "4e1b1d8d-385e-4f93-bed3-3d855b7bb44a"
+                                },
+                                {
+                                    "objectId": "946568a3-ab26-4071-a9d1-a66315cbee20"
+                                },
+                                {
+                                    "objectId": "28a33691-00a5-4024-9ee7-c602c9f4f1ab"
+                                },
+                                {
+                                    "objectId": "a716890a-8226-4501-83e9-1c82bad70365"
+                                },
+                                {
+                                    "objectId": "4851b137-b0f0-4489-ad19-cbf9136129c1"
+                                },
+                                {
+                                    "objectId": "efa435b0-1fac-44c0-84f6-df2658c5f44f"
+                                },
+                                {
+                                    "objectId": "c17bb8ce-1d55-4151-b64e-d3b666b7ce67"
+                                },
+                                {
+                                    "objectId": "39b67d6c-eec6-4757-8dbc-6348db4dae12"
+                                },
+                                {
+                                    "objectId": "1d0936e6-15d5-4f26-ade6-8bc4fb1b115b"
+                                },
+                                {
+                                    "objectId": "a4ce2b50-3a87-4fb6-b1ca-37c7be684bf5"
+                                },
+                                {
+                                    "objectId": "92433442-2928-463b-b28b-bb1222767e1c"
+                                },
+                                {
+                                    "objectId": "502c8d8c-1f19-4630-8d40-343417dd8fb8"
+                                },
+                                {
+                                    "objectId": "f2afd4de-cf63-4f79-badc-f0db43da1250"
+                                },
+                                {
+                                    "objectId": "621b7105-1d71-4736-a080-522568c10a37"
+                                },
+                                {
+                                    "objectId": "2ece10c5-35a3-4c20-be71-192cab87736a"
+                                },
+                                {
+                                    "objectId": "0fff583a-b1ca-49d7-91c7-f190f225e37d"
+                                },
+                                {
+                                    "objectId": "8cca56a9-1415-4e9c-b23b-abd8c3d3f20a"
+                                },
+                                {
+                                    "objectId": "e992a286-876f-43ef-8cc2-e8891b5f70ec"
+                                },
+                                {
+                                    "objectId": "467179e6-b531-4eee-9886-4f551961a215"
+                                },
+                                {
+                                    "objectId": "9dd30543-80ab-4d6c-a6dd-a1e606cb9e51"
+                                },
+                                {
+                                    "objectId": "4c3a873f-fbbe-41d2-a9a9-65499298d1d3"
+                                },
+                                {
+                                    "objectId": "0c5cad0f-0eda-4040-97d5-e1627cbcf2d9"
+                                },
+                                {
+                                    "objectId": "7469db4a-5c8f-4e02-ae35-6f626924f7d4"
+                                },
+                                {
+                                    "objectId": "e5246eb0-6611-4fd8-b60f-a56fdb162395"
+                                },
+                                {
+                                    "objectId": "c765ade7-5770-4031-bf4d-f56debb84392"
+                                },
+                                {
+                                    "objectId": "15d5d6aa-ef4b-4807-9b34-872dfc11de34"
+                                },
+                                {
+                                    "objectId": "7ce41339-bb49-47f5-bc54-6ad6e5552d52"
+                                },
+                                {
+                                    "objectId": "ef117b13-f92e-48da-8ab5-7b4ca6ec77df"
+                                },
+                                {
+                                    "objectId": "c22181d1-b706-46c5-9e99-0930bbf6cb61"
+                                },
+                                {
+                                    "objectId": "849d8ae3-61c5-49a0-bbd1-c519e11845d2"
+                                },
+                                {
+                                    "objectId": "a92e169b-0a7b-4d5e-9968-457e1db2dc1b"
+                                },
+                                {
+                                    "objectId": "3496931c-fcfa-4bd9-a9b3-76370a735195"
+                                },
+                                {
+                                    "objectId": "a13a1635-0494-4507-bc1b-6c2cb304711d"
+                                },
+                                {
+                                    "objectId": "516a278b-f7df-43e2-9e0a-4ec3f1e35d67"
+                                },
+                                {
+                                    "objectId": "a766487a-55eb-45dd-af57-9ae57bc515a8"
+                                },
+                                {
+                                    "objectId": "6982c71f-fcf6-474f-8449-bc3c2fe80dd6"
+                                },
+                                {
+                                    "objectId": "f8eff24e-6e8c-4f19-88fb-3459cb5d5306"
+                                },
+                                {
+                                    "objectId": "1d39b085-7cab-495c-9d3b-d5d9e1f2d0ea"
+                                },
+                                {
+                                    "objectId": "49e5e31a-7fa1-44e2-a7a5-d7f45086a11e"
+                                },
+                                {
+                                    "objectId": "40410a0e-187d-4b3a-80c0-bf3c25d2d8fe"
+                                },
+                                {
+                                    "objectId": "9b43e0eb-218f-4d0d-8b88-69b57374694e"
+                                },
+                                {
+                                    "objectId": "59b0b1f9-2bb8-4727-a194-8ce182d4431f"
+                                },
+                                {
+                                    "objectId": "4638041c-d6fc-430a-bff2-ac3989fbbf6d"
+                                },
+                                {
+                                    "objectId": "cc6369a9-bd4c-4afd-8d7b-b03c6b4bcf98"
+                                },
+                                {
+                                    "objectId": "12c72960-7e28-43b3-af62-5564046944d8"
+                                },
+                                {
+                                    "objectId": "24987fe6-3ea3-4372-ac9c-cb930cd5332a"
+                                },
+                                {
+                                    "objectId": "2c54573c-89ca-4ba9-8c7c-81248e1650a4"
+                                },
+                                {
+                                    "objectId": "d9e1134c-04ae-4243-89e9-5675e667612a"
+                                },
+                                {
+                                    "objectId": "bfbe9c1f-57d3-4556-b2bc-fdbc39219d2a"
+                                },
+                                {
+                                    "objectId": "a8505858-ecc6-4e38-913a-e9a9296c368e"
+                                },
+                                {
+                                    "objectId": "988f40fd-1f89-46e8-8cd3-6644e41711ae"
+                                },
+                                {
+                                    "objectId": "4cd3d63b-2e9d-4d8d-ab78-4adef2dde864"
+                                },
+                                {
+                                    "objectId": "8902aa46-88a5-43f4-be86-4adcfe2b9c10"
+                                },
+                                {
+                                    "objectId": "5c8372c2-a00b-4767-abf9-f3bbd7f810a7"
+                                },
+                                {
+                                    "objectId": "ba8ab8a1-3ad4-4c8e-94de-b520703ce311"
+                                },
+                                {
+                                    "objectId": "cdf9fb6b-f611-43df-bf29-d285644517f8"
+                                },
+                                {
+                                    "objectId": "0fea2f32-9190-456c-ae0b-8f9b8bee0cfd"
+                                },
+                                {
+                                    "objectId": "1b116745-77e1-48e8-8cc4-8afbcb4b015e"
+                                },
+                                {
+                                    "objectId": "58be7686-b4c0-4a15-9b17-699e67f6ad24"
+                                },
+                                {
+                                    "objectId": "d85d7daa-503c-4642-84ab-e76ab5660acd"
+                                },
+                                {
+                                    "objectId": "80be2913-9ef5-4cce-ac87-ec7a97181f4f"
+                                },
+                                {
+                                    "objectId": "9f414416-eaf1-44f9-9c6c-ba687cf3aa2b"
+                                },
+                                {
+                                    "objectId": "a763b75d-ed1d-49c2-bdf2-421444ca006c"
+                                },
+                                {
+                                    "objectId": "8fb9cd2e-5b20-4702-a60e-58f8677829de"
+                                },
+                                {
+                                    "objectId": "2a174c51-4033-4c03-a24f-6ac98f73f6ca"
+                                },
+                                {
+                                    "objectId": "163389d4-8c24-4bb9-9d5d-f377efddecfa"
+                                },
+                                {
+                                    "objectId": "d4c4c6cf-febe-49a2-9453-2c8cd3e6da7d"
+                                },
+                                {
+                                    "objectId": "b31ffb4d-142c-4132-a828-c07ee3193882"
+                                },
+                                {
+                                    "objectId": "3f13300b-f7fe-43c5-b187-8a150fa27dab"
+                                },
+                                {
+                                    "objectId": "58800af1-a41b-4ae1-a27d-cbf59fda6dfe"
+                                },
+                                {
+                                    "objectId": "a6c09494-382f-474c-9386-b516a5cebe2a"
+                                },
+                                {
+                                    "objectId": "65175831-94c7-456b-8317-8b900a3bf382"
+                                },
+                                {
+                                    "objectId": "4d1e38c1-f45a-44a4-a016-ca1ecf26b15a"
+                                },
+                                {
+                                    "objectId": "64692e9c-379a-49cc-bd5c-9e78679aa421"
+                                },
+                                {
+                                    "objectId": "e34be8fd-c6d4-4584-8929-4367628b2101"
+                                },
+                                {
+                                    "objectId": "315c1fe0-93ea-4584-8e45-ec88dc1d5ced"
+                                },
+                                {
+                                    "objectId": "201a1f53-6090-45fb-a0e2-9e26f50add71"
+                                },
+                                {
+                                    "objectId": "72224eff-7da5-46aa-ac81-433e6512c23a"
+                                },
+                                {
+                                    "objectId": "b906cfaf-5ec8-496d-9a0c-57c6d80d03c3"
+                                },
+                                {
+                                    "objectId": "f6826909-6b48-494b-8ba1-bfd7dc1fafb9"
+                                },
+                                {
+                                    "objectId": "4802a06f-254d-422c-a274-fe900b9f250d"
+                                },
+                                {
+                                    "objectId": "e9974a59-0420-4e27-8042-765ba8428201"
+                                },
+                                {
+                                    "objectId": "881041e7-f833-43c0-b880-a7d8cba3dc77"
+                                },
+                                {
+                                    "objectId": "1a2a8918-f3b2-41b6-97dc-8467405a18df"
+                                },
+                                {
+                                    "objectId": "f344a839-7f0e-420d-b1a2-0203a752510b"
+                                },
+                                {
+                                    "objectId": "171fecac-12d1-47fc-8492-059de5718974"
+                                },
+                                {
+                                    "objectId": "d9b4acae-da22-4c4b-b07f-0fecd7549778"
+                                },
+                                {
+                                    "objectId": "bdae681f-56a5-40d3-b913-7ba334acfc61"
+                                },
+                                {
+                                    "objectId": "47b000f8-cfb2-4946-842b-79470890ada3"
+                                }
+                            ],
+                            "contentRules": [
+                                {
+                                    "objectId": "4d4bedd8-cc0a-467a-903c-a02fe0cb02e9"
+                                }
+                            ]
+                        },
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2018-02-21T14:24:51.368-05:00",
+                        "lastModifiedBy": "admin@anthem.com",
+                        "lastModificationDate": "2019-05-13T09:45:39.925-04:00",
+                        "objectType": "dataField",
+                        "isShowRule": true
+                    }
+                ]
+            },
+            {
+                "ruleName": "SH_B112|159_NotNY_OCS1",
+                "name": "SH_B112|159_NotNY_OTC1",
+                "ruleStatus": "Inactive",
+                "objectId": "6e4b6ab1-2519-4a66-b08f-f1fb137e9bb0",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "e2b94d7a-10ce-4bcb-a350-1db29d5ae56e"
+                        }
+                    ],
+                    "ruleDataFields": [
+                        {
+                            "objectId": "8b7f985f-b6f9-46f2-baee-5a732ae8c58c"
+                        }
+                    ]
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-02-14T20:00:53.946-05:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2018-02-14T20:07:19.989-05:00",
+                "objectType": "showRule",
+                "ruleDataFields": [
+                    {
+                        "title": "SH_B112|159_NotNY_OTC1",
+                        "tag": "",
+                        "name": "SH_B112|159_NotNY_OTC1",
+                        "objectId": "8b7f985f-b6f9-46f2-baee-5a732ae8c58c",
+                        "associations": {
+                            "dataFieldTemplate": [
+                                {
+                                    "objectId": "f00f8460-51d2-4c02-91ec-d368082c4fd1"
+                                }
+                            ],
+                            "contentRules": [
+                                {
+                                    "objectId": "6e4b6ab1-2519-4a66-b08f-f1fb137e9bb0"
+                                }
+                            ]
+                        },
+                        "createdBy": "qatest@anthem.com",
+                        "creationDate": "2018-02-14T19:55:15.129-05:00",
+                        "lastModifiedBy": "qatest@anthem.com",
+                        "lastModificationDate": "2018-02-14T19:55:15.129-05:00",
+                        "objectType": "dataField"
+                    }
+                ]
+            },
+            {
+                "ruleName": "SH_SateCodeKY-poornimaTest",
+                "name": "SH_SateCodeKY-poornimaTest",
+                "ruleStatus": "Inactive",
+                "objectId": "444f8b4f-28a3-4b65-9a14-3df2ef896118",
+                "associations": {
+                    "showRuleExpression": [
+                        {
+                            "objectId": "7b39ffc0-ada5-47d3-96e6-185338b12d38"
+                        }
+                    ],
+                    "ruleDataFields": []
+                },
+                "createdBy": "qatest@anthem.com",
+                "creationDate": "2018-09-17T07:31:33.556-04:00",
+                "lastModifiedBy": "qatest@anthem.com",
+                "lastModificationDate": "2018-09-17T07:33:59.704-04:00",
+                "objectType": "showRule",
+                "ruleDataFields": []
+            }
+        ]
+    }
+}

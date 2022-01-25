@@ -1,0 +1,14 @@
+{
+    "sourceIndicator": "NA",
+    "sourceType": "Plan",
+    "isBaseSource": true,
+    "isRequiredSource": true,
+    "name": "c27781c4-e1c6-42a5-b60a-6e6491893fe1-NA-Plan",
+    "effectiveDate": "2022-01-25T04:25:09.229-05:00",
+    "objectType": "templateSource",
+    "objectId": "9d01bd5f-8b0f-45d1-a19c-7439839d81fc",
+    "createdBy": "admin@anthem.com",
+    "creationDate": "2022-01-25T09:25:12.530Z",
+    "lastModifiedBy": "admin@anthem.com",
+    "lastModificationDate": "2022-01-25T09:25:12.530Z"
+}
