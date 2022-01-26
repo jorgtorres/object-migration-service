@@ -49,8 +49,8 @@ test('should not find the object in the target environment', async () => {
         targetEnvironment: EnvironmentTypeEnum.DEVINT,
         objects: [
             {
-                objectId: '5c3803b4-2e0d-4e3b-987b-4838291a29a4',
-                targetName: 'Empire PPO_ACES110023_20191231_20201231_00_216'
+                objectId: '583861bb-e6b1-4abc-a1bf-fd91f1b237b7',
+                targetName: '198-Tints-Standard Lenses Treatments-Adult-NA'
             }
         ],
         userToken: ''

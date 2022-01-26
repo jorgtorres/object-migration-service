@@ -1,0 +1,67 @@
+{
+    "associations": {
+        "dataFields": [
+            {
+                "objectId": "66d64eb3-3e16-4a88-adfc-ded3bc1c9bca"
+            }
+        ],
+        "templateSources": [
+            {
+                "objectId": "decc4446-4f46-4857-8cd8-e04ca23915e3"
+            }
+        ]
+    },
+    "businessEntity": "Plan",
+    "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "createdBy": "admin@anthem.com",
+    "creationDate": "2022-01-21T00:03:17Z",
+    "docUri": "/templates/56bf8bd9-1a81-4e8a-ab63-1aff5e88d90c",
+    "documentType": "SOB",
+    "effectiveDate": "2020-02-29T18:30:00.000Z",
+    "endDate": "2030-02-28T18:30:00.000Z",
+    "fileLength": 20038,
+    "isUnit": false,
+    "lastModificationDate": "2022-01-21T02:31:09.916Z",
+    "lastModifiedBy": "uiautomation@anthem.com",
+    "legacyVersionId": 9,
+    "marketSegments": [],
+    "name": "automation_template_CPI1D7k.docx",
+    "numSources": 1,
+    "objectId": "56bf8bd9-1a81-4e8a-ab63-1aff5e88d90c",
+    "objectType": "template",
+    "originalFilename": "sample-template.docx",
+    "planTypes": [],
+    "prettyVersionId": 6,
+    "productClasses": [],
+    "productTypes": [],
+    "responseMessage": "Successful",
+    "retain": true,
+    "templatePlanYear": ["NA"],
+    "templateSources": [
+        {
+            "sourceIndicator": "NA",
+            "sourceType": "Plan",
+            "isBaseSource": true,
+            "isRequiredSource": true,
+            "name": "56bf8bd9-1a81-4e8a-ab63-1aff5e88d90c-NA-Plan",
+            "effectiveDate": "2022-01-21T00:04:35.981+00:00",
+            "objectType": "templateSource",
+            "objectId": "decc4446-4f46-4857-8cd8-e04ca23915e3",
+            "createdBy": "admin@anthem.com",
+            "creationDate": "2022-01-21T00:04:49.368Z",
+            "lastModifiedBy": "uiautomation@anthem.com",
+            "lastModificationDate": "2022-01-21T02:31:09.228Z",
+            "productClasses": ["Pharmacy"],
+            "marketSegments": ["Large Group"],
+            "numProviderTiers": 1,
+            "productTypes": ["HMO"],
+            "fundingArrangements": ["ASO"],
+            "riderTypes": []
+        }
+    ],
+    "templateStatus": "Published",
+    "udftemplate_marketSegments": ["Small Group"],
+    "udftemplate_productClasses": [],
+    "udftemplate_productTypes": [],
+    "versionId": 10
+}

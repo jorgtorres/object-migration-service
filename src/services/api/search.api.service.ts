@@ -44,7 +44,7 @@ class SearchApiService extends ApiBaseService {
                     headers: { Authorization: this.authToken }
                 })
                 .then((response) => {
-                    this.searchApiResponse(response, resolve, reject);
+                    this.searchAbbreviationApiResponse(response, resolve, reject);
                 })
                 .catch((err) => {
                     reject(buildError(err));
@@ -163,7 +163,7 @@ class SearchApiService extends ApiBaseService {
                     }
                 })
                 .then((response) => {
-                    resolve(response.data?.response?.docs as any);
+                    resolve(response.data?.response?.docs);
                 })
                 .catch((err) => {
                     reject(buildError(err));
@@ -174,6 +174,16 @@ class SearchApiService extends ApiBaseService {
     private searchApiResponse(response: AxiosResponse<any>, resolve: any, reject: any) {
         if (response.data?.response?.numFound === 0) {
             reject(new NotFoundError(errors.OBJECT_NOT_FOUND));
+        } else {
+            resolve(response.data?.response?.docs[0]);
+        }
+    }
+
+    private searchAbbreviationApiResponse(response: AxiosResponse<any>, resolve: any, reject: any) {
+        if (response.data?.response?.numFound === 0) {
+            reject(new NotFoundError(errors.OBJECT_NOT_FOUND + ' - abbreviation could not be found'));
+        } else if (response.data?.response?.numFound > 1) {
+            reject(new NotFoundError(errors.OBJECT_NOT_FOUND + ' - more than one abbreviation found'));
         } else {
             resolve(response.data?.response?.docs[0]);
         }
