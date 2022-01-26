@@ -1,0 +1,294 @@
+{
+    "associations": {
+        "dataFields": [
+            {
+                "objectId": "ec513f90-7ecb-4017-8815-61fa8218dc52"
+            }
+        ],
+        "templateSources": [
+            {
+                "objectId": "3bfb746d-100a-464d-8b93-29f6c029b530"
+            }
+        ]
+    },
+    "businessEntity": "Plan",
+    "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "createdBy": "admin@anthem.com",
+    "creationDate": "2022-01-25T09:46:42Z",
+    "dataFields": [
+        {
+            "title": "PL_coverDesc",
+            "tag": "PL_coverDesc",
+            "name": "PL_coverDesc",
+            "objectType": "dataField",
+            "objectId": "ec513f90-7ecb-4017-8815-61fa8218dc52",
+            "associations": {
+                "dataFieldTemplate": [
+                    {
+                        "objectId": "3deac631-378c-480f-bca1-c3786a481a4d"
+                    },
+                    {
+                        "objectId": "b854a752-9037-4ed4-8775-a7305dce9179"
+                    },
+                    {
+                        "objectId": "ba6626db-1051-4fbd-89ea-ed4a97c8badf"
+                    },
+                    {
+                        "objectId": "15b83f47-94ae-4ec1-8074-91f940d48beb"
+                    },
+                    {
+                        "objectId": "68959d4e-b137-44dc-950e-80734fb642d2"
+                    },
+                    {
+                        "objectId": "e5816eef-7a0e-45f6-b278-54bf3ac38cbf"
+                    },
+                    {
+                        "objectId": "dd92b735-431d-49fb-b7f8-c963bbaa5506"
+                    },
+                    {
+                        "objectId": "3b6b776e-0e56-4757-9cda-f27997166692"
+                    },
+                    {
+                        "objectId": "18e19506-2fff-43a7-8418-983fb4e771cc"
+                    },
+                    {
+                        "objectId": "785d4511-ca84-40e1-b0ad-021b48452ee8"
+                    },
+                    {
+                        "objectId": "bdbd13d8-08da-4ea9-ac50-cfb4b7f8804a"
+                    },
+                    {
+                        "objectId": "e0ba7cdf-a78b-4d46-a73a-7a0ce6904c6d"
+                    },
+                    {
+                        "objectId": "24bf73c0-199c-411f-8991-74e5633f4de3"
+                    },
+                    {
+                        "objectId": "7fc7320b-924b-4dbf-88af-bbd635daae0d"
+                    },
+                    {
+                        "objectId": "c58ba272-8df8-49bd-984a-1c87dff48d06"
+                    },
+                    {
+                        "objectId": "6dcf699e-e296-4734-a55e-72d14be1cf0f"
+                    },
+                    {
+                        "objectId": "28bf70cb-528d-46c4-ada6-4de8b0db74e3"
+                    },
+                    {
+                        "objectId": "0d3e2ee6-f341-4441-b0ab-9f3d4af50265"
+                    },
+                    {
+                        "objectId": "57892e04-6f71-4944-b4df-755a7e00c392"
+                    },
+                    {
+                        "objectId": "9948c2e7-40c0-4dcc-ba64-08912293d5ec"
+                    },
+                    {
+                        "objectId": "b0773da9-6c6b-4275-b012-ccc3899829d9"
+                    },
+                    {
+                        "objectId": "27aa1130-d2df-4166-aacb-127ce8a88c05"
+                    },
+                    {
+                        "objectId": "805a9116-db8b-4481-9983-352af78f0520"
+                    },
+                    {
+                        "objectId": "a1dd3169-b779-4aef-9322-65a38b0eddf6"
+                    },
+                    {
+                        "objectId": "ee4b0afe-7a62-41e7-b45c-0548b8eb7c6e"
+                    },
+                    {
+                        "objectId": "545ff450-9758-4e62-b458-1e4667237018"
+                    },
+                    {
+                        "objectId": "22414ec3-6e50-477e-8268-727e70e34b61"
+                    },
+                    {
+                        "objectId": "4dcba568-a37e-4a06-bb57-ad10592cc273"
+                    },
+                    {
+                        "objectId": "b78d6141-c2c2-4a61-96af-638f37be0864"
+                    },
+                    {
+                        "objectId": "edb75e25-69a6-4ef5-bfe2-f6b79107025a"
+                    },
+                    {
+                        "objectId": "a26ebf50-61de-4146-84e9-acdd1448f9c4"
+                    },
+                    {
+                        "objectId": "b55e91c8-ce9d-4df1-bfb2-05366fcf9ba7"
+                    },
+                    {
+                        "objectId": "64ea55c4-6b92-47d3-86ae-620d29adc20b"
+                    },
+                    {
+                        "objectId": "864dc2f1-329e-40f2-b025-64596311b3dc"
+                    },
+                    {
+                        "objectId": "a543a778-67a8-40fb-8cb4-e0db69c7c8a8"
+                    },
+                    {
+                        "objectId": "1a574fc5-3d9f-463e-8a2a-8dc2767b7a80"
+                    },
+                    {
+                        "objectId": "565f6aa7-b023-4579-975b-1a3071260491"
+                    },
+                    {
+                        "objectId": "533260d9-fd75-4e18-b8fd-4aca0e3e5ae0"
+                    },
+                    {
+                        "objectId": "01ae87fa-a468-4a1a-b79a-a830dd8881e3"
+                    },
+                    {
+                        "objectId": "b4f76fea-05df-4b2e-bb20-603dd76c8c35"
+                    },
+                    {
+                        "objectId": "9bc1c625-03c7-4677-9d8c-47853e5e78a3"
+                    },
+                    {
+                        "objectId": "d4f143da-e564-44ec-8f5a-4357dcd4646d"
+                    },
+                    {
+                        "objectId": "d070728a-5275-46e9-a666-4c8c1052d4a7"
+                    },
+                    {
+                        "objectId": "4f1d7e69-e628-463d-b289-f332a59ec0d0"
+                    },
+                    {
+                        "objectId": "91c16ee4-ebc5-451c-83c8-70351bc1f772"
+                    },
+                    {
+                        "objectId": "6431577b-eeba-4b55-aff0-2a99c694461d"
+                    },
+                    {
+                        "objectId": "9adaefa1-e663-4972-8df4-b74529a7805f"
+                    },
+                    {
+                        "objectId": "d0f4d6cc-cec6-451f-8f67-f4f273ce041a"
+                    },
+                    {
+                        "objectId": "b6a0f805-130b-47ee-8f17-f8c59eed5bd7"
+                    },
+                    {
+                        "objectId": "cb65ca90-3a2d-4544-b1dd-ee96d1657ae9"
+                    },
+                    {
+                        "objectId": "b0bb004d-6056-41e9-8b3a-32d660b9b467"
+                    },
+                    {
+                        "objectId": "47f9b8df-42a1-4e9d-9367-3ed461bbc721"
+                    },
+                    {
+                        "objectId": "5945d46b-59a9-4ae9-bf93-80e8b67ea375"
+                    },
+                    {
+                        "objectId": "6baf8538-964c-4336-82c3-480b9c1714af"
+                    },
+                    {
+                        "objectId": "a5a28356-a58e-4f00-aacf-dcda393e2818"
+                    },
+                    {
+                        "objectId": "5bd2f10d-a5bf-405f-9130-0c99be5ffd3c"
+                    },
+                    {
+                        "objectId": "cc20589a-4120-418b-82f7-f23e658548b6"
+                    },
+                    {
+                        "objectId": "f0307f91-0101-480a-8e09-498ae7b869e1"
+                    },
+                    {
+                        "objectId": "83e4135f-527d-4a44-89bc-0f7a2d83f640"
+                    },
+                    {
+                        "objectId": "f21ef0ac-3890-4ad6-9273-3f0098ae684a"
+                    },
+                    {
+                        "objectId": "a41bfca0-3d8d-45fe-ae2f-9b4946ac6e6e"
+                    },
+                    {
+                        "objectId": "d8135697-64ad-4c31-94a0-d1576cc40c72"
+                    },
+                    {
+                        "objectId": "06d83058-39dc-4317-b560-2e7e0fdef533"
+                    },
+                    {
+                        "objectId": "79c2efef-bc6a-4df0-bbbb-00db3d0c3d54"
+                    },
+                    {
+                        "objectId": "f5bc53f8-a32d-4744-8e77-b53ac4bd25c2"
+                    },
+                    {
+                        "objectId": "b75d46f1-3cfc-4787-bc3e-3e2182bbea8f"
+                    },
+                    {
+                        "objectId": "38e8d70d-0739-4f24-928b-9813899825b8"
+                    },
+                    {
+                        "objectId": "6661edf8-15a9-40af-951d-37a2b196bfad"
+                    },
+                    {
+                        "objectId": "1d647524-a2be-408b-bd3f-b83e6c79aa0d"
+                    },
+                    {
+                        "objectId": "cc2aaed3-2aa1-438c-addd-95bf9ece700f"
+                    },
+                    {
+                        "objectId": "50b4546a-9b61-44bc-89d9-a1bf62220250"
+                    },
+                    {
+                        "objectId": "4f9aa206-eff3-4f33-b1c6-448e3cb3cb12"
+                    },
+                    {
+                        "objectId": "d11f1024-9f33-4ec7-a83a-6ddb13a13ec6"
+                    },
+                    {
+                        "objectId": "ef430ee8-4078-4b99-88d2-f680f8613f0a"
+                    },
+                    {
+                        "objectId": "c8c10980-01de-4fa9-a9e9-a4fbf0c9b335"
+                    },
+                    {
+                        "objectId": "671487c8-5137-4a8d-9914-0bddfbf8a9ce"
+                    },
+                    {
+                        "objectId": "cf25a314-57aa-42ee-b9dc-22603344de74"
+                    }
+                ]
+            },
+            "createdBy": "qatest@anthem.com",
+            "creationDate": "2020-12-08T22:52:06.716Z",
+            "lastModifiedBy": "qatest@anthem.com",
+            "lastModificationDate": "2020-12-08T22:52:06.716Z"
+        }
+    ],
+    "docUri": "/templates/cc2aaed3-2aa1-438c-addd-95bf9ece700f",
+    "documentType": "SOB",
+    "effectiveDate": "2020-02-29T18:30:00.000Z",
+    "endDate": "2030-02-28T18:30:00.000Z",
+    "fileLength": 20038,
+    "isUnit": false,
+    "lastModificationDate": "2022-01-25T09:47:27.778Z",
+    "lastModifiedBy": "admin@anthem.com",
+    "legacyVersionId": 8,
+    "marketSegments": [],
+    "name": "automation_template_CPI1D7k.docx",
+    "numSources": 1,
+    "objectId": "cc2aaed3-2aa1-438c-addd-95bf9ece700f",
+    "objectType": "template",
+    "originalFilename": "automation_template_CPI1D7k.docx",
+    "planTypes": [],
+    "prettyVersionId": 9,
+    "productClasses": [],
+    "productTypes": [],
+    "remoteVersionId": "UGj9kScVUOMv4fQzJlbKgXA6uLzwiMiL",
+    "responseMessage": "Successful",
+    "retain": true,
+    "templatePlanYear": ["NA"],
+    "templateStatus": "Published",
+    "udftemplate_marketSegments": ["Small Group"],
+    "udftemplate_productClasses": [],
+    "udftemplate_productTypes": [],
+    "versionId": 9
+}

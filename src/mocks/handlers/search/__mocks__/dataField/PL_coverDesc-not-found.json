@@ -1,0 +1,18 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "TYPE:\"dataField\" AND (=name:\"PL_coverDesc\")"
+        },
+        "qt": 26,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 0,
+        "start": 1,
+        "rows": 0,
+        "docs": []
+    }
+}

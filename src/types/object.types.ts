@@ -47,8 +47,10 @@ export interface IAbbreviation extends IObjectBase {
 }
 
 export interface IService extends IObjectBase {
+    serviceName: string;
     abbreviation: string;
-    originalServiceName: string;
+    originalServiceName?: string;
+    originalName?: string;
     category: string;
     subCategory: string;
     level: string;
