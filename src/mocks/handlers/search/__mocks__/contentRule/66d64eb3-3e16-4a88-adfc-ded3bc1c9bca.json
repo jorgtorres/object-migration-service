@@ -1,0 +1,18 @@
+{
+    "responseHeader": {
+        "status": 0,
+        "params": {
+            "q": "(TYPE:\"deletionRule\" OR TYPE:\"findReplaceRule\" OR TYPE:\"showRule\" OR TYPE:\"glossaryTermRule\") AND objectId:\"66d64eb3-3e16-4a88-adfc-ded3bc1c9bca\""
+        },
+        "qt": 24,
+        "duration": null,
+        "queryExecutionTime": null,
+        "metrics": null
+    },
+    "response": {
+        "numFound": 0,
+        "start": 1,
+        "rows": 0,
+        "docs": []
+    }
+}

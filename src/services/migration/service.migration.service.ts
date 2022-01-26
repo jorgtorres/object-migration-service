@@ -51,9 +51,10 @@ class ServiceMigrationService implements IMigrationService {
                 await sourceCMApiService
                     .getByObjectTypeAndId<IService>(migrationRequest.objectType, objectId, 2)
                     .then(async (sourceService: IService) => {
-                        sourceService.name = targetName ? targetName : sourceService.name;
+                        sourceService.serviceName = targetName ? targetName : sourceService.serviceName;
+
                         const serviceSearchCriteria: ServiceSearchObject = {
-                            originalServiceName: sourceService.originalServiceName,
+                            originalServiceName: sourceService.originalServiceName!,
                             category: sourceService.category,
                             subCategory: sourceService.subCategory,
                             level: sourceService.level
@@ -75,11 +76,12 @@ class ServiceMigrationService implements IMigrationService {
                                 if (err instanceof NotFoundError) {
                                     const abbreviationSearchCriteria: AbbreviationSearchObject = {
                                         component: AbbreviationTypeEnum.serviceComponent,
-                                        originalTerm: sourceService.originalServiceName
+                                        originalTerm: sourceService.originalServiceName!
                                     };
                                     try {
                                         const sourceAbbreviation: IAbbreviation = await sourceSearchApiService.getAbbreviationByCriteria<IAbbreviation>(abbreviationSearchCriteria);
 
+                                        delete sourceService.originalName;
                                         delete sourceService.catalogueId;
 
                                         await targetPPMApiService
