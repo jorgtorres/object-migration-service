@@ -22,26 +22,29 @@ export const apis = [
         name: 'test',
         useExternal: true,
         url: 'http://test.highroads.local',
-        externalUrl: 'https://test-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://test-%{tenant}.highroads.com/gateway',
+        oauthUrl: 'https://test-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     },
     {
         name: 'sandbox',
         useExternal: true,
         url: 'http://sandbox.highroads.local',
-        externalUrl: 'https://sandbox2-%{tenant}support.highroads.local/gateway',
-        oauthUrl: 'https://sandbox2-%{tenant}support.highroads.local/gateway/oauth-service/oauth'
+        externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway',
+        oauthUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     },
     {
         name: 'stage',
         useExternal: true,
         url: 'http://stage.highroads.local',
-        externalUrl: 'https://stage-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://stage-%{tenant}.highroads.com/gateway',
+        oauthUrl: ''
     },
     {
         name: 'prod',
         useExternal: true,
         url: 'http://prod.highroads.local',
-        externalUrl: 'https://prod-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://prod-%{tenant}.highroads.com/gateway',
+        oauthUrl: ''
     }
 ];
 
