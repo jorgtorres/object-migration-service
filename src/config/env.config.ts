@@ -28,7 +28,8 @@ export const apis = [
         name: 'sandbox',
         useExternal: true,
         url: 'http://sandbox.highroads.local',
-        externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://sandbox2-%{tenant}support.highroads.local/gateway',
+        oauthUrl: 'https://sandbox2-%{tenant}support.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'stage',
