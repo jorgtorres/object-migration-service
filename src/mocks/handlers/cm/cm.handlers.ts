@@ -10,8 +10,11 @@ import plan3 from './__mocks__/plans/3b5c57c6-22f3-448c-b62f-97c9a32f1abc.json';
 import product1 from './__mocks__/products/799aa592-b180-4270-858b-0597e11ee887.json';
 import template1 from './__mocks__/templates/c27781c4-e1c6-42a5-b60a-6e6491893fe1.json';
 import template1dataFields from './__mocks__/templates/c27781c4-e1c6-42a5-b60a-6e6491893fe1-datafields.json';
+import template2dataFields from './__mocks__/templates/cc2aaed3-2aa1-438c-addd-95bf9ece700f-dataFields.json';
 import template1templateSources from './__mocks__/templates/c27781c4-e1c6-42a5-b60a-6e6491893fe1-templateSources.json';
 import template2templateSources from './__mocks__/templates/d39adf9b-d676-475d-adb2-0c9dc0d3344e-templateSources.json';
+import template3templateSources from './__mocks__/templates/cc2aaed3-2aa1-438c-addd-95bf9ece700f-templateSources.json';
+import template4templateSources from './__mocks__/templates/56bf8bd9-1a81-4e8a-ab63-1aff5e88d90c-templateSources.json';
 import template2 from './__mocks__/templates/d39adf9b-d676-475d-adb2-0c9dc0d3344e.json';
 import service1status from './__mocks__/services/8c803d87-abd7-4da4-9cd8-75c969fd4670-status.json';
 import servicenotfound from './__mocks__/services/2908b47c-45e2-4fbe-9290-70f487a94c29.json';
@@ -55,7 +58,7 @@ const cmHandlers = [
     rest.get(
         `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
             ObjectTypeEnum.SERVICE
-        )}/5c3803b4-2e0d-4e3b-987b-4838291a29a4*`,
+        )}/583861bb-e6b1-4abc-a1bf-fd91f1b237b7*`,
         async (req, res, ctx) => {
             return res(ctx.status(200), ctx.json(service3));
         }
@@ -115,10 +118,26 @@ const cmHandlers = [
             return res(ctx.status(200), ctx.set('content-length', '1234'), ctx.json('{}'));
         }
     ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/56bf8bd9-1a81-4e8a-ab63-1aff5e88d90c/content*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.set('content-length', '1234'), ctx.json('{}'));
+        }
+    ),
     rest.post(
         `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
             ObjectTypeEnum.TEMPLATE
         )}/c27781c4-e1c6-42a5-b60a-6e6491893fe1*`,
+        async (req, res, ctx) => {
+            return res(ctx.status(200), ctx.json(template1));
+        }
+    ),
+    rest.post(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/cc2aaed3-2aa1-438c-addd-95bf9ece700f*`,
         async (req, res, ctx) => {
             return res(ctx.status(200), ctx.json(template1));
         }
@@ -137,6 +156,19 @@ const cmHandlers = [
         }
     ),
     rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.DEVINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/cc2aaed3-2aa1-438c-addd-95bf9ece700f*`,
+        async (req, res, ctx) => {
+            const expand = req.url.searchParams.get('expand');
+            if (expand) {
+                if (expand.startsWith('dataFields')) return res(ctx.status(200), ctx.json(template2dataFields));
+                if (expand.startsWith('templateSources')) return res(ctx.status(200), ctx.json(template3templateSources));
+            }
+            return res(ctx.status(200), ctx.json(template1));
+        }
+    ),
+    rest.get(
         `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
             ObjectTypeEnum.TEMPLATE
         )}/d39adf9b-d676-475d-adb2-0c9dc0d3344e*`,
@@ -144,6 +176,18 @@ const cmHandlers = [
             const expand = req.url.searchParams.get('expand');
             if (expand) {
                 if (expand.startsWith('templateSources')) return res(ctx.status(200), ctx.json(template2templateSources));
+            }
+            return res(ctx.status(200), ctx.json(template2));
+        }
+    ),
+    rest.get(
+        `${apiEnvironmentProviderUtil.getURLByEnvironment(EnvironmentTypeEnum.BLDINT, ServiceTypeEnum.CM)}/${apiCollectionProvider.getCollectionByObjectType(
+            ObjectTypeEnum.TEMPLATE
+        )}/56bf8bd9-1a81-4e8a-ab63-1aff5e88d90c*`,
+        async (req, res, ctx) => {
+            const expand = req.url.searchParams.get('expand');
+            if (expand) {
+                if (expand.startsWith('templateSources')) return res(ctx.status(200), ctx.json(template4templateSources));
             }
             return res(ctx.status(200), ctx.json(template2));
         }
