@@ -36,7 +36,7 @@ class OAuthService extends ApiBaseService {
             const buffer = Buffer.from(`${secretPair.id}:${secretPair.secret}`, 'utf-8');
             return buffer.toString('base64');
         } catch (err: any) {
-            return { error: err?.message ?? err };
+            throw err;
         }
     };
 
@@ -87,7 +87,7 @@ class OAuthService extends ApiBaseService {
                     npmlog.info(NAMESPACE, 'Token obtained successfully');
                     resolve(`JWT ${data}`);
                 } else {
-                    reject(data);
+                    reject(new Error(data));
                 }
             });
 

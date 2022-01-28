@@ -23,7 +23,7 @@ export const mutateAuthToken = async (request: MigrationRequest, originalToken: 
             request.oAuthToken = oauthToken;
         }
     } catch (err: any) {
-        throw err?.message ?? err;
+        throw err;
     }
 };
 

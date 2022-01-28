@@ -11,5 +11,7 @@ export default class MigrationError extends BaseError {
         this.migrationRequest = migrationRequest;
         this.jobObjectId = jobObjectId;
         this.error = error;
+
+        Error.captureStackTrace(this, this.constructor);
     }
 }

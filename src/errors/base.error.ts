@@ -4,5 +4,7 @@ export default class BaseError extends Error {
         super();
         this.statusCode = statusCode;
         this.message = message;
+
+        Error.captureStackTrace(this, this.constructor);
     }
 }

@@ -23,14 +23,16 @@ export const apis = [
         useExternal: true,
         url: 'http://test.highroads.local',
         externalUrl: 'https://test-%{tenant}.highroads.com/gateway',
-        oauthUrl: 'https://test-%{tenant}.highroads.com/gateway/oauth-service/oauth'
+        //oauthUrl: 'https://test-%{tenant}.highroads.com/gateway/oauth-service/oauth'
+        oauthUrl: 'https://bldint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'sandbox',
         useExternal: true,
         url: 'http://sandbox.highroads.local',
         externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway',
-        oauthUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway/oauth-service/oauth'
+        //oauthUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway/oauth-service/oauth'
+        oauthUrl: 'https://bldint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'stage',

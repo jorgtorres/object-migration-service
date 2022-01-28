@@ -22,7 +22,7 @@ class CMApiService extends ApiBaseService {
                 .put(url, {}, { headers: { Authorization: this.authToken } })
                 .then(resolve)
                 .catch((err) => {
-                    reject(err?.message ?? err);
+                    reject(err);
                 });
         });
     }

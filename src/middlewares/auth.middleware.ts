@@ -13,9 +13,6 @@ const NAMESPACE = 'Authorization middleware';
 const context = createNamespace(`${config.server.serviceName}:${uuidv4()}`);
 
 const authorizationMiddleware: RequestHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    context.bindEmitter(req);
-    context.bindEmitter(res);
-
     console.info('Unsecured urls are ${config.unsecuredUrls}');
 
     if (config.unsecuredUrls.find((u) => u === req.url)) {
@@ -24,6 +21,8 @@ const authorizationMiddleware: RequestHandler = async (req: Request, res: Respon
         return;
     }
     try {
+        context.bindEmitter(req);
+        context.bindEmitter(res);
         const authToken = req.headers.authorization as string;
 
         if (!authToken) {
