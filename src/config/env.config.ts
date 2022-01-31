@@ -37,7 +37,7 @@ export const apis = [
         useExternal: true,
         url: 'http://stage.highroads.local',
         externalUrl: 'https://stage-%{tenant}.highroads.com/gateway',
-        oauthUrl: ''
+        oauthUrl: 'https://stage-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     },
     {
         name: 'prod',
