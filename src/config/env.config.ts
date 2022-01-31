@@ -3,14 +3,14 @@ export const apis = [
         name: 'bldint',
         useExternal: false,
         url: 'http://bldint.highroads.local',
-        externalUrl: 'https://bldint-ALB-out-340144008.us-east-1.elb.amazonaws.com',
+        externalUrl: 'https://bldint-%{tenant}.highroads.local/gateway',
         oauthUrl: 'https://bldint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'devint',
-        url: 'http://devint.highroads.local',
         useExternal: false,
-        externalUrl: 'http://Devint-ALB-out-519534324.us-east-1.elb.amazonaws.com',
+        url: 'http://devint.highroads.local',
+        externalUrl: 'https://devint-%{tenant}.highroads.local/gateway',
         oauthUrl: 'https://devint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
