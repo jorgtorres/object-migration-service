@@ -20,7 +20,7 @@ class SearchApiService extends ApiBaseService {
             searchCriteria += ` AND (=subCategory:"${encodeURIComponent(criteria.subCategory)}")`;
             searchCriteria += ` AND (=level:"${encodeURIComponent(criteria.level)}")`;
 
-            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"service" ${searchCriteria}`;
+            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"service" ${searchCriteria}`;
             axios
                 .get(url, {
                     headers: { Authorization: this.authToken }
@@ -38,7 +38,7 @@ class SearchApiService extends ApiBaseService {
         return new Promise((resolve, reject) => {
             let searchCriteria = `AND component:"${encodeURIComponent(criteria.component)}"`;
             searchCriteria += ` AND (=originalTerm:"${encodeURIComponent(criteria.originalTerm)}")`;
-            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"abbreviation" ${searchCriteria}`;
+            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"abbreviation" ${searchCriteria}`;
             axios
                 .get(url, {
                     headers: { Authorization: this.authToken }
@@ -55,7 +55,7 @@ class SearchApiService extends ApiBaseService {
     public async getByObjectTypeAndName<T>(objectType: ObjectTypeEnum, name: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
             const nameURIEncoded = encodeURIComponent(name);
-            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"${objectType}" AND (=name:"${nameURIEncoded}")`;
+            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"${objectType}" AND (=name:"${nameURIEncoded}")`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -73,7 +73,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"${objectType}" AND (=objectId:"${objectId}")`;
+            const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"${objectType}" AND (=objectId:"${objectId}")`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -91,7 +91,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getObjectsByObjectTypeAndIdAdvanced<T>(objectType: ObjectTypeEnum, query: any, expand?: string[]): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH, this.tenant)}/advanced?q=TYPE:"${objectType}"`;
+            let url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.SEARCH, this.sourceEnvironment, this.tenant)}/advanced?q=TYPE:"${objectType}"`;
             if (expand && expand.length) {
                 url += `&expand=${expand.join(',')}`;
             }
@@ -111,7 +111,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getObjectsByObjectTypeAndId<T>(objectType: ObjectTypeEnum, objectId: string, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
+            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"${objectType}" AND objectId:"${objectId}"`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -133,7 +133,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getInactiveRulesByObjectType<T>(objectType: ObjectTypeEnum, queryParams?: any): Promise<T> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"${objectType}" AND (=ruleStatus:"Inactive")`;
+            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"${objectType}" AND (=ruleStatus:"Inactive")`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             axios
                 .get(url, {
@@ -151,7 +151,7 @@ class SearchApiService extends ApiBaseService {
 
     public async getOrganization(queryParams?: any): Promise<any> {
         return new Promise((resolve, reject) => {
-            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.tenant)}?q=TYPE:"organization" AND orgName:"${this.tenant}"`;
+            let url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"organization" AND orgName:"${this.tenant}"`;
             npmlog.info(NAMESPACE, `${url} ${queryParams ? JSON.stringify(queryParams) : ''}`);
             const params = queryParams ?? { start: 0, rows: 2000, sort: 'name', associationExpansionLevel: 0 };
             axios

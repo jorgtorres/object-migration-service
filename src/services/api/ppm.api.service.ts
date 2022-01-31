@@ -16,7 +16,7 @@ const NAMESPACE = 'PPM api service';
 class PPMApiService extends ApiBaseService {
     public createPlan(plan: IPlan): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PLANS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.sourceEnvironment, this.tenant)}/${CollectionTypeEnum.PLANS}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, plan, {
@@ -40,7 +40,7 @@ class PPMApiService extends ApiBaseService {
 
     public createProduct(product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PRODUCTS}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.sourceEnvironment, this.tenant)}/${CollectionTypeEnum.PRODUCTS}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, product, {
@@ -58,7 +58,7 @@ class PPMApiService extends ApiBaseService {
 
     public createService(service: IService): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.SERVICES}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.sourceEnvironment, this.tenant)}/${CollectionTypeEnum.SERVICES}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.POST}: ${url}`);
             axios
                 .post(url, service, {
@@ -76,7 +76,7 @@ class PPMApiService extends ApiBaseService {
 
     public patchPlan(objectId: string, plan: IPlan): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PLANS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.sourceEnvironment, this.tenant)}/${CollectionTypeEnum.PLANS}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, plan, {
@@ -94,7 +94,7 @@ class PPMApiService extends ApiBaseService {
 
     public patchProduct(objectId: string, product: IProduct): Promise<string> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.sourceEnvironment, this.tenant)}/${CollectionTypeEnum.PRODUCTS}/${objectId}`;
             npmlog.info(NAMESPACE, `${MethodTypeEnum.PATCH}: ${url}`);
             axios
                 .patch(url, product, {
@@ -112,7 +112,9 @@ class PPMApiService extends ApiBaseService {
 
     public unlockObjectByObjectTypeAndId(objectType: ObjectTypeEnum, objectId: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.tenant)}/unlock/${apiCollectionProvider.getCollectionByObjectType(objectType)}/${objectId}`;
+            const url = `${apiProviderUtil.getURLByEnvironment(this.environment, ServiceTypeEnum.PPM, this.sourceEnvironment, this.tenant)}/unlock/${apiCollectionProvider.getCollectionByObjectType(
+                objectType
+            )}/${objectId}`;
             npmlog.info(NAMESPACE, url);
             axios
                 .post(url, {}, { headers: { Authorization: this.authToken } })
