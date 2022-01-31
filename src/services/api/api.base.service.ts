@@ -21,7 +21,7 @@ abstract class ApiBaseService {
 
         const foundApi = apis.find((api) => api.name === environment);
         const sourceApi = apis.find((api) => api.name === request.sourceEnvironment);
-        this.authToken = foundApi!.useExternal || sourceApi!.externalUrl ? oAuthToken : userToken;
+        this.authToken = foundApi!.useExternal || sourceApi!.useExternal ? oAuthToken : userToken;
 
         this.environment = environment;
         this.sourceEnvironment = request.sourceEnvironment;
