@@ -829,8 +829,6 @@ class TemplateMigrationService implements IMigrationService {
                             await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE, targetObjectId, { docUri: '/templates/' + targetObjectId });
                         }
                     } catch (err: any) {
-                        errors += 1;
-                        error.push(err.message);
                         npmlog.error(NAMESPACE, err.message, err);
                     }
 

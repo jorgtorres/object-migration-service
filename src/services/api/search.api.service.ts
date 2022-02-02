@@ -159,7 +159,7 @@ class SearchApiService extends ApiBaseService {
                     params: params,
                     headers: {
                         'content-type': 'application/json',
-                        Authorization: 'Bearer eyAib3JnYW5pemF0aW9uIiA6ICJwMmEuY29tIiwKICAidXNlcm5hbWUiIDogImFkbWluQHAyYS5jb20iLAogICJyb2xlcyIgOiBbICJIUlN1cGVyQWRtaW4iIF0KfQ=='
+                        Authorization: this.authToken
                     }
                 })
                 .then((response) => {
