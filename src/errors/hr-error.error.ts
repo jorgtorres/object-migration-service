@@ -8,6 +8,7 @@ export default class HRError extends BaseError {
     errorMessage: string;
     errorId: string;
     errorDetails: Array<any>;
+    error?: string;
     data?: Array<any>;
 
     constructor(hrError: any) {
