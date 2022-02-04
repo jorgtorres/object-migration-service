@@ -37,7 +37,6 @@ class MigrationController {
             const targetCMApiService = new CMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
             await targetCMApiService.updateUserAccess();
         } catch (err: any) {
-            process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '1';
             npmlog.error(NAMESPACE, err);
             return next(err);
         }
@@ -51,16 +50,13 @@ class MigrationController {
                 appendResubmitToPayload(migrationRequest, objectMigrationResponse);
                 objectMigrationResponse.jobObjectId = jobId;
                 npmlog.info(NAMESPACE, `Migration result: ${JSON.stringify(objectMigrationResponse)}`);
-                process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '1';
                 res.status(getResponseStatusCode(objectMigrationResponse)).json(objectMigrationResponse);
             })
             .catch(async (err: any) => {
                 try {
                     await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.FAILED, jobStatus: JobStatusEnum.ERROR, errors: [err?.message || err?.error] });
-                    process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '1';
                     return next(err);
                 } catch (e: any) {
-                    process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '1';
                     return next(e);
                 }
             });

@@ -16,7 +16,9 @@ export const apis = [
     {
         name: 'bldstb',
         useExternal: false,
-        url: 'http://bldstb.highroads.local'
+        url: 'http://bldstb.highroads.local',
+        externalUrl: 'https://bldstb-%{tenant}.highroads.local/gateway',
+        oauthUrl: 'https://bldstb-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'test',

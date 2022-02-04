@@ -22,14 +22,14 @@ export const buildJobData = (response: MigrationResponse) => {
     const objectMigrationResponse = { ...response };
     delete objectMigrationResponse.userToken;
     delete objectMigrationResponse.oAuthToken;
-    let exceptions = response?.successful
+    let exceptions: any[] = response?.successful
         ?.filter((object: MigrationResponseObject) => object?.error?.length || object?.cause?.length)
-        .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: object.error ?? object.cause }));
+        .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: [object.error ?? object.cause] }));
 
-    exceptions?.concat(
+    exceptions = exceptions?.concat(
         response?.unsuccessful
             ?.filter((object: MigrationResponseObject) => object?.error?.length || object?.cause?.length)
-            .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: object.error ?? object.cause })) ?? []
+            .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: [object.error ?? object.cause] })) ?? []
     );
     const jobStatus = getJobStatus(response, exceptions);
 
@@ -37,7 +37,7 @@ export const buildJobData = (response: MigrationResponse) => {
         jobState: JobStateEnum.COMPLETE,
         jobStatus: jobStatus,
         processingDetails: [JSON.stringify(objectMigrationResponse)],
-        exceptions: exceptions
+        exceptions
     };
 };
 

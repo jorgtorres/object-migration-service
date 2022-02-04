@@ -37,7 +37,7 @@ class JobRunController {
             await hasFeatureFlag(migrationRequest);
 
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
-
+            process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
             await jobService.patchMigrationJob(jobObject.objectId, { jobState: JobStateEnum.RUNNING, jobStatus: JobStatusEnum.IN_PROGRESS });
 
             // Grant permission to write in target environment
@@ -62,7 +62,6 @@ class JobRunController {
             .catch(async (err) => {
                 try {
                     await jobService.patchMigrationJob(jobObject.objectId, { jobState: JobStateEnum.FAILED, jobStatus: JobStatusEnum.ERROR, errors: [err?.message || err?.error] });
-
                     return next(err);
                 } catch (e: any) {
                     return next(e);
