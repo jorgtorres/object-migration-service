@@ -21,6 +21,7 @@ class SearchApiService extends ApiBaseService {
             searchCriteria += ` AND (=level:"${encodeURIComponent(criteria.level)}")`;
 
             const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"service" ${searchCriteria}`;
+            npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
                     headers: { Authorization: this.authToken }
@@ -38,7 +39,9 @@ class SearchApiService extends ApiBaseService {
         return new Promise((resolve, reject) => {
             let searchCriteria = `AND component:"${encodeURIComponent(criteria.component)}"`;
             searchCriteria += ` AND (=originalTerm:"${encodeURIComponent(criteria.originalTerm)}")`;
+
             const url = `${apiProviderUtil.getSearchURLByEnvironment(this.environment, this.sourceEnvironment, this.tenant)}?q=TYPE:"abbreviation" ${searchCriteria}`;
+            npmlog.info(NAMESPACE, url);
             axios
                 .get(url, {
                     headers: { Authorization: this.authToken }
