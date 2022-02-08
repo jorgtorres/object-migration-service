@@ -6,6 +6,7 @@ import { apis } from '../../config/env.config';
 
 abstract class ApiBaseService {
     protected environment!: EnvironmentTypeEnum;
+    protected sourceEnvironment!: EnvironmentTypeEnum;
     protected authToken?: string;
     protected tenant?: TenantTypeEnum;
 
@@ -19,9 +20,11 @@ abstract class ApiBaseService {
         const { userToken, oAuthToken, tenant } = request;
 
         const foundApi = apis.find((api) => api.name === environment);
-        this.authToken = foundApi!.useExternal ? oAuthToken : userToken;
+        const sourceApi = apis.find((api) => api.name === request.sourceEnvironment);
+        this.authToken = foundApi!.useExternal || sourceApi!.useExternal ? oAuthToken : userToken;
 
         this.environment = environment;
+        this.sourceEnvironment = request.sourceEnvironment;
         this.tenant = tenant;
         return this;
     }

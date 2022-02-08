@@ -3,44 +3,50 @@ export const apis = [
         name: 'bldint',
         useExternal: false,
         url: 'http://bldint.highroads.local',
-        externalUrl: 'https://bldint-ALB-out-340144008.us-east-1.elb.amazonaws.com',
+        externalUrl: 'https://bldint-%{tenant}.highroads.local/gateway',
         oauthUrl: 'https://bldint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'devint',
-        url: 'http://devint.highroads.local',
         useExternal: false,
-        externalUrl: 'http://Devint-ALB-out-519534324.us-east-1.elb.amazonaws.com',
+        url: 'http://devint.highroads.local',
+        externalUrl: 'https://devint-%{tenant}.highroads.local/gateway',
         oauthUrl: 'https://devint-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'bldstb',
         useExternal: false,
-        url: 'http://bldstb.highroads.local'
+        url: 'http://bldstb.highroads.local',
+        externalUrl: 'https://bldstb-%{tenant}.highroads.local/gateway',
+        oauthUrl: 'https://bldstb-%{tenant}.highroads.local/gateway/oauth-service/oauth'
     },
     {
         name: 'test',
         useExternal: true,
         url: 'http://test.highroads.local',
-        externalUrl: 'https://test-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://test-%{tenant}.highroads.com/gateway',
+        oauthUrl: 'https://test-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     },
     {
         name: 'sandbox',
         useExternal: true,
         url: 'http://sandbox.highroads.local',
-        externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway',
+        oauthUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     },
     {
         name: 'stage',
         useExternal: true,
         url: 'http://stage.highroads.local',
-        externalUrl: 'https://stage-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://stage-%{tenant}.highroads.com/gateway',
+        oauthUrl: 'https://stage-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     },
     {
         name: 'prod',
         useExternal: true,
         url: 'http://prod.highroads.local',
-        externalUrl: 'https://prod-%{tenant}.highroads.com/gateway'
+        externalUrl: 'https://prod-%{tenant}.highroads.com/gateway',
+        oauthUrl: 'https://prod-%{tenant}.highroads.com/gateway/oauth-service/oauth'
     }
 ];
 

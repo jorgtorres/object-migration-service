@@ -5,5 +5,7 @@ export default class UnauthorizedTargetError extends BaseError {
     constructor(allowedEnvironments: string[]) {
         super(401, '');
         this.allowedEnvironments = allowedEnvironments;
+
+        Error.captureStackTrace(this, this.constructor);
     }
 }

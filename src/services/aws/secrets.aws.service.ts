@@ -28,7 +28,7 @@ class SecretsAWSService {
 
             return Buffer.from(data.SecretBinary, 'base64').toString('ascii');
         } catch (err: any) {
-            throw err.message ?? err;
+            throw err;
         }
     };
 }

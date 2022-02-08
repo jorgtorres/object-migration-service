@@ -27,7 +27,7 @@ class MigrationController {
 
             // Add auth token to migration request
             await mutateAuthToken(migrationRequest, req.headers.authorization as string);
-
+            process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
             // Create and patch migration job
             jobService = new JobAPiService().withProfile(migrationRequest.userToken!);
             jobId = await jobService.createMigrationJob(migrationRequest);
@@ -55,7 +55,6 @@ class MigrationController {
             .catch(async (err: any) => {
                 try {
                     await jobService.patchMigrationJob(jobId, { jobState: JobStateEnum.FAILED, jobStatus: JobStatusEnum.ERROR, errors: [err?.message || err?.error] });
-
                     return next(err);
                 } catch (e: any) {
                     return next(e);

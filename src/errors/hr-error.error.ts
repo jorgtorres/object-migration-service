@@ -8,6 +8,7 @@ export default class HRError extends BaseError {
     errorMessage: string;
     errorId: string;
     errorDetails: Array<any>;
+    error?: string;
     data?: Array<any>;
 
     constructor(hrError: any) {
@@ -19,5 +20,7 @@ export default class HRError extends BaseError {
         this.errorId = hrError?.errorId;
         this.errorDetails = hrError?.errorDetails;
         this.data = hrError?.data;
+
+        Error.captureStackTrace(this, this.constructor);
     }
 }
