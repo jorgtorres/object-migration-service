@@ -1,13 +1,13 @@
 import MigrationRequest, { MigrationRequestObject } from '../dtos/migration.request.dto';
-import MigrationResponse, { MigrationResponseObject } from '../dtos/migration.response.dto';
+import MigrationResponse from '../dtos/migration.response.dto';
 import { JobStateEnum, JobStatusEnum } from '../types/job.types';
 
-export const getJobStatus = (response: MigrationResponse, exceptions: any) => {
+export const getJobStatus = (response: MigrationResponse) => {
     if (!response?.successful?.length) {
         return JobStatusEnum.ERROR;
     }
 
-    return response.unsuccessful?.length || exceptions?.length ? JobStatusEnum.PARTIALLY_SUCCESSFUL : JobStatusEnum.SUCCESSFUL;
+    return response.unsuccessful?.length ? JobStatusEnum.PARTIALLY_SUCCESSFUL : JobStatusEnum.SUCCESSFUL;
 };
 
 export const getResponseStatusCode = (response: MigrationResponse) => {
@@ -22,22 +22,13 @@ export const buildJobData = (response: MigrationResponse) => {
     const objectMigrationResponse = { ...response };
     delete objectMigrationResponse.userToken;
     delete objectMigrationResponse.oAuthToken;
-    let exceptions: any[] = response?.successful
-        ?.filter((object: MigrationResponseObject) => object?.error?.length || object?.cause?.length)
-        .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: [object.error ?? object.cause] }));
-
-    exceptions = exceptions?.concat(
-        response?.unsuccessful
-            ?.filter((object: MigrationResponseObject) => object?.error?.length || object?.cause?.length)
-            .map((object: MigrationResponseObject) => ({ sourceName: object.objectName, stack: [object.error ?? object.cause] })) ?? []
-    );
-    const jobStatus = getJobStatus(response, exceptions);
+    const jobStatus = getJobStatus(response);
 
     return {
         jobState: JobStateEnum.COMPLETE,
         jobStatus: jobStatus,
         processingDetails: [JSON.stringify(objectMigrationResponse)],
-        exceptions
+        errors: null
     };
 };
 

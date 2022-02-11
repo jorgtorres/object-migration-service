@@ -421,6 +421,7 @@ class TemplateMigrationService implements IMigrationService {
         const getExpressionsForRule = async (contentRule: any): Promise<any> => {
             showRuleCount += 1;
             try {
+                // merged several OR conditions into one condition
                 if (contentRule?.associations?.showRuleExpression?.length) {
                     const boolExp = await sourceSearchApiService.getByObjectTypeAndId<any>(ObjectTypeEnum.BOOLEAN_EXPRESSION, contentRule?.associations?.showRuleExpression[0].objectId);
                     if (!expCache.hasOwnProperty(boolExp.name)) {
@@ -651,10 +652,10 @@ class TemplateMigrationService implements IMigrationService {
                                 if (diff?.length) {
                                     for (const i of diff) {
                                         await targetSearchApiService
-                                            .getByObjectTypeAndName<any>(ObjectTypeEnum.DATAFIELD, i.objectId, { associationExpansionLevel: 0 })
+                                            .getByObjectTypeAndName<any>(ObjectTypeEnum.DATAFIELD, i.title, { associationExpansionLevel: 0 })
                                             .then(async (DFF: any) => {
                                                 let ruleId = '';
-                                                if (DFF.contentRules && !DFF.contentRules.length) {
+                                                if (DFF?.contentRules?.length === 0) {
                                                     for (const r of IR) {
                                                         await targetSearchApiService
                                                             .getByObjectTypeAndName<any>(ObjectTypeEnum.SHOW_RULE, r, { associationExpansionLevel: 1 })
@@ -709,7 +710,7 @@ class TemplateMigrationService implements IMigrationService {
                         .catch((err: Error) => {
                             errors += 1;
                             error.push(err.message);
-                            npmlog.error(NAMESPACE, `Error buscar template with datafields`, err);
+                            npmlog.error(NAMESPACE, `Error search template with datafields`, err);
                         });
 
                     npmlog.info(NAMESPACE, `Finalizing Template.... ${name}`);
@@ -737,49 +738,67 @@ class TemplateMigrationService implements IMigrationService {
                                 await targetCMApiService.createAssociation(ObjectTypeEnum.TEMPLATE, ObjectTypeEnum.TEMPLATE_SOURCE, targetObjectId, createdTemplateSourceObjectId);
                             }
                         }
-                        targetTemplateSources = await targetCMApiService.getByObjectTypeAndId<ITemplate>(ObjectTypeEnum.TEMPLATE, targetObjectId, 0, ['templateSources']);
+                        targetTemplateSources = await targetCMApiService.getByObjectTypeAndId<ITemplate>(ObjectTypeEnum.TEMPLATE, targetObjectId, undefined, ['templateSources']);
                         tsD = targetTemplateSources.templateSources;
                     }
 
                     if (tsD?.length) {
                         npmlog.info(NAMESPACE, 'Template Source already exists');
-                        for (const d of tsD) {
-                            try {
-                                if (!d.hasOwnProperty('productClasses')) {
-                                    npmlog.info(NAMESPACE, `Need to Patch Template Source with sourceIndicator [${d.sourceIndicator}] and sourceType [${d.sourceType}] on destination`);
-                                    const tsLen = tsS.length;
-                                    let newLen = tsD.length;
-                                    if (tsLen < newLen) {
-                                        npmlog.info(NAMESPACE, 'the templateSources in src template is less than that in target environment.');
-                                        newLen = tsLen;
-                                    }
-                                    for (let index = 0; index < newLen; index++) {
-                                        const tsId = tsD[index].objectId;
-                                        let patchData: any = {
-                                            sourceIndicator: tsS[index].sourceIndicator,
-                                            sourceType: tsS[index].sourceType,
-                                            isBaseSource: tsS[index].isBaseSource,
-                                            isRequiredSource: tsS[index].isRequiredSource,
-                                            effectiveDate: tsS[index].effectiveDate,
-                                            productClasses: tsS[index].productClasses,
-                                            marketSegments: tsS[index].marketSegments,
-                                            numProviderTiers: tsS[index].numProviderTiers,
-                                            productTypes: tsS[index].productTypes,
-                                            fundingArrangements: tsS[index].fundingArrangements
-                                        };
-                                        if (tsS[0].hasOwnProperty('riderTypes')) {
-                                            patchData.riderTypes = tsS[index].riderTypes;
-                                        }
-                                        await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE_SOURCE, tsId, patchData);
-                                    }
-                                } else {
-                                    npmlog.info(NAMESPACE, `Template Source with sourceIndicator [${d.sourceIndicator}] and sourceType [${d.sourceType}] has latest updates`);
+                        for (const tmpD of tsD) {
+                            for (const tmpS of tsS) {
+                                if (tmpS?.sourceIndicator === tmpD?.sourceIndicator && tmpS?.sourceType === tmpD?.sourceType) {
+                                    tmpD.productTypes = tmpS.productTypes;
+                                    tmpD.fundingArrangements = tmpS.fundingArrangements;
+                                    tmpD.riderTypes = tmpS.riderTypes;
+                                    tmpD.productClasses = tmpS.productClasses;
+                                    tmpD.numProviderTiers = tmpS.numProviderTiers;
+                                    tmpD.marketSegments = tmpS.marketSegments;
+                                    tmpD.isBaseSource = tmpS.isBaseSource;
+                                    tmpD.isRequiredSource = tmpS.isRequiredSource;
+
+                                    npmlog.info(NAMESPACE, `Template Source Asso. ${tmpD.objectId}`);
+                                    await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE_SOURCE, tmpD.objectId, tmpD);
                                 }
-                            } catch (err: any) {
-                                errors += 1;
-                                error.push(err.message);
-                                npmlog.error(NAMESPACE, err.message, err);
                             }
+                        }
+                    }
+
+                    for (const d of tsD) {
+                        try {
+                            if (!d.hasOwnProperty('productClasses')) {
+                                npmlog.info(NAMESPACE, `Need to Patch Template Source with sourceIndicator [${d.sourceIndicator}] and sourceType [${d.sourceType}] on destination`);
+                                const tsLen = tsS.length;
+                                let newLen = tsD.length;
+                                if (tsLen < newLen) {
+                                    npmlog.info(NAMESPACE, 'the templateSources in src template is less than that in target environment.');
+                                    newLen = tsLen;
+                                }
+                                for (let index = 0; index < newLen; index++) {
+                                    const tsId = tsD[index].objectId;
+                                    let patchData: any = {
+                                        sourceIndicator: tsS[index].sourceIndicator,
+                                        sourceType: tsS[index].sourceType,
+                                        isBaseSource: tsS[index].isBaseSource,
+                                        isRequiredSource: tsS[index].isRequiredSource,
+                                        effectiveDate: tsS[index].effectiveDate,
+                                        productClasses: tsS[index].productClasses,
+                                        marketSegments: tsS[index].marketSegments,
+                                        numProviderTiers: tsS[index].numProviderTiers,
+                                        productTypes: tsS[index].productTypes,
+                                        fundingArrangements: tsS[index].fundingArrangements
+                                    };
+                                    if (tsS[0].hasOwnProperty('riderTypes')) {
+                                        patchData.riderTypes = tsS[index].riderTypes;
+                                    }
+                                    await targetCMApiService.patchObjectByObjectTypeAndId(ObjectTypeEnum.TEMPLATE_SOURCE, tsId, patchData);
+                                }
+                            } else {
+                                npmlog.info(NAMESPACE, `Template Source with sourceIndicator [${d.sourceIndicator}] and sourceType [${d.sourceType}] has latest updates`);
+                            }
+                        } catch (err: any) {
+                            errors += 1;
+                            error.push(err.message);
+                            npmlog.error(NAMESPACE, err.message, err);
                         }
                     }
 

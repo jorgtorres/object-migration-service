@@ -29,7 +29,7 @@ export const apis = [
     },
     {
         name: 'sandbox',
-        useExternal: true,
+        useExternal: false,
         url: 'http://sandbox.highroads.local',
         externalUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway',
         oauthUrl: 'https://sandbox2-%{tenant}.highroads.com/gateway/oauth-service/oauth'
