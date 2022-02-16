@@ -644,7 +644,7 @@ class TemplateMigrationService implements IMigrationService {
                     await targetCMApiService
                         .getByObjectTypeAndId<ITemplate>(migrationRequest.objectType, targetObjectId, undefined, ['dataFields'])
                         .then(async (targetEdf: ITemplate) => {
-                            if (targetEdf.dataFields) {
+                            if (targetEdf?.dataFields?.length) {
                                 const inactiveRules: any = await targetSearchApiService.getInactiveRulesByObjectType(ObjectTypeEnum.SHOW_RULE, { expand: 'ruleDataFields' });
                                 const diffD = inactiveDFs(targetEdf.dataFields, inactiveRules);
                                 const IR = diffD[2];
