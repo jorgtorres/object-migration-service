@@ -61,11 +61,11 @@ class PlanMigrationService implements IMigrationService {
                             await new PlanMigrationService()
                                 .migrate(sourcePlanMigrationRequest)
                                 .then(async (sourcePlanMigrationResponse: MigrationResponse) => {
-                                    if (sourcePlanMigrationResponse.successful.length) {
-                                        sourcePlan.sourceObjectId = sourcePlanMigrationResponse.successful[0].objectId;
+                                    if (sourcePlanMigrationResponse?.successful?.length) {
+                                        sourcePlan.sourceObjectId = sourcePlanMigrationResponse?.successful[0]?.objectId;
                                     } else {
                                         if (sourcePlanMigrationResponse?.unsuccessful) {
-                                            for (const unsuccessfulMigratedPlan of sourcePlanMigrationResponse.unsuccessful) {
+                                            for (const unsuccessfulMigratedPlan of sourcePlanMigrationResponse?.unsuccessful) {
                                                 appendUnsucessfulResponse(unsuccessfulMigratedPlan);
                                             }
                                         }
@@ -73,24 +73,25 @@ class PlanMigrationService implements IMigrationService {
                                 })
                                 .catch((e: any) => {
                                     npmlog.error(NAMESPACE, e?.message, e);
-                                    appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: e.message });
+                                    appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: e.message, errors: 1 });
                                 });
                         } else {
                             npmlog.error(NAMESPACE, err?.message, err);
-                            appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: err.message });
+                            appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: err.message, errors: 1 });
                         }
                     });
             } catch (err: any) {
                 npmlog.error(NAMESPACE, err?.message, err);
-                appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: err.message });
+                appendUnsucessfulResponse({ objectId: sourcePlan.objectId!, objectName: sourcePlan.name, cause: err.message, errors: 1 });
             }
         };
 
         const appendUnsucessfulResponse = (migrationResponseObject: MigrationResponseObject) => {
+            const responseObject = { ...migrationResponseObject };
             if (!migrationResponse.unsuccessful) {
                 migrationResponse.unsuccessful = [];
             }
-            migrationResponse.unsuccessful.push(migrationResponseObject);
+            migrationResponse?.unsuccessful?.push(responseObject);
         };
 
         await Promise.all<any>(
@@ -105,7 +106,8 @@ class PlanMigrationService implements IMigrationService {
 
                     const targetPlanObjectId = await targetPPMApiService.createPlan(sourcePlan);
 
-                    migrationResponse.successful.push({ objectId: targetPlanObjectId, objectName: sourcePlan.name, errors });
+                    const responseObject = { objectId: targetPlanObjectId, objectName: sourcePlan.name, errors };
+                    migrationResponse?.successful?.push({ ...responseObject });
                 } catch (err: any) {
                     if (err instanceof NotProductError) {
                         npmlog.error(NAMESPACE, err?.message, err);
@@ -134,7 +136,8 @@ class PlanMigrationService implements IMigrationService {
                                         await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
                                         await targetPPMApiService.patchPlan(plan.objectId!, sourcePlan);
                                         await targetPPMApiService.unlockObjectByObjectTypeAndId(migrationRequest.objectType, plan.objectId!);
-                                        migrationResponse.successful.push({ objectId: plan.objectId!, objectName: sourcePlan.name, errors });
+                                        const responseObject = { objectId: plan.objectId!, objectName: sourcePlan.name, errors };
+                                        migrationResponse.successful.push({ ...responseObject });
                                     }
                                 })
                                 .catch((e: Error) => {
@@ -183,8 +186,8 @@ class PlanMigrationService implements IMigrationService {
                                                                 .then(async (planMigrationResponse: MigrationResponse) => {
                                                                     if (planMigrationResponse.successful.length) {
                                                                         migrationResponse.successful.push({
-                                                                            objectId: planMigrationResponse.successful[0].objectId,
-                                                                            objectName: planMigrationResponse.successful[0].objectName,
+                                                                            objectId: planMigrationResponse?.successful[0]?.objectId,
+                                                                            objectName: planMigrationResponse?.successful[0]?.objectName,
                                                                             errors
                                                                         });
                                                                     } else {
