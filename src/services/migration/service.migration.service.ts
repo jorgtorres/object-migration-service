@@ -44,13 +44,12 @@ class ServiceMigrationService implements IMigrationService {
         const targetSearchApiService = new SearchApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
         const targetPPMApiService = new PPMApiService().withEnvironment(migrationRequest.targetEnvironment, migrationRequest);
 
-        let errors = 0;
-
         await Promise.all<any>(
             migrationRequest.objects.map(async ({ objectId, targetName }) => {
                 await sourceCMApiService
                     .getByObjectTypeAndId<IService>(migrationRequest.objectType, objectId, 2)
                     .then(async (sourceService: IService) => {
+                        let errors = 0;
                         sourceService.serviceName = targetName ? targetName : sourceService.serviceName;
 
                         const serviceSearchCriteria: ServiceSearchObject = {
@@ -65,7 +64,8 @@ class ServiceMigrationService implements IMigrationService {
                                 await targetCMApiService
                                     .unlockObjectIfItsLockedByObjectTypeAndId(migrationRequest.objectType, targetService.objectId!)
                                     .then(async () => {
-                                        migrationResponse.successful.push({ objectId: targetService.objectId!, objectName: sourceService.name, errors });
+                                        const responseObject = { objectId: targetService.objectId!, objectName: sourceService.name, errors };
+                                        migrationResponse.successful.push({ ...responseObject });
                                     })
                                     .catch((err) => {
                                         npmlog.error(NAMESPACE, err?.message, err);
@@ -87,7 +87,8 @@ class ServiceMigrationService implements IMigrationService {
                                         await targetPPMApiService
                                             .createService({ ...sourceService, abbreviation: sourceAbbreviation.abbreviatedTerm })
                                             .then(async (serviceId: string) => {
-                                                migrationResponse.successful.push({ objectId: serviceId, objectName: sourceService.name, errors });
+                                                const responseObject = { objectId: serviceId, objectName: sourceService.name, errors };
+                                                migrationResponse.successful.push({ ...responseObject });
                                             })
                                             .catch((e: any) => {
                                                 npmlog.error(NAMESPACE, e?.message, e);

@@ -916,13 +916,21 @@ class TemplateMigrationService implements IMigrationService {
                     }
                     stopTime = new Date().toISOString();
 
-                    migrationResponse.successful = [...(migrationResponse.successful || []), ...[createTemplateMigrationResponseObject(descData.objectId!, descData.name)]];
+                    const templateMigrationResponseObject = { ...createTemplateMigrationResponseObject(descData.objectId!, descData.name) };
+                    if (!migrationResponse?.successful?.length) {
+                        migrationResponse.successful = [];
+                    }
+                    migrationResponse?.successful?.push(templateMigrationResponseObject);
                 } catch (err: any) {
                     npmlog.error(NAMESPACE, err.message, err);
                     errors += 1;
                     error.push(err.message);
                     stopTime = new Date().toISOString();
-                    migrationResponse.unsuccessful = [...(migrationResponse.unsuccessful || []), ...[createTemplateMigrationResponseObject(objectId, targetName)]];
+                    const templateMigrationResponseObject = { ...createTemplateMigrationResponseObject(objectId, targetName) };
+                    if (!migrationResponse?.unsuccessful?.length) {
+                        migrationResponse.unsuccessful = [];
+                    }
+                    migrationResponse?.unsuccessful?.push(templateMigrationResponseObject);
                 } finally {
                     if (fs.existsSync(name)) {
                         fs.unlinkSync(name);
